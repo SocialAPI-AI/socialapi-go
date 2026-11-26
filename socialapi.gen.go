@@ -3351,7 +3351,7 @@ type Interaction struct {
 	// ReplyTo [platform: telegram, instagram, facebook] The earlier message this DM replies to; same value as reply_to on the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Absent when the DM is not a reply
 	ReplyTo *MessageRef `json:"reply_to,omitempty"`
 
-	// Story [platform: instagram] Set when the interaction is a reply to one of the account's stories
+	// Story [platform: instagram] One of the account's stories the person responded to. With content.text or metadata.attachments set, the DM is a reply to that story. With empty content.text and no metadata.attachments, the person acted on the story without writing anything, for example by reposting it to their own story
 	Story *Story `json:"story,omitempty"`
 
 	// Type [always] One of: comment, review, dm, mention (or dm.sent/dm.received/dm.referral for webhook events)
@@ -7348,7 +7348,7 @@ type ClientInterface interface {
 
 	// GetAccountAnalytics Get account analytics history
 	//
-	// Returns daily history for a connected account: follower levels, reach, and the other metrics the platform publishes. For the account's current figures, use the live insights routes instead.
+	// Returns daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed for a connected account. An account with none of these in the range returns an empty series. Follower, reach and view figures are not part of this history: read them from the platform insight routes, such as GET /v1/platforms/instagram/accounts/{account_id}/summary.
 	// Each series names its metric kind (gauge for a level you may diff, flow for a per-day count you may sum) and the timezone its days were cut on. Every point also carries how many subjects contributed to that day, always present and always at least 1, even for a single-subject account.
 	//
 	// Corresponds with GET /accounts/{account_id}/analytics (the `GetAccountAnalytics` operationId).
@@ -7624,7 +7624,7 @@ type ClientInterface interface {
 
 	// GetBrandAnalytics Get brand analytics history
 	//
-	// Returns daily history for every account and page in a brand, summed per metric per day. A brand total always reflects the accounts the brand holds right now.
+	// Returns the daily counts of the replies, DMs and moderation SocialAPI performed for every account and page in a brand, summed per metric per day. Follower, reach and view figures are not part of this history: read them from the platform insight routes. A brand total always reflects the accounts the brand holds right now.
 	// Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
 	//
 	// Corresponds with GET /brands/{brand_id}/analytics (the `GetBrandAnalytics` operationId).
@@ -7966,6 +7966,7 @@ type ClientInterface interface {
 	// Creates a single-use invite link for an external user to connect a social account to a brand.
 	// The brand must not already have a connected account for the specified platform, and
 	// no active (unused, unexpired) invite may exist for the same brand+platform combination.
+	// Bluesky, Telegram and App Store Connect connect with credentials, not invite links: connect them with POST /v1/accounts/connect.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -7977,6 +7978,7 @@ type ClientInterface interface {
 	// Creates a single-use invite link for an external user to connect a social account to a brand.
 	// The brand must not already have a connected account for the specified platform, and
 	// no active (unused, unexpired) invite may exist for the same brand+platform combination.
+	// Bluesky, Telegram and App Store Connect connect with credentials, not invite links: connect them with POST /v1/accounts/connect.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -9326,7 +9328,7 @@ func (c *Client) UpdateAccountPermissions(ctx context.Context, accountId string,
 
 // GetAccountAnalytics Get account analytics history
 //
-// Returns daily history for a connected account: follower levels, reach, and the other metrics the platform publishes. For the account's current figures, use the live insights routes instead.
+// Returns daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed for a connected account. An account with none of these in the range returns an empty series. Follower, reach and view figures are not part of this history: read them from the platform insight routes, such as GET /v1/platforms/instagram/accounts/{account_id}/summary.
 // Each series names its metric kind (gauge for a level you may diff, flow for a per-day count you may sum) and the timezone its days were cut on. Every point also carries how many subjects contributed to that day, always present and always at least 1, even for a single-subject account.
 //
 // Corresponds with GET /accounts/{account_id}/analytics (the `GetAccountAnalytics` operationId).
@@ -9942,7 +9944,7 @@ func (c *Client) UpdateBrand(ctx context.Context, brandId string, body UpdateBra
 
 // GetBrandAnalytics Get brand analytics history
 //
-// Returns daily history for every account and page in a brand, summed per metric per day. A brand total always reflects the accounts the brand holds right now.
+// Returns the daily counts of the replies, DMs and moderation SocialAPI performed for every account and page in a brand, summed per metric per day. Follower, reach and view figures are not part of this history: read them from the platform insight routes. A brand total always reflects the accounts the brand holds right now.
 // Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
 //
 // Corresponds with GET /brands/{brand_id}/analytics (the `GetBrandAnalytics` operationId).
@@ -10704,6 +10706,7 @@ func (c *Client) ListInvites(ctx context.Context, params *ListInvitesParams, req
 // Creates a single-use invite link for an external user to connect a social account to a brand.
 // The brand must not already have a connected account for the specified platform, and
 // no active (unused, unexpired) invite may exist for the same brand+platform combination.
+// Bluesky, Telegram and App Store Connect connect with credentials, not invite links: connect them with POST /v1/accounts/connect.
 //
 // Takes any type of body and a specified content type.
 //
@@ -10725,6 +10728,7 @@ func (c *Client) CreateInviteWithBody(ctx context.Context, contentType string, b
 // Creates a single-use invite link for an external user to connect a social account to a brand.
 // The brand must not already have a connected account for the specified platform, and
 // no active (unused, unexpired) invite may exist for the same brand+platform combination.
+// Bluesky, Telegram and App Store Connect connect with credentials, not invite links: connect them with POST /v1/accounts/connect.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -22106,7 +22110,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAccountAnalyticsWithResponse Get account analytics history
 	//
-	// Returns daily history for a connected account: follower levels, reach, and the other metrics the platform publishes. For the account's current figures, use the live insights routes instead.
+	// Returns daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed for a connected account. An account with none of these in the range returns an empty series. Follower, reach and view figures are not part of this history: read them from the platform insight routes, such as GET /v1/platforms/instagram/accounts/{account_id}/summary.
 	// Each series names its metric kind (gauge for a level you may diff, flow for a per-day count you may sum) and the timezone its days were cut on. Every point also carries how many subjects contributed to that day, always present and always at least 1, even for a single-subject account.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -22414,7 +22418,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetBrandAnalyticsWithResponse Get brand analytics history
 	//
-	// Returns daily history for every account and page in a brand, summed per metric per day. A brand total always reflects the accounts the brand holds right now.
+	// Returns the daily counts of the replies, DMs and moderation SocialAPI performed for every account and page in a brand, summed per metric per day. Follower, reach and view figures are not part of this history: read them from the platform insight routes. A brand total always reflects the accounts the brand holds right now.
 	// Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -22800,6 +22804,7 @@ type ClientWithResponsesInterface interface {
 	// Creates a single-use invite link for an external user to connect a social account to a brand.
 	// The brand must not already have a connected account for the specified platform, and
 	// no active (unused, unexpired) invite may exist for the same brand+platform combination.
+	// Bluesky, Telegram and App Store Connect connect with credentials, not invite links: connect them with POST /v1/accounts/connect.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22811,6 +22816,7 @@ type ClientWithResponsesInterface interface {
 	// Creates a single-use invite link for an external user to connect a social account to a brand.
 	// The brand must not already have a connected account for the specified platform, and
 	// no active (unused, unexpired) invite may exist for the same brand+platform combination.
+	// Bluesky, Telegram and App Store Connect connect with credentials, not invite links: connect them with POST /v1/accounts/connect.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -35246,7 +35252,7 @@ func (c *ClientWithResponses) UpdateAccountPermissionsWithResponse(ctx context.C
 
 // GetAccountAnalyticsWithResponse Get account analytics history
 //
-// Returns daily history for a connected account: follower levels, reach, and the other metrics the platform publishes. For the account's current figures, use the live insights routes instead.
+// Returns daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed for a connected account. An account with none of these in the range returns an empty series. Follower, reach and view figures are not part of this history: read them from the platform insight routes, such as GET /v1/platforms/instagram/accounts/{account_id}/summary.
 // Each series names its metric kind (gauge for a level you may diff, flow for a per-day count you may sum) and the timezone its days were cut on. Every point also carries how many subjects contributed to that day, always present and always at least 1, even for a single-subject account.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -35758,7 +35764,7 @@ func (c *ClientWithResponses) UpdateBrandWithResponse(ctx context.Context, brand
 
 // GetBrandAnalyticsWithResponse Get brand analytics history
 //
-// Returns daily history for every account and page in a brand, summed per metric per day. A brand total always reflects the accounts the brand holds right now.
+// Returns the daily counts of the replies, DMs and moderation SocialAPI performed for every account and page in a brand, summed per metric per day. Follower, reach and view figures are not part of this history: read them from the platform insight routes. A brand total always reflects the accounts the brand holds right now.
 // Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -36396,6 +36402,7 @@ func (c *ClientWithResponses) ListInvitesWithResponse(ctx context.Context, param
 // Creates a single-use invite link for an external user to connect a social account to a brand.
 // The brand must not already have a connected account for the specified platform, and
 // no active (unused, unexpired) invite may exist for the same brand+platform combination.
+// Bluesky, Telegram and App Store Connect connect with credentials, not invite links: connect them with POST /v1/accounts/connect.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -36413,6 +36420,7 @@ func (c *ClientWithResponses) CreateInviteWithBodyWithResponse(ctx context.Conte
 // Creates a single-use invite link for an external user to connect a social account to a brand.
 // The brand must not already have a connected account for the specified platform, and
 // no active (unused, unexpired) invite may exist for the same brand+platform combination.
+// Bluesky, Telegram and App Store Connect connect with credentials, not invite links: connect them with POST /v1/accounts/connect.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
