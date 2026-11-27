@@ -4134,7 +4134,11 @@ type PatchMeRequest struct {
 
 // PendingConnectionDetailResponse defines model for PendingConnectionDetailResponse.
 type PendingConnectionDetailResponse struct {
-	ConnectionId string `json:"connection_id"`
+	// BrandId The brand_id passed when the connection was started. Check it against the brand you expect before calling select.
+	//
+	// Example: b7e3c1a2-4f5d-4e8a-9b1c-2d3e4f5a6b7c
+	BrandId      *string `json:"brand_id,omitempty"`
+	ConnectionId string  `json:"connection_id"`
 
 	// ExpiresAt Example: 2026-07-04T12:30:00Z
 	ExpiresAt time.Time `json:"expires_at"`
