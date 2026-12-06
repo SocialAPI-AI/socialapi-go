@@ -1016,13 +1016,22 @@ func (e WhatsAppTemplateFormat) Valid() bool {
 
 // Defines values for WhatsAppTemplateParameterType.
 const (
-	WhatsAppTemplateParameterTypeText WhatsAppTemplateParameterType = "text"
+	WhatsAppTemplateParameterTypeDocument WhatsAppTemplateParameterType = "document"
+	WhatsAppTemplateParameterTypeImage    WhatsAppTemplateParameterType = "image"
+	WhatsAppTemplateParameterTypeText     WhatsAppTemplateParameterType = "text"
+	WhatsAppTemplateParameterTypeVideo    WhatsAppTemplateParameterType = "video"
 )
 
 // Valid indicates whether the value is a known member of the WhatsAppTemplateParameterType enum.
 func (e WhatsAppTemplateParameterType) Valid() bool {
 	switch e {
+	case WhatsAppTemplateParameterTypeDocument:
+		return true
+	case WhatsAppTemplateParameterTypeImage:
+		return true
 	case WhatsAppTemplateParameterTypeText:
+		return true
+	case WhatsAppTemplateParameterTypeVideo:
 		return true
 	default:
 		return false
@@ -6240,10 +6249,12 @@ type WhatsAppTemplateComponentDef struct {
 	// Buttons Buttons populate a BUTTONS component (one of QUICK_REPLY, URL, PHONE_NUMBER, COPY_CODE).
 	Buttons *[]WhatsAppTemplateButtonDef `json:"buttons,omitempty"`
 
-	// Example Example carries WhatsApp's sample values, forwarded verbatim. For a TEXT
-	// BODY/HEADER it is {"body_text":[["v1","v2"]]} / {"header_text":["v1"]}; for
-	// a media HEADER it is {"header_handle":["<url-or-handle>"]}. Required for
-	// approval when the component contains variables.
+	// Example Example carries WhatsApp's sample values. For a TEXT BODY/HEADER it is
+	// {"body_text":[["v1","v2"]]} / {"header_text":["v1"]}. For an IMAGE, VIDEO or
+	// DOCUMENT HEADER it is {"header_handle":["<value>"]}, where the value is a
+	// public HTTPS URL, a media_id from POST /v1/media/upload, or a WhatsApp
+	// upload handle. Required for approval when the component contains variables
+	// and for every media HEADER.
 	Example *map[string]interface{} `json:"example,omitempty"`
 
 	// Format Format is required for HEADER components.
@@ -6324,17 +6335,44 @@ type WhatsAppTemplateListResponse struct {
 	Paging *WhatsAppTemplateListPaging `json:"paging,omitempty"`
 }
 
+// WhatsAppTemplateMedia defines model for WhatsAppTemplateMedia.
+type WhatsAppTemplateMedia struct {
+	// Filename Filename is the file name shown to the recipient. Documents only.
+	//
+	// Example: invoice.pdf
+	Filename *string `json:"filename,omitempty"`
+
+	// Link Link is a public HTTPS URL WhatsApp can download the file from.
+	//
+	// Example: https://example.com/header.jpg
+	Link *string `json:"link,omitempty"`
+
+	// MediaId MediaID is a media_id returned by POST /v1/media/upload.
+	//
+	// Example: 550e8400-e29b-41d4-a716-446655440000
+	MediaId *string `json:"media_id,omitempty"`
+}
+
 // WhatsAppTemplateParameter defines model for WhatsAppTemplateParameter.
 type WhatsAppTemplateParameter struct {
+	// Document Document is the header media when Type is "document" (PDF, up to 100 MB).
+	Document *WhatsAppTemplateMedia `json:"document,omitempty"`
+
+	// Image Image is the header media when Type is "image" (JPEG or PNG, up to 5 MB).
+	Image *WhatsAppTemplateMedia `json:"image,omitempty"`
+
 	// Text Text is the substituted value when Type is "text".
 	//
 	// Example: John
 	Text *string `json:"text,omitempty"`
 
-	// Type Type is the parameter type. Only "text" is supported today.
+	// Type Type is the parameter type: "text", or "image", "video" or "document" for a media header.
 	//
 	// Example: text
 	Type WhatsAppTemplateParameterType `json:"type"`
+
+	// Video Video is the header media when Type is "video" (MP4, up to 16 MB).
+	Video *WhatsAppTemplateMedia `json:"video,omitempty"`
 }
 
 // WhatsAppTemplateParameterType defines model for WhatsAppTemplateParameterType.
@@ -8525,7 +8563,7 @@ type ClientInterface interface {
 
 	// SendWhatsappTemplateWithBody Send a template message
 	//
-	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -8534,7 +8572,7 @@ type ClientInterface interface {
 
 	// SendWhatsappTemplate Send a template message
 	//
-	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8557,7 +8595,7 @@ type ClientInterface interface {
 
 	// CreateWhatsappTemplateWithBody Create a message template
 	//
-	// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously.
+	// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously. For an IMAGE, VIDEO or DOCUMENT header, put a public HTTPS URL or a media_id from POST /v1/media/upload in example.header_handle: JPEG or PNG up to 5 MB, MP4 up to 16 MB, or PDF up to 100 MB.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -8566,7 +8604,7 @@ type ClientInterface interface {
 
 	// CreateWhatsappTemplate Create a message template
 	//
-	// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously.
+	// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously. For an IMAGE, VIDEO or DOCUMENT header, put a public HTTPS URL or a media_id from POST /v1/media/upload in example.header_handle: JPEG or PNG up to 5 MB, MP4 up to 16 MB, or PDF up to 100 MB.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8693,7 +8731,7 @@ type ClientInterface interface {
 
 	// UpdateWhatsappTemplateWithBody Edit a message template
 	//
-	// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days.
+	// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days. A media header takes example.header_handle the same way as on create.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -8702,7 +8740,7 @@ type ClientInterface interface {
 
 	// UpdateWhatsappTemplate Edit a message template
 	//
-	// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days.
+	// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days. A media header takes example.header_handle the same way as on create.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -11966,7 +12004,7 @@ func (c *Client) SyncTiktokVideos(ctx context.Context, accountId string, reqEdit
 
 // SendWhatsappTemplateWithBody Send a template message
 //
-// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 //
 // Takes any type of body and a specified content type.
 //
@@ -11985,7 +12023,7 @@ func (c *Client) SendWhatsappTemplateWithBody(ctx context.Context, accountId str
 
 // SendWhatsappTemplate Send a template message
 //
-// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -12038,7 +12076,7 @@ func (c *Client) ListWhatsappTemplates(ctx context.Context, accountId string, pa
 
 // CreateWhatsappTemplateWithBody Create a message template
 //
-// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously.
+// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously. For an IMAGE, VIDEO or DOCUMENT header, put a public HTTPS URL or a media_id from POST /v1/media/upload in example.header_handle: JPEG or PNG up to 5 MB, MP4 up to 16 MB, or PDF up to 100 MB.
 //
 // Takes any type of body and a specified content type.
 //
@@ -12057,7 +12095,7 @@ func (c *Client) CreateWhatsappTemplateWithBody(ctx context.Context, accountId s
 
 // CreateWhatsappTemplate Create a message template
 //
-// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously.
+// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously. For an IMAGE, VIDEO or DOCUMENT header, put a public HTTPS URL or a media_id from POST /v1/media/upload in example.header_handle: JPEG or PNG up to 5 MB, MP4 up to 16 MB, or PDF up to 100 MB.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -12334,7 +12372,7 @@ func (c *Client) GetWhatsappTemplate(ctx context.Context, templateId string, req
 
 // UpdateWhatsappTemplateWithBody Edit a message template
 //
-// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days.
+// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days. A media header takes example.header_handle the same way as on create.
 //
 // Takes any type of body and a specified content type.
 //
@@ -12353,7 +12391,7 @@ func (c *Client) UpdateWhatsappTemplateWithBody(ctx context.Context, templateId 
 
 // UpdateWhatsappTemplate Edit a message template
 //
-// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days.
+// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days. A media header takes example.header_handle the same way as on create.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -23447,7 +23485,7 @@ type ClientWithResponsesInterface interface {
 
 	// SendWhatsappTemplateWithBodyWithResponse Send a template message
 	//
-	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -23456,7 +23494,7 @@ type ClientWithResponsesInterface interface {
 
 	// SendWhatsappTemplateWithResponse Send a template message
 	//
-	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -23483,7 +23521,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWhatsappTemplateWithBodyWithResponse Create a message template
 	//
-	// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously.
+	// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously. For an IMAGE, VIDEO or DOCUMENT header, put a public HTTPS URL or a media_id from POST /v1/media/upload in example.header_handle: JPEG or PNG up to 5 MB, MP4 up to 16 MB, or PDF up to 100 MB.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -23492,7 +23530,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWhatsappTemplateWithResponse Create a message template
 	//
-	// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously.
+	// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously. For an IMAGE, VIDEO or DOCUMENT header, put a public HTTPS URL or a media_id from POST /v1/media/upload in example.header_handle: JPEG or PNG up to 5 MB, MP4 up to 16 MB, or PDF up to 100 MB.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -23627,7 +23665,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateWhatsappTemplateWithBodyWithResponse Edit a message template
 	//
-	// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days.
+	// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days. A media header takes example.header_handle the same way as on create.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -23636,7 +23674,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateWhatsappTemplateWithResponse Edit a message template
 	//
-	// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days.
+	// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days. A media header takes example.header_handle the same way as on create.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -37466,7 +37504,7 @@ func (c *ClientWithResponses) SyncTiktokVideosWithResponse(ctx context.Context, 
 
 // SendWhatsappTemplateWithBodyWithResponse Send a template message
 //
-// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -37481,7 +37519,7 @@ func (c *ClientWithResponses) SendWhatsappTemplateWithBodyWithResponse(ctx conte
 
 // SendWhatsappTemplateWithResponse Send a template message
 //
-// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -37526,7 +37564,7 @@ func (c *ClientWithResponses) ListWhatsappTemplatesWithResponse(ctx context.Cont
 
 // CreateWhatsappTemplateWithBodyWithResponse Create a message template
 //
-// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously.
+// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously. For an IMAGE, VIDEO or DOCUMENT header, put a public HTTPS URL or a media_id from POST /v1/media/upload in example.header_handle: JPEG or PNG up to 5 MB, MP4 up to 16 MB, or PDF up to 100 MB.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -37541,7 +37579,7 @@ func (c *ClientWithResponses) CreateWhatsappTemplateWithBodyWithResponse(ctx con
 
 // CreateWhatsappTemplateWithResponse Create a message template
 //
-// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously.
+// Submits a new message template to the WhatsApp Business Account (WABA) for review. The request body is the raw WhatsApp Cloud API template payload (name, category, language, components). New templates start in PENDING status; Meta reviews them and the status transitions to APPROVED or REJECTED asynchronously. For an IMAGE, VIDEO or DOCUMENT header, put a public HTTPS URL or a media_id from POST /v1/media/upload in example.header_handle: JPEG or PNG up to 5 MB, MP4 up to 16 MB, or PDF up to 100 MB.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -37766,7 +37804,7 @@ func (c *ClientWithResponses) GetWhatsappTemplateWithResponse(ctx context.Contex
 
 // UpdateWhatsappTemplateWithBodyWithResponse Edit a message template
 //
-// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days.
+// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days. A media header takes example.header_handle the same way as on create.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -37781,7 +37819,7 @@ func (c *ClientWithResponses) UpdateWhatsappTemplateWithBodyWithResponse(ctx con
 
 // UpdateWhatsappTemplateWithResponse Edit a message template
 //
-// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days.
+// Updates the components of an existing message template by its WhatsApp template ID. Only APPROVED, REJECTED or PAUSED templates can be edited. Meta reviews the edit again: an edited APPROVED or PAUSED template returns to APPROVED unless it fails review. Meta allows an approved template 1 edit per 24 hours and 10 per 30 days. A media header takes example.header_handle the same way as on create.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
