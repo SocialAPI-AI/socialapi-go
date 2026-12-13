@@ -1156,6 +1156,11 @@ type Account struct {
 	// Example: instagram
 	Platform Platform `json:"platform"`
 
+	// PostSeriesEnabled PostSeriesEnabled is present on X accounts only: whether the account's posts get daily analytics history. Off by default. X bills these post reads to your own X app, so turn it on with PATCH /v1/accounts/{account_id} only if you accept that cost.
+	//
+	// Example: false
+	PostSeriesEnabled *bool `json:"post_series_enabled,omitempty"`
+
 	// ProfilePictureUrl [optional] Profile picture URL
 	ProfilePictureUrl *string `json:"profile_picture_url,omitempty"`
 
@@ -1171,6 +1176,37 @@ type Account struct {
 	//
 	// Example: acmecorp
 	Username string `json:"username"`
+}
+
+// AccountBestTimes defines model for AccountBestTimes.
+type AccountBestTimes struct {
+	// AccountId Example: acc_01HZ9X3Q4R5M6N7P8V2K0W1J
+	AccountId string `json:"account_id"`
+
+	// Cells Cells lists the hours in which something was published, by weekday then hour. An hour that is not listed had no post.
+	Cells []OverviewBestTimeCell `json:"cells"`
+
+	// Coverage Coverage says how much the grid rests on: subjects_counted is 1 when the account published in the range, and days are counted when something was published on them.
+	Coverage AnalyticsCoverage `json:"coverage"`
+
+	// From Example: 2026-08-08
+	From string `json:"from"`
+
+	// MinPosts MinPosts is how many posts a grid needs. Below it, cells is empty.
+	//
+	// Example: 10
+	MinPosts int `json:"min_posts"`
+
+	// PostsConsidered PostsConsidered is how many posts the grid is based on.
+	//
+	// Example: 42
+	PostsConsidered int `json:"posts_considered"`
+
+	// To Example: 2026-11-05
+	To string `json:"to"`
+
+	// Tz Example: Europe/Paris
+	Tz string `json:"tz"`
 }
 
 // AccountPage defines model for AccountPage.
@@ -1273,6 +1309,34 @@ type ActionOutcomeStatus string
 // ActionType defines model for ActionType.
 type ActionType string
 
+// AnalyticsCoverage defines model for AnalyticsCoverage.
+type AnalyticsCoverage struct {
+	// DaysCounted DaysCounted is how many of those days have at least one point.
+	//
+	// Example: 28
+	DaysCounted int `json:"days_counted"`
+
+	// DaysTotal DaysTotal is how many days the range spans.
+	//
+	// Example: 30
+	DaysTotal int `json:"days_total"`
+
+	// HistoryCutBefore HistoryCutBefore is present when your plan's analytics history depth moved the start of the range: it is the first day served, and from is set to it. Days before it are not included. A higher plan serves a longer history.
+	//
+	// Example: 2026-12-03
+	HistoryCutBefore *string `json:"history_cut_before,omitempty"`
+
+	// SubjectsCounted SubjectsCounted is how many of them have at least one point in the range.
+	//
+	// Example: 2
+	SubjectsCounted int `json:"subjects_counted"`
+
+	// SubjectsTotal SubjectsTotal is how many accounts, pages or post targets the response covers.
+	//
+	// Example: 3
+	SubjectsTotal int `json:"subjects_total"`
+}
+
 // AnalyticsOverview defines model for AnalyticsOverview.
 type AnalyticsOverview struct {
 	// AccountsExcluded AccountsExcluded is how many accounts in scope were left out because
@@ -1284,11 +1348,16 @@ type AnalyticsOverview struct {
 	// Activity Activity is the daily count of replies, DMs and moderation SocialAPI
 	// performed for the accounts in scope, the same series shape as the
 	// history routes.
-	Activity   []MetricSeries     `json:"activity"`
+	Activity []MetricSeries `json:"activity"`
+
+	// BestTimes BestTimes is the weekday by hour grid of the posts in range. It is empty when the range holds fewer than 10 posts.
 	BestTimes  OverviewBestTimes  `json:"best_times"`
 	ByDay      []OverviewDay      `json:"by_day"`
 	ByFormat   []OverviewFormat   `json:"by_format"`
 	ByPlatform []OverviewPlatform `json:"by_platform"`
+
+	// Coverage Coverage says how many accounts and days the posts figures cover: subjects are the accounts in scope, counted when they published in the range, and days are counted when something was published on them.
+	Coverage AnalyticsCoverage `json:"coverage"`
 
 	// From Example: 2026-10-07
 	From string `json:"from"`
@@ -1339,16 +1408,17 @@ type AnalyticsPoint struct {
 	// Example: 1
 	DaysSpanned *int `json:"days_spanned,omitempty"`
 
-	// SubjectsCounted SubjectsCounted is how many Subjects contributed to this point's summed
-	// value. Always at least 1. Read it before charting: a day on which not
-	// every Subject reported sums lower, and without the count that reads as a
-	// decline instead of a gap.
+	// Dimension Dimension is the breakdown value this point counts, such as a country code, an age range or a reaction type. Present on breakdown metrics only. A breakdown whose values add up to a whole (partition true) also has, each day, one point without a dimension: the total across its values.
+	//
+	// Example: FR
+	Dimension *string `json:"dimension,omitempty"`
+
+	// SubjectsCounted SubjectsCounted is how many accounts, pages or post targets this point's value sums. Always at least 1. Read it before charting: a day some of them have no figure for sums lower, and without the count that reads as a decline instead of a gap.
 	//
 	// Example: 3
 	SubjectsCounted int `json:"subjects_counted"`
 
-	// Value Value is the figure for that day, verbatim from the platform for a
-	// reported point.
+	// Value Value is the figure for that day, a whole number. Percentages and ratios are in hundredths of a percent: 7554 is 75.54%.
 	//
 	// Example: 12430
 	Value int `json:"value"`
@@ -1356,6 +1426,8 @@ type AnalyticsPoint struct {
 
 // AnalyticsResponse defines model for AnalyticsResponse.
 type AnalyticsResponse struct {
+	Coverage AnalyticsCoverage `json:"coverage"`
+
 	// From From and To are the resolved range, echoed so a caller that named neither
 	// knows what it got.
 	//
@@ -1472,6 +1544,11 @@ type AutomationStatus string
 
 // AutomationTrigger defines model for AutomationTrigger.
 type AutomationTrigger string
+
+// BestTimesResponseWrapper defines model for BestTimesResponseWrapper.
+type BestTimesResponseWrapper struct {
+	Data AccountBestTimes `json:"data"`
+}
 
 // BrandListItem defines model for BrandListItem.
 type BrandListItem struct {
@@ -1679,6 +1756,11 @@ type ConnectRequest struct {
 	// Example: https://app.acme.com/oauth/done
 	RedirectUri *string `json:"redirect_uri,omitempty"`
 
+	// SelectAccount Set to true to have the platform ask the person which account to connect, instead of continuing with the account already signed in on their browser. Applied on platforms that offer an account choice at login. The other platforms accept the field and show their usual login screen.
+	//
+	// Example: true
+	SelectAccount *bool `json:"select_account,omitempty"`
+
 	// State CustomerState is an opaque value echoed back to the customer's redirect URI. Max 512 chars.
 	//
 	// Example: session_abc123
@@ -1794,6 +1876,11 @@ type CreateInviteRequest struct {
 
 	// Platform Example: facebook
 	Platform Platform `json:"platform"`
+
+	// SelectAccount Set to true to have the platform ask the person which account to connect, instead of continuing with the account already signed in on their browser. Applied on platforms that offer an account choice at login. The other platforms accept the field and show their usual login screen. The invite link applies it to the login it opens.
+	//
+	// Example: true
+	SelectAccount *bool `json:"select_account,omitempty"`
 }
 
 // CreateKeyRequest defines model for CreateKeyRequest.
@@ -3403,6 +3490,11 @@ type InviteListItem struct {
 	// Platform Example: facebook
 	Platform Platform `json:"platform"`
 
+	// SelectAccount Whether the login the invite link opens asks the person which account to connect, as chosen when the invite was created.
+	//
+	// Example: true
+	SelectAccount bool `json:"select_account"`
+
 	// Token Example: a55755cf...
 	Token string `json:"token"`
 
@@ -3432,6 +3524,11 @@ type InviteResponse struct {
 
 	// Platform Example: facebook
 	Platform Platform `json:"platform"`
+
+	// SelectAccount Whether the login the invite link opens asks the person which account to connect, as chosen when the invite was created.
+	//
+	// Example: true
+	SelectAccount bool `json:"select_account"`
 
 	// Token Example: a55755cf75f73b56deb3dfe0c993fd36fc4c2bfa7
 	Token string `json:"token"`
@@ -3789,11 +3886,15 @@ type MetricSeries struct {
 	// Example: page_follows
 	Metric string `json:"metric"`
 
-	// Points Points are ordered oldest first.
+	// Partition Partition is present on breakdown metrics only. true means the values split one whole without overlap, so they add up and each day carries a total point. false means a value may count the same people as another (or values are shares), so never add them up.
+	//
+	// Example: true
+	Partition *bool `json:"partition,omitempty"`
+
+	// Points Points are ordered oldest first, and on a breakdown grouped by dimension.
 	Points []AnalyticsPoint `json:"points"`
 
-	// Source Source is reported, sampled, owned, or mixed when a rollup combines more
-	// than one.
+	// Source Source is reported (the platform's own figure for that day), sampled (the total as it stood that day), owned (counted by SocialAPI), or mixed when the sum combines more than one.
 	//
 	// Example: reported
 	Source string `json:"source"`
@@ -3927,8 +4028,7 @@ type OKResponse struct {
 
 // OverviewBestTimeCell defines model for OverviewBestTimeCell.
 type OverviewBestTimeCell struct {
-	// AvgEngagements AvgEngagements is the mean engagements of the posts published in this
-	// hour. It describes your past posts, not when your audience is online.
+	// AvgEngagements AvgEngagements is the slot's score: the mean engagements (likes + comments + shares + saves) of the posts published in this hour. It describes your past posts, not when your audience is online.
 	//
 	// Example: 118.4
 	AvgEngagements float32 `json:"avg_engagements"`
@@ -3949,9 +4049,17 @@ type OverviewBestTimeCell struct {
 
 // OverviewBestTimes defines model for OverviewBestTimes.
 type OverviewBestTimes struct {
+	// Cells Cells lists the hours in which something was published, by weekday then hour. An hour that is not listed had no post.
 	Cells []OverviewBestTimeCell `json:"cells"`
 
-	// PostsConsidered Example: 42
+	// MinPosts MinPosts is how many posts a grid needs. Below it, cells is empty.
+	//
+	// Example: 10
+	MinPosts int `json:"min_posts"`
+
+	// PostsConsidered PostsConsidered is how many posts the grid is based on.
+	//
+	// Example: 42
 	PostsConsidered int `json:"posts_considered"`
 }
 
@@ -5461,10 +5569,15 @@ type UnpublishRequest struct {
 
 // UpdateAccountPermissionsRequest defines model for UpdateAccountPermissionsRequest.
 type UpdateAccountPermissionsRequest struct {
-	// Permissions Permissions replaces the account's permissions and is required. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers; posts published through SocialAPI are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
+	// Permissions Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers; posts published through SocialAPI are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
 	//
 	// Example: ["comments.read","comments.write"]
-	Permissions *[]string `json:"permissions"`
+	Permissions *[]string `json:"permissions,omitempty"`
+
+	// PostSeriesEnabled PostSeriesEnabled turns daily post analytics history on or off for an X account. Off by default. X bills these post reads to your own X app. X accounts only.
+	//
+	// Example: true
+	PostSeriesEnabled *bool `json:"post_series_enabled,omitempty"`
 }
 
 // UpdateAutomationParams defines model for UpdateAutomationParams.
@@ -6484,11 +6597,23 @@ type GetAccountAnalyticsParams struct {
 	// To Last day, YYYY-MM-DD. Defaults to today (UTC).
 	To *string `form:"to,omitempty" json:"to,omitempty"`
 
-	// Metrics Comma-separated metric names. Defaults to every stored metric.
+	// Metrics Comma-separated metric names. Defaults to every metric with data.
 	Metrics *string `form:"metrics,omitempty" json:"metrics,omitempty"`
+
+	// Metric One metric name; repeat it for several. Combines with metrics.
+	Metric *[]string `form:"metric,omitempty" json:"metric,omitempty"`
+
+	// Dimension Only this breakdown value, such as FR for an audience country. Plain series are left out when it is set.
+	Dimension *string `form:"dimension,omitempty" json:"dimension,omitempty"`
 
 	// PageId Narrow to one page of a multi-page account
 	PageId *string `form:"page_id,omitempty" json:"page_id,omitempty"`
+}
+
+// GetAccountBestTimesParams defines parameters for GetAccountBestTimes.
+type GetAccountBestTimesParams struct {
+	// Tz IANA time zone that weekdays and hours are cut in. Defaults to UTC.
+	Tz *string `form:"tz,omitempty" json:"tz,omitempty"`
 }
 
 // ListMentionsParams defines parameters for ListMentions.
@@ -6557,8 +6682,14 @@ type GetBrandAnalyticsParams struct {
 	// To Last day, YYYY-MM-DD. Defaults to today (UTC).
 	To *string `form:"to,omitempty" json:"to,omitempty"`
 
-	// Metrics Comma-separated metric names. Defaults to every stored metric.
+	// Metrics Comma-separated metric names. Defaults to every metric with data.
 	Metrics *string `form:"metrics,omitempty" json:"metrics,omitempty"`
+
+	// Metric One metric name; repeat it for several. Combines with metrics.
+	Metric *[]string `form:"metric,omitempty" json:"metric,omitempty"`
+
+	// Dimension Only this breakdown value, such as FR for an audience country. Plain series are left out when it is set.
+	Dimension *string `form:"dimension,omitempty" json:"dimension,omitempty"`
 }
 
 // ListEventsParams defines parameters for ListEvents.
@@ -7024,8 +7155,14 @@ type GetPostAnalyticsParams struct {
 	// To Last day, YYYY-MM-DD. Defaults to today (UTC).
 	To *string `form:"to,omitempty" json:"to,omitempty"`
 
-	// Metrics Comma-separated metric names. Defaults to every stored metric.
+	// Metrics Comma-separated metric names. Defaults to every metric with data.
 	Metrics *string `form:"metrics,omitempty" json:"metrics,omitempty"`
+
+	// Metric One metric name; repeat it for several. Combines with metrics.
+	Metric *[]string `form:"metric,omitempty" json:"metric,omitempty"`
+
+	// Dimension Only this breakdown value, such as FR for an audience country. Plain series are left out when it is set.
+	Dimension *string `form:"dimension,omitempty" json:"dimension,omitempty"`
 }
 
 // ListQueuesParams defines parameters for ListQueues.
@@ -7370,18 +7507,20 @@ type ClientInterface interface {
 	// Corresponds with DELETE /accounts/{account_id} (the `DisconnectAccount` operationId).
 	DisconnectAccount(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateAccountPermissionsWithBody Update an account's permissions
+	// UpdateAccountPermissionsWithBody Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PATCH /accounts/{account_id} (the `UpdateAccountPermissions` operationId).
 	UpdateAccountPermissionsWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateAccountPermissions Update an account's permissions
+	// UpdateAccountPermissions Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -7390,12 +7529,26 @@ type ClientInterface interface {
 
 	// GetAccountAnalytics Get account analytics history
 	//
-	// Returns daily history for a connected account: its follower count, its following count where the platform publishes one, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
-	// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. Follower history starts on the first day SocialAPI tracks the account, so earlier days have no points, and a day without a reading has no point: days_spanned on the next point says how many days its change covers. Reach and view figures are not part of this history: read them from the platform insight routes, such as GET /v1/platforms/instagram/accounts/{account_id}/summary.
+	// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
+	// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. A day without a reading has no point: days_spanned on the next point says how many days its change covers.
+	// Daily insights keep each platform's metric names, for example instagram_reach, instagram_views, page_media_view, page_post_engagements, threads_views, linkedin_page_views, youtube_views, tiktok_video_views, and CALL_CLICKS on Google Business Profile. An insight the account's permissions or its platform do not provide has no series: reconnect the account to grant a missing permission.
+	// Audience demographics have one reading per week, for example instagram_follower_demographics_country (also _city, _age and _gender), threads_follower_demographics_country, page_follows_country, linkedin_follower_counts_by_industry, youtube_viewer_percentage_age_group and tiktok_audience_countries.
+	// Inbox metrics are inbound_messages and inbound_comments, counted per day, and first_response_median_seconds, the median time to the first reply.
+	// Values are whole numbers. Percentages and ratios are in hundredths of a percent (7554 is 75.54%). Watch times are in milliseconds, except on YouTube: youtube_estimated_minutes_watched is in minutes and youtube_average_view_duration in seconds.
 	// Each series names its metric kind (gauge for a level you may diff, flow for a per-day count you may sum) and the timezone its days were cut on. Every point also carries how many subjects contributed to that day, always present and always at least 1, even for a single-subject account.
+	// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. coverage says how many subjects (the account and its pages) and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Corresponds with GET /accounts/{account_id}/analytics (the `GetAccountAnalytics` operationId).
 	GetAccountAnalytics(ctx context.Context, accountId string, params *GetAccountAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAccountBestTimes Get best times to post
+	//
+	// Returns a weekday by hour grid of how an account's posts performed, over the last 90 days or your plan's analytics history depth when that is shorter. Each cell is one weekday (1 is Monday, 7 is Sunday) and hour in tz, scored in avg_engagements by the average engagements (likes + comments + shares + saves) of the posts published in it. Hours without a post are not listed.
+	// The grid needs at least 10 posts in the range. Below that, cells is empty and posts_considered says how many posts there are. Weigh a cell by its posts count: an average over one post says little.
+	// coverage says on how many days of the range the account published, and history_cut_before is set when your plan's history depth moved the start of the range. For the same account, range and tz, best_times in GET /v1/analytics/overview returns the same grid. This route costs no credits.
+	//
+	// Corresponds with GET /accounts/{account_id}/analytics/best-times (the `GetAccountBestTimes` operationId).
+	GetAccountBestTimes(ctx context.Context, accountId string, params *GetAccountBestTimesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListPinterestBoards List Pinterest boards
 	//
@@ -7546,7 +7699,7 @@ type ClientInterface interface {
 	// GetAnalyticsOverview Get analytics overview
 	//
 	// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI performed. Covers every account the key can read, or one account, brand, or platform.
-	// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are the ones SocialAPI last synced (see metrics_synced_at), so this makes no platform call and costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded.
+	// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are as of each post's metrics_synced_at, and this route costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded. coverage says how many accounts in scope published in the range and on how many days, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Corresponds with GET /analytics/overview (the `GetAnalyticsOverview` operationId).
 	GetAnalyticsOverview(ctx context.Context, params *GetAnalyticsOverviewParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7667,8 +7820,9 @@ type ClientInterface interface {
 
 	// GetBrandAnalytics Get brand analytics history
 	//
-	// Returns daily history for every account and page in a brand, summed per metric per day: follower and following counts, and the daily counts of the replies, DMs and moderation SocialAPI performed. Each platform's follower metric keeps its own name (see the account history route), so a brand on several platforms returns one follower series per platform. Reach and view figures are not part of this history: read them from the platform insight routes. A brand total always reflects the accounts the brand holds right now.
+	// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
 	// Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
+	// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single account or page in the brand holds it: values from several audiences do not add up, so read those per account. The same holds for a median or an average, such as first_response_median_seconds. coverage says how many accounts, pages and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Corresponds with GET /brands/{brand_id}/analytics (the `GetBrandAnalytics` operationId).
 	GetBrandAnalytics(ctx context.Context, brandId string, params *GetBrandAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -8944,8 +9098,10 @@ type ClientInterface interface {
 
 	// GetPostAnalytics Get post analytics history
 	//
-	// Returns daily history for a published post: how its engagement counters accrued, one point per day. This is the history route. For the post's current figures, use GET /v1/posts/{post_id}/metrics instead.
-	// History does not extend back before the post was first tracked, so an older post may have no earlier points.
+	// Returns daily history for a published post: how its figures grew, one point per day. This is the history route. For the post's current figures, use GET /v1/posts/{post_id}/metrics instead.
+	// post_likes, post_comments and post_shares are present on every platform that publishes them. Platforms with post insights add their own metric names, for example instagram_post_reach, instagram_post_saved, instagram_story_reach, post_media_view and post_clicks (Facebook), threads_post_views, linkedin_post_impression_count and tiktok_post_video_views. These are running totals: the difference between two days is what was added between them. On a YouTube video, youtube_views and youtube_estimated_minutes_watched are counts per day.
+	// A post has one point per day for its first 30 days after publishing; after that its last point is its final figure. An older post may have no earlier points. On X, a post has daily history only when its account has post_series_enabled on (see PATCH /v1/accounts/{account_id}).
+	// Breakdown metrics, such as reactions by type, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single target of the post holds it, since values from several audiences do not add up. coverage says how many post targets and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Corresponds with GET /posts/{post_id}/analytics (the `GetPostAnalytics` operationId).
 	GetPostAnalytics(ctx context.Context, postId string, params *GetPostAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -9331,9 +9487,10 @@ func (c *Client) DisconnectAccount(ctx context.Context, accountId string, reqEdi
 	return c.Client.Do(req)
 }
 
-// UpdateAccountPermissionsWithBody Update an account's permissions
+// UpdateAccountPermissionsWithBody Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 //
 // Takes any type of body and a specified content type.
 //
@@ -9350,9 +9507,10 @@ func (c *Client) UpdateAccountPermissionsWithBody(ctx context.Context, accountId
 	return c.Client.Do(req)
 }
 
-// UpdateAccountPermissions Update an account's permissions
+// UpdateAccountPermissions Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9371,13 +9529,37 @@ func (c *Client) UpdateAccountPermissions(ctx context.Context, accountId string,
 
 // GetAccountAnalytics Get account analytics history
 //
-// Returns daily history for a connected account: its follower count, its following count where the platform publishes one, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
-// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. Follower history starts on the first day SocialAPI tracks the account, so earlier days have no points, and a day without a reading has no point: days_spanned on the next point says how many days its change covers. Reach and view figures are not part of this history: read them from the platform insight routes, such as GET /v1/platforms/instagram/accounts/{account_id}/summary.
+// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
+// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. A day without a reading has no point: days_spanned on the next point says how many days its change covers.
+// Daily insights keep each platform's metric names, for example instagram_reach, instagram_views, page_media_view, page_post_engagements, threads_views, linkedin_page_views, youtube_views, tiktok_video_views, and CALL_CLICKS on Google Business Profile. An insight the account's permissions or its platform do not provide has no series: reconnect the account to grant a missing permission.
+// Audience demographics have one reading per week, for example instagram_follower_demographics_country (also _city, _age and _gender), threads_follower_demographics_country, page_follows_country, linkedin_follower_counts_by_industry, youtube_viewer_percentage_age_group and tiktok_audience_countries.
+// Inbox metrics are inbound_messages and inbound_comments, counted per day, and first_response_median_seconds, the median time to the first reply.
+// Values are whole numbers. Percentages and ratios are in hundredths of a percent (7554 is 75.54%). Watch times are in milliseconds, except on YouTube: youtube_estimated_minutes_watched is in minutes and youtube_average_view_duration in seconds.
 // Each series names its metric kind (gauge for a level you may diff, flow for a per-day count you may sum) and the timezone its days were cut on. Every point also carries how many subjects contributed to that day, always present and always at least 1, even for a single-subject account.
+// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. coverage says how many subjects (the account and its pages) and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Corresponds with GET /accounts/{account_id}/analytics (the `GetAccountAnalytics` operationId).
 func (c *Client) GetAccountAnalytics(ctx context.Context, accountId string, params *GetAccountAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAccountAnalyticsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAccountBestTimes Get best times to post
+//
+// Returns a weekday by hour grid of how an account's posts performed, over the last 90 days or your plan's analytics history depth when that is shorter. Each cell is one weekday (1 is Monday, 7 is Sunday) and hour in tz, scored in avg_engagements by the average engagements (likes + comments + shares + saves) of the posts published in it. Hours without a post are not listed.
+// The grid needs at least 10 posts in the range. Below that, cells is empty and posts_considered says how many posts there are. Weigh a cell by its posts count: an average over one post says little.
+// coverage says on how many days of the range the account published, and history_cut_before is set when your plan's history depth moved the start of the range. For the same account, range and tz, best_times in GET /v1/analytics/overview returns the same grid. This route costs no credits.
+//
+// Corresponds with GET /accounts/{account_id}/analytics/best-times (the `GetAccountBestTimes` operationId).
+func (c *Client) GetAccountBestTimes(ctx context.Context, accountId string, params *GetAccountBestTimesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAccountBestTimesRequest(c.Server, accountId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -9717,7 +9899,7 @@ func (c *Client) SyncAccountPosts(ctx context.Context, accountId string, reqEdit
 // GetAnalyticsOverview Get analytics overview
 //
 // Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI performed. Covers every account the key can read, or one account, brand, or platform.
-// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are the ones SocialAPI last synced (see metrics_synced_at), so this makes no platform call and costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded.
+// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are as of each post's metrics_synced_at, and this route costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded. coverage says how many accounts in scope published in the range and on how many days, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Corresponds with GET /analytics/overview (the `GetAnalyticsOverview` operationId).
 func (c *Client) GetAnalyticsOverview(ctx context.Context, params *GetAnalyticsOverviewParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -9988,8 +10170,9 @@ func (c *Client) UpdateBrand(ctx context.Context, brandId string, body UpdateBra
 
 // GetBrandAnalytics Get brand analytics history
 //
-// Returns daily history for every account and page in a brand, summed per metric per day: follower and following counts, and the daily counts of the replies, DMs and moderation SocialAPI performed. Each platform's follower metric keeps its own name (see the account history route), so a brand on several platforms returns one follower series per platform. Reach and view figures are not part of this history: read them from the platform insight routes. A brand total always reflects the accounts the brand holds right now.
+// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
 // Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
+// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single account or page in the brand holds it: values from several audiences do not add up, so read those per account. The same holds for a median or an average, such as first_response_median_seconds. coverage says how many accounts, pages and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Corresponds with GET /brands/{brand_id}/analytics (the `GetBrandAnalytics` operationId).
 func (c *Client) GetBrandAnalytics(ctx context.Context, brandId string, params *GetBrandAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -12805,8 +12988,10 @@ func (c *Client) UpdatePost(ctx context.Context, postId string, body UpdatePostJ
 
 // GetPostAnalytics Get post analytics history
 //
-// Returns daily history for a published post: how its engagement counters accrued, one point per day. This is the history route. For the post's current figures, use GET /v1/posts/{post_id}/metrics instead.
-// History does not extend back before the post was first tracked, so an older post may have no earlier points.
+// Returns daily history for a published post: how its figures grew, one point per day. This is the history route. For the post's current figures, use GET /v1/posts/{post_id}/metrics instead.
+// post_likes, post_comments and post_shares are present on every platform that publishes them. Platforms with post insights add their own metric names, for example instagram_post_reach, instagram_post_saved, instagram_story_reach, post_media_view and post_clicks (Facebook), threads_post_views, linkedin_post_impression_count and tiktok_post_video_views. These are running totals: the difference between two days is what was added between them. On a YouTube video, youtube_views and youtube_estimated_minutes_watched are counts per day.
+// A post has one point per day for its first 30 days after publishing; after that its last point is its final figure. An older post may have no earlier points. On X, a post has daily history only when its account has post_series_enabled on (see PATCH /v1/accounts/{account_id}).
+// Breakdown metrics, such as reactions by type, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single target of the post holds it, since values from several audiences do not add up. coverage says how many post targets and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Corresponds with GET /posts/{post_id}/analytics (the `GetPostAnalytics` operationId).
 func (c *Client) GetPostAnalytics(ctx context.Context, postId string, params *GetPostAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13694,9 +13879,94 @@ func NewGetAccountAnalyticsRequest(server string, accountId string, params *GetA
 
 		}
 
+		if params.Metric != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metric", *params.Metric, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Dimension != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "dimension", *params.Dimension, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.PageId != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_id", *params.PageId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAccountBestTimesRequest constructs an http.Request for the GetAccountBestTimes method
+func NewGetAccountBestTimesRequest(server string, accountId string, params *GetAccountBestTimesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/analytics/best-times", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Tz != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "tz", *params.Tz, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -14917,6 +15187,30 @@ func NewGetBrandAnalyticsRequest(server string, brandId string, params *GetBrand
 		if params.Metrics != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metrics", *params.Metrics, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Metric != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metric", *params.Metric, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Dimension != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "dimension", *params.Dimension, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -21058,6 +21352,30 @@ func NewGetPostAnalyticsRequest(server string, postId string, params *GetPostAna
 
 		}
 
+		if params.Metric != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metric", *params.Metric, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Dimension != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "dimension", *params.Dimension, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -22134,18 +22452,20 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /accounts/{account_id} (the `DisconnectAccount` operationId).
 	DisconnectAccountWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*DisconnectAccountResult, error)
 
-	// UpdateAccountPermissionsWithBodyWithResponse Update an account's permissions
+	// UpdateAccountPermissionsWithBodyWithResponse Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /accounts/{account_id} (the `UpdateAccountPermissions` operationId).
 	UpdateAccountPermissionsWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAccountPermissionsResult, error)
 
-	// UpdateAccountPermissionsWithResponse Update an account's permissions
+	// UpdateAccountPermissionsWithResponse Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22154,14 +22474,30 @@ type ClientWithResponsesInterface interface {
 
 	// GetAccountAnalyticsWithResponse Get account analytics history
 	//
-	// Returns daily history for a connected account: its follower count, its following count where the platform publishes one, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
-	// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. Follower history starts on the first day SocialAPI tracks the account, so earlier days have no points, and a day without a reading has no point: days_spanned on the next point says how many days its change covers. Reach and view figures are not part of this history: read them from the platform insight routes, such as GET /v1/platforms/instagram/accounts/{account_id}/summary.
+	// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
+	// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. A day without a reading has no point: days_spanned on the next point says how many days its change covers.
+	// Daily insights keep each platform's metric names, for example instagram_reach, instagram_views, page_media_view, page_post_engagements, threads_views, linkedin_page_views, youtube_views, tiktok_video_views, and CALL_CLICKS on Google Business Profile. An insight the account's permissions or its platform do not provide has no series: reconnect the account to grant a missing permission.
+	// Audience demographics have one reading per week, for example instagram_follower_demographics_country (also _city, _age and _gender), threads_follower_demographics_country, page_follows_country, linkedin_follower_counts_by_industry, youtube_viewer_percentage_age_group and tiktok_audience_countries.
+	// Inbox metrics are inbound_messages and inbound_comments, counted per day, and first_response_median_seconds, the median time to the first reply.
+	// Values are whole numbers. Percentages and ratios are in hundredths of a percent (7554 is 75.54%). Watch times are in milliseconds, except on YouTube: youtube_estimated_minutes_watched is in minutes and youtube_average_view_duration in seconds.
 	// Each series names its metric kind (gauge for a level you may diff, flow for a per-day count you may sum) and the timezone its days were cut on. Every point also carries how many subjects contributed to that day, always present and always at least 1, even for a single-subject account.
+	// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. coverage says how many subjects (the account and its pages) and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /accounts/{account_id}/analytics (the `GetAccountAnalytics` operationId).
 	GetAccountAnalyticsWithResponse(ctx context.Context, accountId string, params *GetAccountAnalyticsParams, reqEditors ...RequestEditorFn) (*GetAccountAnalyticsResult, error)
+
+	// GetAccountBestTimesWithResponse Get best times to post
+	//
+	// Returns a weekday by hour grid of how an account's posts performed, over the last 90 days or your plan's analytics history depth when that is shorter. Each cell is one weekday (1 is Monday, 7 is Sunday) and hour in tz, scored in avg_engagements by the average engagements (likes + comments + shares + saves) of the posts published in it. Hours without a post are not listed.
+	// The grid needs at least 10 posts in the range. Below that, cells is empty and posts_considered says how many posts there are. Weigh a cell by its posts count: an average over one post says little.
+	// coverage says on how many days of the range the account published, and history_cut_before is set when your plan's history depth moved the start of the range. For the same account, range and tz, best_times in GET /v1/analytics/overview returns the same grid. This route costs no credits.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/analytics/best-times (the `GetAccountBestTimes` operationId).
+	GetAccountBestTimesWithResponse(ctx context.Context, accountId string, params *GetAccountBestTimesParams, reqEditors ...RequestEditorFn) (*GetAccountBestTimesResult, error)
 
 	// ListPinterestBoardsWithResponse List Pinterest boards
 	//
@@ -22328,7 +22664,7 @@ type ClientWithResponsesInterface interface {
 	// GetAnalyticsOverviewWithResponse Get analytics overview
 	//
 	// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI performed. Covers every account the key can read, or one account, brand, or platform.
-	// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are the ones SocialAPI last synced (see metrics_synced_at), so this makes no platform call and costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded.
+	// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are as of each post's metrics_synced_at, and this route costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded. coverage says how many accounts in scope published in the range and on how many days, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -22463,8 +22799,9 @@ type ClientWithResponsesInterface interface {
 
 	// GetBrandAnalyticsWithResponse Get brand analytics history
 	//
-	// Returns daily history for every account and page in a brand, summed per metric per day: follower and following counts, and the daily counts of the replies, DMs and moderation SocialAPI performed. Each platform's follower metric keeps its own name (see the account history route), so a brand on several platforms returns one follower series per platform. Reach and view figures are not part of this history: read them from the platform insight routes. A brand total always reflects the accounts the brand holds right now.
+	// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
 	// Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
+	// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single account or page in the brand holds it: values from several audiences do not add up, so read those per account. The same holds for a median or an average, such as first_response_median_seconds. coverage says how many accounts, pages and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -23892,8 +24229,10 @@ type ClientWithResponsesInterface interface {
 
 	// GetPostAnalyticsWithResponse Get post analytics history
 	//
-	// Returns daily history for a published post: how its engagement counters accrued, one point per day. This is the history route. For the post's current figures, use GET /v1/posts/{post_id}/metrics instead.
-	// History does not extend back before the post was first tracked, so an older post may have no earlier points.
+	// Returns daily history for a published post: how its figures grew, one point per day. This is the history route. For the post's current figures, use GET /v1/posts/{post_id}/metrics instead.
+	// post_likes, post_comments and post_shares are present on every platform that publishes them. Platforms with post insights add their own metric names, for example instagram_post_reach, instagram_post_saved, instagram_story_reach, post_media_view and post_clicks (Facebook), threads_post_views, linkedin_post_impression_count and tiktok_post_video_views. These are running totals: the difference between two days is what was added between them. On a YouTube video, youtube_views and youtube_estimated_minutes_watched are counts per day.
+	// A post has one point per day for its first 30 days after publishing; after that its last point is its final figure. An older post may have no earlier points. On X, a post has daily history only when its account has post_series_enabled on (see PATCH /v1/accounts/{account_id}).
+	// Breakdown metrics, such as reactions by type, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single target of the post holds it, since values from several audiences do not add up. coverage says how many post targets and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -24532,6 +24871,8 @@ type GetAccountAnalyticsResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 }
@@ -24549,6 +24890,11 @@ func (r GetAccountAnalyticsResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetAccountAnalyticsResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAccountAnalyticsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -24579,6 +24925,75 @@ func (r GetAccountAnalyticsResult) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetAccountAnalyticsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAccountBestTimesResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BestTimesResponseWrapper
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAccountBestTimesResult) GetJSON200() *BestTimesResponseWrapper {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAccountBestTimesResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetAccountBestTimesResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAccountBestTimesResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAccountBestTimesResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAccountBestTimesResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAccountBestTimesResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAccountBestTimesResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAccountBestTimesResult) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -33688,6 +34103,8 @@ type GetPostAnalyticsResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 }
@@ -33705,6 +34122,11 @@ func (r GetPostAnalyticsResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetPostAnalyticsResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetPostAnalyticsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -35265,9 +35687,10 @@ func (c *ClientWithResponses) DisconnectAccountWithResponse(ctx context.Context,
 	return ParseDisconnectAccountResult(rsp)
 }
 
-// UpdateAccountPermissionsWithBodyWithResponse Update an account's permissions
+// UpdateAccountPermissionsWithBodyWithResponse Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -35280,9 +35703,10 @@ func (c *ClientWithResponses) UpdateAccountPermissionsWithBodyWithResponse(ctx c
 	return ParseUpdateAccountPermissionsResult(rsp)
 }
 
-// UpdateAccountPermissionsWithResponse Update an account's permissions
+// UpdateAccountPermissionsWithResponse Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -35297,9 +35721,14 @@ func (c *ClientWithResponses) UpdateAccountPermissionsWithResponse(ctx context.C
 
 // GetAccountAnalyticsWithResponse Get account analytics history
 //
-// Returns daily history for a connected account: its follower count, its following count where the platform publishes one, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
-// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. Follower history starts on the first day SocialAPI tracks the account, so earlier days have no points, and a day without a reading has no point: days_spanned on the next point says how many days its change covers. Reach and view figures are not part of this history: read them from the platform insight routes, such as GET /v1/platforms/instagram/accounts/{account_id}/summary.
+// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
+// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. A day without a reading has no point: days_spanned on the next point says how many days its change covers.
+// Daily insights keep each platform's metric names, for example instagram_reach, instagram_views, page_media_view, page_post_engagements, threads_views, linkedin_page_views, youtube_views, tiktok_video_views, and CALL_CLICKS on Google Business Profile. An insight the account's permissions or its platform do not provide has no series: reconnect the account to grant a missing permission.
+// Audience demographics have one reading per week, for example instagram_follower_demographics_country (also _city, _age and _gender), threads_follower_demographics_country, page_follows_country, linkedin_follower_counts_by_industry, youtube_viewer_percentage_age_group and tiktok_audience_countries.
+// Inbox metrics are inbound_messages and inbound_comments, counted per day, and first_response_median_seconds, the median time to the first reply.
+// Values are whole numbers. Percentages and ratios are in hundredths of a percent (7554 is 75.54%). Watch times are in milliseconds, except on YouTube: youtube_estimated_minutes_watched is in minutes and youtube_average_view_duration in seconds.
 // Each series names its metric kind (gauge for a level you may diff, flow for a per-day count you may sum) and the timezone its days were cut on. Every point also carries how many subjects contributed to that day, always present and always at least 1, even for a single-subject account.
+// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. coverage says how many subjects (the account and its pages) and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -35310,6 +35739,23 @@ func (c *ClientWithResponses) GetAccountAnalyticsWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseGetAccountAnalyticsResult(rsp)
+}
+
+// GetAccountBestTimesWithResponse Get best times to post
+//
+// Returns a weekday by hour grid of how an account's posts performed, over the last 90 days or your plan's analytics history depth when that is shorter. Each cell is one weekday (1 is Monday, 7 is Sunday) and hour in tz, scored in avg_engagements by the average engagements (likes + comments + shares + saves) of the posts published in it. Hours without a post are not listed.
+// The grid needs at least 10 posts in the range. Below that, cells is empty and posts_considered says how many posts there are. Weigh a cell by its posts count: an average over one post says little.
+// coverage says on how many days of the range the account published, and history_cut_before is set when your plan's history depth moved the start of the range. For the same account, range and tz, best_times in GET /v1/analytics/overview returns the same grid. This route costs no credits.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/analytics/best-times (the `GetAccountBestTimes` operationId).
+func (c *ClientWithResponses) GetAccountBestTimesWithResponse(ctx context.Context, accountId string, params *GetAccountBestTimesParams, reqEditors ...RequestEditorFn) (*GetAccountBestTimesResult, error) {
+	rsp, err := c.GetAccountBestTimes(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAccountBestTimesResult(rsp)
 }
 
 // ListPinterestBoardsWithResponse List Pinterest boards
@@ -35585,7 +36031,7 @@ func (c *ClientWithResponses) SyncAccountPostsWithResponse(ctx context.Context, 
 // GetAnalyticsOverviewWithResponse Get analytics overview
 //
 // Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI performed. Covers every account the key can read, or one account, brand, or platform.
-// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are the ones SocialAPI last synced (see metrics_synced_at), so this makes no platform call and costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded.
+// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are as of each post's metrics_synced_at, and this route costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded. coverage says how many accounts in scope published in the range and on how many days, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -35810,8 +36256,9 @@ func (c *ClientWithResponses) UpdateBrandWithResponse(ctx context.Context, brand
 
 // GetBrandAnalyticsWithResponse Get brand analytics history
 //
-// Returns daily history for every account and page in a brand, summed per metric per day: follower and following counts, and the daily counts of the replies, DMs and moderation SocialAPI performed. Each platform's follower metric keeps its own name (see the account history route), so a brand on several platforms returns one follower series per platform. Reach and view figures are not part of this history: read them from the platform insight routes. A brand total always reflects the accounts the brand holds right now.
+// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
 // Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
+// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single account or page in the brand holds it: values from several audiences do not add up, so read those per account. The same holds for a median or an average, such as first_response_median_seconds. coverage says how many accounts, pages and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -38163,8 +38610,10 @@ func (c *ClientWithResponses) UpdatePostWithResponse(ctx context.Context, postId
 
 // GetPostAnalyticsWithResponse Get post analytics history
 //
-// Returns daily history for a published post: how its engagement counters accrued, one point per day. This is the history route. For the post's current figures, use GET /v1/posts/{post_id}/metrics instead.
-// History does not extend back before the post was first tracked, so an older post may have no earlier points.
+// Returns daily history for a published post: how its figures grew, one point per day. This is the history route. For the post's current figures, use GET /v1/posts/{post_id}/metrics instead.
+// post_likes, post_comments and post_shares are present on every platform that publishes them. Platforms with post insights add their own metric names, for example instagram_post_reach, instagram_post_saved, instagram_story_reach, post_media_view and post_clicks (Facebook), threads_post_views, linkedin_post_impression_count and tiktok_post_video_views. These are running totals: the difference between two days is what was added between them. On a YouTube video, youtube_views and youtube_estimated_minutes_watched are counts per day.
+// A post has one point per day for its first 30 days after publishing; after that its last point is its final figure. An older post may have no earlier points. On X, a post has daily history only when its account has post_series_enabled on (see PATCH /v1/accounts/{account_id}).
+// Breakdown metrics, such as reactions by type, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single target of the post holds it, since values from several audiences do not add up. coverage says how many post targets and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -38926,6 +39375,67 @@ func ParseGetAccountAnalyticsResult(rsp *http.Response) (*GetAccountAnalyticsRes
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAccountBestTimesResult parses an HTTP response from a GetAccountBestTimesWithResponse call
+func ParseGetAccountBestTimesResult(rsp *http.Response) (*GetAccountBestTimesResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAccountBestTimesResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BestTimesResponseWrapper
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -46018,6 +46528,13 @@ func ParseGetPostAnalyticsResult(rsp *http.Response) (*GetPostAnalyticsResult, e
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
