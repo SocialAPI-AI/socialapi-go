@@ -60,6 +60,150 @@ func (e ActionType) Valid() bool {
 	}
 }
 
+// Defines values for AdAudienceType.
+const (
+	AdAudienceCustomerList AdAudienceType = "customer_list"
+	AdAudienceLookalike    AdAudienceType = "lookalike"
+	AdAudienceOther        AdAudienceType = "other"
+)
+
+// Valid indicates whether the value is a known member of the AdAudienceType enum.
+func (e AdAudienceType) Valid() bool {
+	switch e {
+	case AdAudienceCustomerList:
+		return true
+	case AdAudienceLookalike:
+		return true
+	case AdAudienceOther:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdMediaType.
+const (
+	AdMediaImage AdMediaType = "image"
+	AdMediaVideo AdMediaType = "video"
+)
+
+// Valid indicates whether the value is a known member of the AdMediaType enum.
+func (e AdMediaType) Valid() bool {
+	switch e {
+	case AdMediaImage:
+		return true
+	case AdMediaVideo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdObjectType.
+const (
+	AdObjectAccount  AdObjectType = "account"
+	AdObjectAd       AdObjectType = "ad"
+	AdObjectAdSet    AdObjectType = "ad_set"
+	AdObjectCampaign AdObjectType = "campaign"
+	AdObjectCreative AdObjectType = "creative"
+)
+
+// Valid indicates whether the value is a known member of the AdObjectType enum.
+func (e AdObjectType) Valid() bool {
+	switch e {
+	case AdObjectAccount:
+		return true
+	case AdObjectAd:
+		return true
+	case AdObjectAdSet:
+		return true
+	case AdObjectCampaign:
+		return true
+	case AdObjectCreative:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdReviewStatus.
+const (
+	AdReviewApproved AdReviewStatus = "approved"
+	AdReviewLimited  AdReviewStatus = "limited"
+	AdReviewPending  AdReviewStatus = "pending"
+	AdReviewRejected AdReviewStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the AdReviewStatus enum.
+func (e AdReviewStatus) Valid() bool {
+	switch e {
+	case AdReviewApproved:
+		return true
+	case AdReviewLimited:
+		return true
+	case AdReviewPending:
+		return true
+	case AdReviewRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdStatus.
+const (
+	AdStatusActive   AdStatus = "active"
+	AdStatusArchived AdStatus = "archived"
+	AdStatusDeleted  AdStatus = "deleted"
+	AdStatusPaused   AdStatus = "paused"
+)
+
+// Valid indicates whether the value is a known member of the AdStatus enum.
+func (e AdStatus) Valid() bool {
+	switch e {
+	case AdStatusActive:
+		return true
+	case AdStatusArchived:
+		return true
+	case AdStatusDeleted:
+		return true
+	case AdStatusPaused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdTargetingType.
+const (
+	AdTargetingBehavior    AdTargetingType = "behavior"
+	AdTargetingDemographic AdTargetingType = "demographic"
+	AdTargetingInterest    AdTargetingType = "interest"
+	AdTargetingKeyword     AdTargetingType = "keyword"
+	AdTargetingLocation    AdTargetingType = "location"
+	AdTargetingTopic       AdTargetingType = "topic"
+)
+
+// Valid indicates whether the value is a known member of the AdTargetingType enum.
+func (e AdTargetingType) Valid() bool {
+	switch e {
+	case AdTargetingBehavior:
+		return true
+	case AdTargetingDemographic:
+		return true
+	case AdTargetingInterest:
+		return true
+	case AdTargetingKeyword:
+		return true
+	case AdTargetingLocation:
+		return true
+	case AdTargetingTopic:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AutomationStatus.
 const (
 	AutomationStatusActive AutomationStatus = "active"
@@ -363,14 +507,17 @@ const (
 	PlatformBluesky         Platform = "bluesky"
 	PlatformFacebook        Platform = "facebook"
 	PlatformGoogle          Platform = "google"
+	PlatformGoogleAds       Platform = "google_ads"
 	PlatformInstagram       Platform = "instagram"
 	PlatformInstagramFB     Platform = "instagram_fb"
 	PlatformLinkedIn        Platform = "linkedin"
 	PlatformLinkedInPage    Platform = "linkedin_page"
+	PlatformMetaAds         Platform = "meta_ads"
 	PlatformPinterest       Platform = "pinterest"
 	PlatformTelegram        Platform = "telegram"
 	PlatformThreads         Platform = "threads"
 	PlatformTikTok          Platform = "tiktok"
+	PlatformTikTokAds       Platform = "tiktok_ads"
 	PlatformTwitter         Platform = "twitter"
 	PlatformWhatsApp        Platform = "whatsapp"
 	PlatformYouTube         Platform = "youtube"
@@ -388,6 +535,8 @@ func (e Platform) Valid() bool {
 		return true
 	case PlatformGoogle:
 		return true
+	case PlatformGoogleAds:
+		return true
 	case PlatformInstagram:
 		return true
 	case PlatformInstagramFB:
@@ -396,6 +545,8 @@ func (e Platform) Valid() bool {
 		return true
 	case PlatformLinkedInPage:
 		return true
+	case PlatformMetaAds:
+		return true
 	case PlatformPinterest:
 		return true
 	case PlatformTelegram:
@@ -403,6 +554,8 @@ func (e Platform) Valid() bool {
 	case PlatformThreads:
 		return true
 	case PlatformTikTok:
+		return true
+	case PlatformTikTokAds:
 		return true
 	case PlatformTwitter:
 		return true
@@ -701,6 +854,8 @@ const (
 	WebhookEventAccountConnected    WebhookEventType = "account.connected"
 	WebhookEventAccountDisconnected WebhookEventType = "account.disconnected"
 	WebhookEventAccountUpdated      WebhookEventType = "account.updated"
+	WebhookEventAdsLeadCreated      WebhookEventType = "ads.lead.created"
+	WebhookEventAdsReviewStatus     WebhookEventType = "ads.review_status.changed"
 	WebhookEventCommentReceived     WebhookEventType = "comment.received"
 	WebhookEventDMDeleted           WebhookEventType = "dm.deleted"
 	WebhookEventDMPostback          WebhookEventType = "dm.postback"
@@ -733,6 +888,10 @@ func (e WebhookEventType) Valid() bool {
 	case WebhookEventAccountDisconnected:
 		return true
 	case WebhookEventAccountUpdated:
+		return true
+	case WebhookEventAdsLeadCreated:
+		return true
+	case WebhookEventAdsReviewStatus:
 		return true
 	case WebhookEventCommentReceived:
 		return true
@@ -1056,6 +1215,78 @@ func (e WhatsAppVerificationMethod) Valid() bool {
 	}
 }
 
+// Defines values for GetAdInsightsParamsLevel.
+const (
+	GetAdInsightsParamsLevelAccount  GetAdInsightsParamsLevel = "account"
+	GetAdInsightsParamsLevelAd       GetAdInsightsParamsLevel = "ad"
+	GetAdInsightsParamsLevelAdSet    GetAdInsightsParamsLevel = "ad_set"
+	GetAdInsightsParamsLevelCampaign GetAdInsightsParamsLevel = "campaign"
+)
+
+// Valid indicates whether the value is a known member of the GetAdInsightsParamsLevel enum.
+func (e GetAdInsightsParamsLevel) Valid() bool {
+	switch e {
+	case GetAdInsightsParamsLevelAccount:
+		return true
+	case GetAdInsightsParamsLevelAd:
+		return true
+	case GetAdInsightsParamsLevelAdSet:
+		return true
+	case GetAdInsightsParamsLevelCampaign:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAdInsightsParamsGranularity.
+const (
+	Day   GetAdInsightsParamsGranularity = "day"
+	Total GetAdInsightsParamsGranularity = "total"
+)
+
+// Valid indicates whether the value is a known member of the GetAdInsightsParamsGranularity enum.
+func (e GetAdInsightsParamsGranularity) Valid() bool {
+	switch e {
+	case Day:
+		return true
+	case Total:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SearchAdTargetingParamsType.
+const (
+	Behavior    SearchAdTargetingParamsType = "behavior"
+	Demographic SearchAdTargetingParamsType = "demographic"
+	Interest    SearchAdTargetingParamsType = "interest"
+	Keyword     SearchAdTargetingParamsType = "keyword"
+	Location    SearchAdTargetingParamsType = "location"
+	Topic       SearchAdTargetingParamsType = "topic"
+)
+
+// Valid indicates whether the value is a known member of the SearchAdTargetingParamsType enum.
+func (e SearchAdTargetingParamsType) Valid() bool {
+	switch e {
+	case Behavior:
+		return true
+	case Demographic:
+		return true
+	case Interest:
+		return true
+	case Keyword:
+		return true
+	case Location:
+		return true
+	case Topic:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListConversationsParamsStatus.
 const (
 	Active   ListConversationsParamsStatus = "active"
@@ -1308,6 +1539,675 @@ type ActionOutcomeStatus string
 
 // ActionType defines model for ActionType.
 type ActionType string
+
+// Ad defines model for Ad.
+type Ad struct {
+	// AdSetId Example: 120210000000000002
+	AdSetId string `json:"ad_set_id"`
+
+	// CampaignId Example: 120210000000000001
+	CampaignId *string    `json:"campaign_id,omitempty"`
+	CreatedAt  *time.Time `json:"created_at,omitempty"`
+
+	// CreativeId Example: 120210000000000004
+	CreativeId *string `json:"creative_id,omitempty"`
+
+	// Id Example: 120210000000000003
+	Id string `json:"id"`
+
+	// Name Example: Carousel A
+	Name string `json:"name"`
+
+	// PlatformStatus Example: PAUSED
+	PlatformStatus string                  `json:"platform_status"`
+	Raw            *map[string]interface{} `json:"raw,omitempty"`
+	ReviewFeedback *string                 `json:"review_feedback,omitempty"`
+	ReviewStatus   *AdReviewStatus         `json:"review_status,omitempty"`
+	Status         AdStatus                `json:"status"`
+	UpdatedAt      *time.Time              `json:"updated_at,omitempty"`
+}
+
+// AdAccount defines model for AdAccount.
+type AdAccount struct {
+	// Currency ISO 4217 currency every money field of this account is in.
+	//
+	// Example: USD
+	Currency string `json:"currency"`
+
+	// Id Example: act_1234567890
+	Id string `json:"id"`
+
+	// Name Example: Acme Store
+	Name string `json:"name"`
+
+	// PlatformStatus Example: ACTIVE
+	PlatformStatus string                  `json:"platform_status"`
+	Raw            *map[string]interface{} `json:"raw,omitempty"`
+	Status         AdStatus                `json:"status"`
+
+	// Timezone IANA time zone insights dates are reported in.
+	//
+	// Example: America/New_York
+	Timezone string `json:"timezone"`
+}
+
+// AdAudience defines model for AdAudience.
+type AdAudience struct {
+	// ApproximateSize Approximate size the platform reports, when it reports one.
+	//
+	// Example: 12000
+	ApproximateSize *int    `json:"approximate_size,omitempty"`
+	Description     *string `json:"description,omitempty"`
+
+	// Id Example: 23850000000000001
+	Id string `json:"id"`
+
+	// Name Example: Newsletter subscribers
+	Name             string                  `json:"name"`
+	PlatformStatus   *string                 `json:"platform_status,omitempty"`
+	Raw              *map[string]interface{} `json:"raw,omitempty"`
+	SourceAudienceId *string                 `json:"source_audience_id,omitempty"`
+	Type             AdAudienceType          `json:"type"`
+}
+
+// AdAudienceInput defines model for AdAudienceInput.
+type AdAudienceInput struct {
+	Description *string `json:"description,omitempty"`
+
+	// Name Example: Newsletter subscribers
+	Name             *string                 `json:"name,omitempty"`
+	Options          *map[string]interface{} `json:"options,omitempty"`
+	SourceAudienceId *string                 `json:"source_audience_id,omitempty"`
+	Type             *AdAudienceType         `json:"type,omitempty"`
+}
+
+// AdAudienceMember defines model for AdAudienceMember.
+type AdAudienceMember struct {
+	// Country ISO 3166-1 alpha-2.
+	//
+	// Example: US
+	Country *string `json:"country,omitempty"`
+
+	// Email Example: jane@example.com
+	Email *string `json:"email,omitempty"`
+
+	// ExternalId Example: cust_1042
+	ExternalId *string `json:"external_id,omitempty"`
+
+	// FirstName Example: Jane
+	FirstName *string `json:"first_name,omitempty"`
+
+	// LastName Example: Doe
+	LastName *string `json:"last_name,omitempty"`
+
+	// Phone Example: +15551234567
+	Phone *string `json:"phone,omitempty"`
+
+	// PostalCode Example: 94107
+	PostalCode *string `json:"postal_code,omitempty"`
+}
+
+// AdAudienceMembersRequest defines model for AdAudienceMembersRequest.
+type AdAudienceMembersRequest struct {
+	// Hashed True when email, phone, first_name, last_name and external_id are already lowercase SHA-256 hex.
+	Hashed *bool `json:"hashed,omitempty"`
+
+	// Members 1 to 10000 members.
+	Members []AdAudienceMember `json:"members"`
+}
+
+// AdAudienceMembersResult defines model for AdAudienceMembersResult.
+type AdAudienceMembersResult struct {
+	Raw *map[string]interface{} `json:"raw,omitempty"`
+
+	// Received Example: 250
+	Received int `json:"received"`
+}
+
+// AdAudienceType defines model for AdAudienceType.
+type AdAudienceType string
+
+// AdAudiencesResponse defines model for AdAudiencesResponse.
+type AdAudiencesResponse struct {
+	Data       []AdAudience   `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// AdBoostRequest defines model for AdBoostRequest.
+type AdBoostRequest struct {
+	// DailyBudget Example: 10.00
+	DailyBudget *string    `json:"daily_budget,omitempty"`
+	EndTime     *time.Time `json:"end_time,omitempty"`
+
+	// LifetimeBudget Example: 100.00
+	LifetimeBudget *string `json:"lifetime_budget,omitempty"`
+
+	// Name Example: Boost: spring post
+	Name *string `json:"name,omitempty"`
+
+	// Objective Example: OUTCOME_ENGAGEMENT
+	Objective *string                 `json:"objective,omitempty"`
+	Options   *map[string]interface{} `json:"options,omitempty"`
+
+	// PlatformPostId The platform's own post id, for a post not published through SocialAPI.
+	//
+	// Example: 1234567890_9876543210
+	PlatformPostId *string `json:"platform_post_id,omitempty"`
+
+	// PostId SocialAPI post id of a published post on a platform this ad account can promote (Facebook or Instagram for meta_ads, TikTok for tiktok_ads).
+	//
+	// Example: 9b2f6c1e-4a3d-4c1b-8f0e-2d5a7b9c1e3f
+	PostId *string `json:"post_id,omitempty"`
+
+	// SourcePlatform Where platform_post_id lives: facebook, instagram or tiktok.
+	//
+	// Example: facebook
+	SourcePlatform *string      `json:"source_platform,omitempty"`
+	StartTime      *time.Time   `json:"start_time,omitempty"`
+	Status         *AdStatus    `json:"status,omitempty"`
+	Targeting      *AdTargeting `json:"targeting,omitempty"`
+}
+
+// AdBoostResult defines model for AdBoostResult.
+type AdBoostResult struct {
+	// AdId Example: 120210000000000003
+	AdId string `json:"ad_id"`
+
+	// AdSetId Example: 120210000000000002
+	AdSetId string `json:"ad_set_id"`
+
+	// CampaignId Example: 120210000000000001
+	CampaignId string                  `json:"campaign_id"`
+	Raw        *map[string]interface{} `json:"raw,omitempty"`
+	Status     AdStatus                `json:"status"`
+}
+
+// AdCampaign defines model for AdCampaign.
+type AdCampaign struct {
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// DailyBudget Example: 25.00
+	DailyBudget *string    `json:"daily_budget,omitempty"`
+	EndTime     *time.Time `json:"end_time,omitempty"`
+
+	// Id Example: 120210000000000001
+	Id string `json:"id"`
+
+	// LifetimeBudget Example: 500.00
+	LifetimeBudget *string `json:"lifetime_budget,omitempty"`
+
+	// Name Example: Spring sale
+	Name string `json:"name"`
+
+	// Objective Example: OUTCOME_TRAFFIC
+	Objective *string `json:"objective,omitempty"`
+
+	// PlatformStatus Example: PAUSED
+	PlatformStatus string                  `json:"platform_status"`
+	Raw            *map[string]interface{} `json:"raw,omitempty"`
+	ReviewFeedback *string                 `json:"review_feedback,omitempty"`
+	ReviewStatus   *AdReviewStatus         `json:"review_status,omitempty"`
+	StartTime      *time.Time              `json:"start_time,omitempty"`
+	Status         AdStatus                `json:"status"`
+	UpdatedAt      *time.Time              `json:"updated_at,omitempty"`
+}
+
+// AdCampaignInput defines model for AdCampaignInput.
+type AdCampaignInput struct {
+	// DailyBudget Example: 25.00
+	DailyBudget *string    `json:"daily_budget,omitempty"`
+	EndTime     *time.Time `json:"end_time,omitempty"`
+
+	// LifetimeBudget Example: 500.00
+	LifetimeBudget *string `json:"lifetime_budget,omitempty"`
+
+	// Name Example: Spring sale
+	Name *string `json:"name,omitempty"`
+
+	// Objective Platform objective, such as OUTCOME_TRAFFIC (Meta), TRAFFIC (TikTok) or an advertising channel type (Google).
+	//
+	// Example: OUTCOME_TRAFFIC
+	Objective *string                 `json:"objective,omitempty"`
+	Options   *map[string]interface{} `json:"options,omitempty"`
+	StartTime *time.Time              `json:"start_time,omitempty"`
+
+	// Status active or paused. Creates default to paused.
+	Status *AdStatus `json:"status,omitempty"`
+}
+
+// AdCampaignsResponse defines model for AdCampaignsResponse.
+type AdCampaignsResponse struct {
+	Data       []AdCampaign   `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// AdConversionBatch defines model for AdConversionBatch.
+type AdConversionBatch struct {
+	// DestinationId Example: 1234567890
+	DestinationId string              `json:"destination_id"`
+	Events        []AdConversionEvent `json:"events"`
+
+	// Hashed True when every identifier in user_data is already SHA-256 hex.
+	Hashed *bool `json:"hashed,omitempty"`
+}
+
+// AdConversionCustomData defines model for AdConversionCustomData.
+type AdConversionCustomData struct {
+	ContentIds  *[]string `json:"content_ids,omitempty"`
+	ContentType *string   `json:"content_type,omitempty"`
+
+	// Currency Example: USD
+	Currency *string `json:"currency,omitempty"`
+	NumItems *int    `json:"num_items,omitempty"`
+	OrderId  *string `json:"order_id,omitempty"`
+
+	// Value Decimal string in Currency's major unit.
+	//
+	// Example: 49.90
+	Value *string `json:"value,omitempty"`
+}
+
+// AdConversionEvent defines model for AdConversionEvent.
+type AdConversionEvent struct {
+	// ActionSource Example: website
+	ActionSource *string                 `json:"action_source,omitempty"`
+	CustomData   *AdConversionCustomData `json:"custom_data,omitempty"`
+
+	// EventId Deduplication id shared with the browser event, when there is one.
+	EventId *string `json:"event_id,omitempty"`
+
+	// EventName Example: Purchase
+	EventName string                  `json:"event_name"`
+	EventTime time.Time               `json:"event_time"`
+	Options   *map[string]interface{} `json:"options,omitempty"`
+	UserData  AdConversionUserData    `json:"user_data"`
+}
+
+// AdConversionResult defines model for AdConversionResult.
+type AdConversionResult struct {
+	Raw *map[string]interface{} `json:"raw,omitempty"`
+
+	// Received Example: 10
+	Received int `json:"received"`
+}
+
+// AdConversionUserData defines model for AdConversionUserData.
+type AdConversionUserData struct {
+	// BrowserId Platform browser id: fbp (Meta), ttp (TikTok).
+	BrowserId *string `json:"browser_id,omitempty"`
+
+	// ClickId Platform click id: fbc (Meta), gclid (Google), ttclid (TikTok).
+	ClickId         *string `json:"click_id,omitempty"`
+	ClientIpAddress *string `json:"client_ip_address,omitempty"`
+	ClientUserAgent *string `json:"client_user_agent,omitempty"`
+	Country         *string `json:"country,omitempty"`
+	Email           *string `json:"email,omitempty"`
+	ExternalId      *string `json:"external_id,omitempty"`
+	FirstName       *string `json:"first_name,omitempty"`
+	LastName        *string `json:"last_name,omitempty"`
+	Phone           *string `json:"phone,omitempty"`
+	PostalCode      *string `json:"postal_code,omitempty"`
+}
+
+// AdCreative defines model for AdCreative.
+type AdCreative struct {
+	// Body Example: Up to 40% off this week.
+	Body *string `json:"body,omitempty"`
+
+	// CallToAction Example: SHOP_NOW
+	CallToAction *string `json:"call_to_action,omitempty"`
+
+	// Id Example: 120210000000000004
+	Id string `json:"id"`
+
+	// LinkUrl Example: https://example.com/spring
+	LinkUrl  *string   `json:"link_url,omitempty"`
+	MediaIds *[]string `json:"media_ids,omitempty"`
+
+	// Name Example: Spring hero
+	Name *string `json:"name,omitempty"`
+
+	// PostId Example: 1234567890_9876543210
+	PostId *string                 `json:"post_id,omitempty"`
+	Raw    *map[string]interface{} `json:"raw,omitempty"`
+
+	// Title Example: Spring sale
+	Title *string `json:"title,omitempty"`
+}
+
+// AdCreativeInput defines model for AdCreativeInput.
+type AdCreativeInput struct {
+	// Body Example: Up to 40% off this week.
+	Body *string `json:"body,omitempty"`
+
+	// CallToAction Example: SHOP_NOW
+	CallToAction *string `json:"call_to_action,omitempty"`
+
+	// LinkUrl Example: https://example.com/spring
+	LinkUrl  *string   `json:"link_url,omitempty"`
+	MediaIds *[]string `json:"media_ids,omitempty"`
+
+	// Name Example: Spring hero
+	Name    *string                 `json:"name,omitempty"`
+	Options *map[string]interface{} `json:"options,omitempty"`
+
+	// PostId Example: 1234567890_9876543210
+	PostId *string `json:"post_id,omitempty"`
+
+	// Title Example: Spring sale
+	Title *string `json:"title,omitempty"`
+}
+
+// AdCreativesResponse defines model for AdCreativesResponse.
+type AdCreativesResponse struct {
+	Data       []AdCreative   `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// AdInput defines model for AdInput.
+type AdInput struct {
+	// AdSetId Example: 120210000000000002
+	AdSetId  *string          `json:"ad_set_id,omitempty"`
+	Creative *AdCreativeInput `json:"creative,omitempty"`
+
+	// CreativeId Example: 120210000000000004
+	CreativeId *string `json:"creative_id,omitempty"`
+
+	// Name Example: Carousel A
+	Name    *string                 `json:"name,omitempty"`
+	Options *map[string]interface{} `json:"options,omitempty"`
+	Status  *AdStatus               `json:"status,omitempty"`
+}
+
+// AdInsightsRecord defines model for AdInsightsRecord.
+type AdInsightsRecord struct {
+	// Breakdowns Values of the requested breakdowns for this row, keyed by breakdown name.
+	Breakdowns *map[string]string `json:"breakdowns,omitempty"`
+
+	// Clicks Example: 312
+	Clicks *string `json:"clicks,omitempty"`
+
+	// Conversions Example: 17
+	Conversions *string `json:"conversions,omitempty"`
+
+	// Cpc Example: 0.27
+	Cpc *string `json:"cpc,omitempty"`
+
+	// Cpm Example: 8.06
+	Cpm *string `json:"cpm,omitempty"`
+
+	// Ctr Example: 2.98
+	Ctr *string `json:"ctr,omitempty"`
+
+	// DateStart YYYY-MM-DD in the ad account time zone.
+	//
+	// Example: 2026-12-01
+	DateStart openapi_types.Date `json:"date_start"`
+
+	// DateStop Example: 2026-12-01
+	DateStop openapi_types.Date `json:"date_stop"`
+
+	// Impressions Example: 10450
+	Impressions *string      `json:"impressions,omitempty"`
+	Level       AdObjectType `json:"level"`
+
+	// Metrics Requested metrics outside the fields above, keyed by metric name.
+	Metrics *map[string]string `json:"metrics,omitempty"`
+
+	// ObjectId Example: 120210000000000001
+	ObjectId string `json:"object_id"`
+
+	// ObjectName Example: Spring sale
+	ObjectName *string                 `json:"object_name,omitempty"`
+	Raw        *map[string]interface{} `json:"raw,omitempty"`
+
+	// Reach Example: 8120
+	Reach *string `json:"reach,omitempty"`
+
+	// Spend Example: 84.20
+	Spend *string `json:"spend,omitempty"`
+}
+
+// AdInsightsResponse defines model for AdInsightsResponse.
+type AdInsightsResponse struct {
+	Data []AdInsightsRecord `json:"data"`
+}
+
+// AdLead defines model for AdLead.
+type AdLead struct {
+	AdId       *string        `json:"ad_id,omitempty"`
+	CampaignId *string        `json:"campaign_id,omitempty"`
+	CreatedAt  *time.Time     `json:"created_at,omitempty"`
+	Fields     *[]AdLeadField `json:"fields,omitempty"`
+
+	// FormId Example: 1234567890
+	FormId string `json:"form_id"`
+
+	// Id Example: 9876543210
+	Id  string                  `json:"id"`
+	Raw *map[string]interface{} `json:"raw,omitempty"`
+}
+
+// AdLeadField defines model for AdLeadField.
+type AdLeadField struct {
+	// Name Example: email
+	Name   string    `json:"name"`
+	Values *[]string `json:"values,omitempty"`
+}
+
+// AdLeadForm defines model for AdLeadForm.
+type AdLeadForm struct {
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Id Example: 1234567890
+	Id string `json:"id"`
+
+	// Name Example: Spring quote
+	Name string `json:"name"`
+
+	// PlatformStatus Example: ACTIVE
+	PlatformStatus *string                 `json:"platform_status,omitempty"`
+	Questions      *[]AdLeadFormQuestion   `json:"questions,omitempty"`
+	Raw            *map[string]interface{} `json:"raw,omitempty"`
+}
+
+// AdLeadFormQuestion defines model for AdLeadFormQuestion.
+type AdLeadFormQuestion struct {
+	// Key Example: email
+	Key string `json:"key"`
+
+	// Label Example: Email
+	Label *string `json:"label,omitempty"`
+
+	// Type Example: EMAIL
+	Type *string `json:"type,omitempty"`
+}
+
+// AdLeadFormsResponse defines model for AdLeadFormsResponse.
+type AdLeadFormsResponse struct {
+	Data       []AdLeadForm   `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// AdLeadWebhook defines model for AdLeadWebhook.
+type AdLeadWebhook struct {
+	// Key Webhook key to enter next to the URL. It belongs to this connected account: keep it confidential.
+	//
+	// Example: 4f1c2a9b7e6d5c3f8a0b1e2d4c6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f
+	Key string `json:"key"`
+
+	// Url Webhook URL to enter on the lead form.
+	//
+	// Example: https://api.social-api.ai/v1/webhooks/ads/google_ads?account_id=acc_01HZ9X3Q4R5M6N7P8V2K0W1J
+	Url string `json:"url"`
+}
+
+// AdLeadsResponse defines model for AdLeadsResponse.
+type AdLeadsResponse struct {
+	Data       []AdLead       `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// AdMedia defines model for AdMedia.
+type AdMedia struct {
+	// Id Example: 9a1b2c3d4e5f
+	Id   string                  `json:"id"`
+	Raw  *map[string]interface{} `json:"raw,omitempty"`
+	Type AdMediaType             `json:"type"`
+
+	// Url Example: https://example.com/media.jpg
+	Url *string `json:"url,omitempty"`
+}
+
+// AdMediaType defines model for AdMediaType.
+type AdMediaType string
+
+// AdObjectType defines model for AdObjectType.
+type AdObjectType string
+
+// AdQueryInput defines model for AdQueryInput.
+type AdQueryInput struct {
+	Cursor *string `json:"cursor,omitempty"`
+
+	// PageSize Example: 100
+	PageSize *int `json:"page_size,omitempty"`
+
+	// Query Example: SELECT campaign.id, campaign.name FROM campaign
+	Query string `json:"query"`
+}
+
+// AdQueryResult defines model for AdQueryResult.
+type AdQueryResult struct {
+	NextCursor *string                   `json:"next_cursor,omitempty"`
+	Rows       *[]map[string]interface{} `json:"rows,omitempty"`
+}
+
+// AdReviewStatus defines model for AdReviewStatus.
+type AdReviewStatus string
+
+// AdSet defines model for AdSet.
+type AdSet struct {
+	// BidAmount Example: 1.20
+	BidAmount *string `json:"bid_amount,omitempty"`
+
+	// BillingEvent Example: IMPRESSIONS
+	BillingEvent *string `json:"billing_event,omitempty"`
+
+	// CampaignId Example: 120210000000000001
+	CampaignId string     `json:"campaign_id"`
+	CreatedAt  *time.Time `json:"created_at,omitempty"`
+
+	// DailyBudget Example: 25.00
+	DailyBudget *string    `json:"daily_budget,omitempty"`
+	EndTime     *time.Time `json:"end_time,omitempty"`
+
+	// Id Example: 120210000000000002
+	Id string `json:"id"`
+
+	// LifetimeBudget Example: 500.00
+	LifetimeBudget *string `json:"lifetime_budget,omitempty"`
+
+	// Name Example: US 25-44
+	Name string `json:"name"`
+
+	// OptimizationGoal Example: LINK_CLICKS
+	OptimizationGoal *string `json:"optimization_goal,omitempty"`
+
+	// PlatformStatus Example: PAUSED
+	PlatformStatus string                  `json:"platform_status"`
+	Raw            *map[string]interface{} `json:"raw,omitempty"`
+	ReviewFeedback *string                 `json:"review_feedback,omitempty"`
+	ReviewStatus   *AdReviewStatus         `json:"review_status,omitempty"`
+	StartTime      *time.Time              `json:"start_time,omitempty"`
+	Status         AdStatus                `json:"status"`
+	Targeting      *AdTargeting            `json:"targeting,omitempty"`
+	UpdatedAt      *time.Time              `json:"updated_at,omitempty"`
+}
+
+// AdSetInput defines model for AdSetInput.
+type AdSetInput struct {
+	// BidAmount Example: 1.20
+	BidAmount *string `json:"bid_amount,omitempty"`
+
+	// BillingEvent Example: IMPRESSIONS
+	BillingEvent *string `json:"billing_event,omitempty"`
+
+	// CampaignId Example: 120210000000000001
+	CampaignId *string `json:"campaign_id,omitempty"`
+
+	// DailyBudget Example: 25.00
+	DailyBudget *string    `json:"daily_budget,omitempty"`
+	EndTime     *time.Time `json:"end_time,omitempty"`
+
+	// LifetimeBudget Example: 500.00
+	LifetimeBudget *string `json:"lifetime_budget,omitempty"`
+
+	// Name Example: US 25-44
+	Name *string `json:"name,omitempty"`
+
+	// OptimizationGoal Example: LINK_CLICKS
+	OptimizationGoal *string                 `json:"optimization_goal,omitempty"`
+	Options          *map[string]interface{} `json:"options,omitempty"`
+	StartTime        *time.Time              `json:"start_time,omitempty"`
+	Status           *AdStatus               `json:"status,omitempty"`
+	Targeting        *AdTargeting            `json:"targeting,omitempty"`
+}
+
+// AdSetsResponse defines model for AdSetsResponse.
+type AdSetsResponse struct {
+	Data       []AdSet        `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// AdStatus defines model for AdStatus.
+type AdStatus string
+
+// AdTargeting defines model for AdTargeting.
+type AdTargeting struct {
+	// AgeMax Example: 65
+	AgeMax *int `json:"age_max,omitempty"`
+
+	// AgeMin Example: 18
+	AgeMin       *int      `json:"age_min,omitempty"`
+	Behaviors    *[]string `json:"behaviors,omitempty"`
+	Demographics *[]string `json:"demographics,omitempty"`
+
+	// Genders male, female; empty means all.
+	Genders   *[]string `json:"genders,omitempty"`
+	Interests *[]string `json:"interests,omitempty"`
+	Keywords  *[]string `json:"keywords,omitempty"`
+	Languages *[]string `json:"languages,omitempty"`
+	Locations *[]string `json:"locations,omitempty"`
+	Topics    *[]string `json:"topics,omitempty"`
+}
+
+// AdTargetingOption defines model for AdTargetingOption.
+type AdTargetingOption struct {
+	// Id Example: 6003139266461
+	Id string `json:"id"`
+
+	// Name Example: Running
+	Name string `json:"name"`
+
+	// Path Category path, broadest first.
+	Path *[]string               `json:"path,omitempty"`
+	Raw  *map[string]interface{} `json:"raw,omitempty"`
+	Type AdTargetingType         `json:"type"`
+}
+
+// AdTargetingSearchResponse defines model for AdTargetingSearchResponse.
+type AdTargetingSearchResponse struct {
+	Data []AdTargetingOption `json:"data"`
+}
+
+// AdTargetingType defines model for AdTargetingType.
+type AdTargetingType string
+
+// AdsResponse defines model for AdsResponse.
+type AdsResponse struct {
+	Data       []Ad           `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
 
 // AnalyticsCoverage defines model for AnalyticsCoverage.
 type AnalyticsCoverage struct {
@@ -6116,7 +7016,7 @@ type WebhookEndpointItem struct {
 
 // WebhookEventInfo defines model for WebhookEventInfo.
 type WebhookEventInfo struct {
-	// Category "posts" | "inbox" | "accounts"
+	// Category "posts" | "inbox" | "accounts" | "ads"
 	Category    string `json:"category"`
 	Description string `json:"description"`
 	Event       string `json:"event"`
@@ -6588,6 +7488,144 @@ type ListAccountsParams struct {
 	// BrandId Filter accounts by brand ID
 	BrandId *string `form:"brand_id,omitempty" json:"brand_id,omitempty"`
 }
+
+// ListAdSetsParams defines parameters for ListAdSets.
+type ListAdSetsParams struct {
+	// CampaignId Only ad sets of this campaign
+	CampaignId *string `form:"campaign_id,omitempty" json:"campaign_id,omitempty"`
+
+	// Limit Page size, 1 to 100, default 20
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListAdsParams defines parameters for ListAds.
+type ListAdsParams struct {
+	// CampaignId Only ads of this campaign
+	CampaignId *string `form:"campaign_id,omitempty" json:"campaign_id,omitempty"`
+
+	// AdSetId Only ads of this ad set
+	AdSetId *string `form:"ad_set_id,omitempty" json:"ad_set_id,omitempty"`
+
+	// Limit Page size, 1 to 100, default 20
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListAdAudiencesParams defines parameters for ListAdAudiences.
+type ListAdAudiencesParams struct {
+	// Limit Page size, 1 to 100, default 20
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListAdCampaignsParams defines parameters for ListAdCampaigns.
+type ListAdCampaignsParams struct {
+	// Limit Page size, 1 to 100, default 20
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListAdCreativesParams defines parameters for ListAdCreatives.
+type ListAdCreativesParams struct {
+	// Limit Page size, 1 to 100, default 20
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// GetAdInsightsParams defines parameters for GetAdInsights.
+type GetAdInsightsParams struct {
+	// Level account (default), campaign, ad_set or ad
+	Level *GetAdInsightsParamsLevel `form:"level,omitempty" json:"level,omitempty"`
+
+	// ObjectIds Comma-separated ids at that level; all when empty
+	ObjectIds *string `form:"object_ids,omitempty" json:"object_ids,omitempty"`
+
+	// Since First day, YYYY-MM-DD
+	Since string `form:"since" json:"since"`
+
+	// Until Last day, YYYY-MM-DD
+	Until string `form:"until" json:"until"`
+
+	// Granularity day, or total (default) for one row per object
+	Granularity *GetAdInsightsParamsGranularity `form:"granularity,omitempty" json:"granularity,omitempty"`
+
+	// Metrics Comma-separated metric names; the standard set when empty
+	Metrics *string `form:"metrics,omitempty" json:"metrics,omitempty"`
+
+	// Breakdowns Comma-separated breakdown names, such as age or country
+	Breakdowns *string `form:"breakdowns,omitempty" json:"breakdowns,omitempty"`
+}
+
+// GetAdInsightsParamsLevel defines parameters for GetAdInsights.
+type GetAdInsightsParamsLevel string
+
+// GetAdInsightsParamsGranularity defines parameters for GetAdInsights.
+type GetAdInsightsParamsGranularity string
+
+// ListAdLeadFormsParams defines parameters for ListAdLeadForms.
+type ListAdLeadFormsParams struct {
+	// Limit Page size, 1 to 100, default 20
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListAdLeadsParams defines parameters for ListAdLeads.
+type ListAdLeadsParams struct {
+	// FormId Only leads of this form
+	FormId *string `form:"form_id,omitempty" json:"form_id,omitempty"`
+
+	// Since Only leads created at or after this RFC 3339 time
+	Since *string `form:"since,omitempty" json:"since,omitempty"`
+
+	// Limit Page size, 1 to 100, default 20
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// UploadAdMediaMultipartBody defines parameters for UploadAdMedia.
+type UploadAdMediaMultipartBody struct {
+	// File The file; send url or file
+	File *openapi_types.File `json:"file,omitempty"`
+
+	// Options Platform-only settings, as a JSON object
+	Options *string `json:"options,omitempty"`
+
+	// Type image or video
+	Type string `json:"type"`
+
+	// Url Public https URL of the file; send url or file
+	Url *string `json:"url,omitempty"`
+}
+
+// SearchAdTargetingParams defines parameters for SearchAdTargeting.
+type SearchAdTargetingParams struct {
+	// Type What to search
+	Type SearchAdTargetingParamsType `form:"type" json:"type"`
+
+	// Q Search text
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Limit Most results, 1 to 100, default 25
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SearchAdTargetingParamsType defines parameters for SearchAdTargeting.
+type SearchAdTargetingParamsType string
 
 // GetAccountAnalyticsParams defines parameters for GetAccountAnalytics.
 type GetAccountAnalyticsParams struct {
@@ -7201,6 +8239,51 @@ type SelectPendingConnectionJSONRequestBody = SelectProfileRequest
 // UpdateAccountPermissionsJSONRequestBody defines body for UpdateAccountPermissions for application/json ContentType.
 type UpdateAccountPermissionsJSONRequestBody = UpdateAccountPermissionsRequest
 
+// CreateAdSetJSONRequestBody defines body for CreateAdSet for application/json ContentType.
+type CreateAdSetJSONRequestBody = AdSetInput
+
+// UpdateAdSetJSONRequestBody defines body for UpdateAdSet for application/json ContentType.
+type UpdateAdSetJSONRequestBody = AdSetInput
+
+// CreateAdJSONRequestBody defines body for CreateAd for application/json ContentType.
+type CreateAdJSONRequestBody = AdInput
+
+// UpdateAdJSONRequestBody defines body for UpdateAd for application/json ContentType.
+type UpdateAdJSONRequestBody = AdInput
+
+// CreateAdAudienceJSONRequestBody defines body for CreateAdAudience for application/json ContentType.
+type CreateAdAudienceJSONRequestBody = AdAudienceInput
+
+// UpdateAdAudienceJSONRequestBody defines body for UpdateAdAudience for application/json ContentType.
+type UpdateAdAudienceJSONRequestBody = AdAudienceInput
+
+// AddAdAudienceMembersJSONRequestBody defines body for AddAdAudienceMembers for application/json ContentType.
+type AddAdAudienceMembersJSONRequestBody = AdAudienceMembersRequest
+
+// RemoveAdAudienceMembersJSONRequestBody defines body for RemoveAdAudienceMembers for application/json ContentType.
+type RemoveAdAudienceMembersJSONRequestBody = AdAudienceMembersRequest
+
+// BoostPostJSONRequestBody defines body for BoostPost for application/json ContentType.
+type BoostPostJSONRequestBody = AdBoostRequest
+
+// CreateAdCampaignJSONRequestBody defines body for CreateAdCampaign for application/json ContentType.
+type CreateAdCampaignJSONRequestBody = AdCampaignInput
+
+// UpdateAdCampaignJSONRequestBody defines body for UpdateAdCampaign for application/json ContentType.
+type UpdateAdCampaignJSONRequestBody = AdCampaignInput
+
+// SendAdConversionsJSONRequestBody defines body for SendAdConversions for application/json ContentType.
+type SendAdConversionsJSONRequestBody = AdConversionBatch
+
+// CreateAdCreativeJSONRequestBody defines body for CreateAdCreative for application/json ContentType.
+type CreateAdCreativeJSONRequestBody = AdCreativeInput
+
+// UploadAdMediaMultipartRequestBody defines body for UploadAdMedia for multipart/form-data ContentType.
+type UploadAdMediaMultipartRequestBody UploadAdMediaMultipartBody
+
+// RunAdsQueryJSONRequestBody defines body for RunAdsQuery for application/json ContentType.
+type RunAdsQueryJSONRequestBody = AdQueryInput
+
 // CreatePinterestBoardJSONRequestBody defines body for CreatePinterestBoard for application/json ContentType.
 type CreatePinterestBoardJSONRequestBody = CreateBoardRequest
 
@@ -7526,6 +8609,428 @@ type ClientInterface interface {
 	//
 	// Corresponds with PATCH /accounts/{account_id} (the `UpdateAccountPermissions` operationId).
 	UpdateAccountPermissions(ctx context.Context, accountId string, body UpdateAccountPermissionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAdAccount Get ad account
+	//
+	// Returns the connected ad account: name, currency, time zone and status. Every money field of the account's objects is in this currency. Ads platforms are in beta and must be enabled for your account. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/account (the `GetAdAccount` operationId).
+	GetAdAccount(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAdSets List ad sets
+	//
+	// Lists the ad account's ad sets (ad groups on Google and TikTok), optionally of one campaign. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/ad-sets (the `ListAdSets` operationId).
+	ListAdSets(ctx context.Context, accountId string, params *ListAdSetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdSetWithBody Create ad set
+	//
+	// Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/ad-sets (the `CreateAdSet` operationId).
+	CreateAdSetWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdSet Create ad set
+	//
+	// Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/ad-sets (the `CreateAdSet` operationId).
+	CreateAdSet(ctx context.Context, accountId string, body CreateAdSetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAdSet Delete ad set
+	//
+	// Deletes an ad set with its ads. This cannot be undone. No credit cost.
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `DeleteAdSet` operationId).
+	DeleteAdSet(ctx context.Context, accountId string, adSetId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAdSet Get ad set
+	//
+	// Returns one ad set of the ad account. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `GetAdSet` operationId).
+	GetAdSet(ctx context.Context, accountId string, adSetId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAdSetWithBody Update ad set
+	//
+	// Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `UpdateAdSet` operationId).
+	UpdateAdSetWithBody(ctx context.Context, accountId string, adSetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAdSet Update ad set
+	//
+	// Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `UpdateAdSet` operationId).
+	UpdateAdSet(ctx context.Context, accountId string, adSetId string, body UpdateAdSetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAds List ads
+	//
+	// Lists the ad account's ads, optionally of one campaign or ad set. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/ads (the `ListAds` operationId).
+	ListAds(ctx context.Context, accountId string, params *ListAdsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdWithBody Create ad
+	//
+	// Creates an ad in an ad set from creative_id, or from a creative created with it. It is created paused unless status is active. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/ads (the `CreateAd` operationId).
+	CreateAdWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAd Create ad
+	//
+	// Creates an ad in an ad set from creative_id, or from a creative created with it. It is created paused unless status is active. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/ads (the `CreateAd` operationId).
+	CreateAd(ctx context.Context, accountId string, body CreateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAd Delete ad
+	//
+	// Deletes an ad. This cannot be undone. No credit cost.
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/ads/{ad_id} (the `DeleteAd` operationId).
+	DeleteAd(ctx context.Context, accountId string, adId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAd Get ad
+	//
+	// Returns one ad of the ad account, with its review status. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/ads/{ad_id} (the `GetAd` operationId).
+	GetAd(ctx context.Context, accountId string, adId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAdWithBody Update ad
+	//
+	// Changes the fields you send; the others stay as they are. ad_set_id cannot change. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
+	UpdateAdWithBody(ctx context.Context, accountId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAd Update ad
+	//
+	// Changes the fields you send; the others stay as they are. ad_set_id cannot change. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
+	UpdateAd(ctx context.Context, accountId string, adId string, body UpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAdAudiences List audiences
+	//
+	// Lists the ad account's saved audiences. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/audiences (the `ListAdAudiences` operationId).
+	ListAdAudiences(ctx context.Context, accountId string, params *ListAdAudiencesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdAudienceWithBody Create audience
+	//
+	// Creates a customer list, filled with the members routes, or a lookalike of source_audience_id. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences (the `CreateAdAudience` operationId).
+	CreateAdAudienceWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdAudience Create audience
+	//
+	// Creates a customer list, filled with the members routes, or a lookalike of source_audience_id. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences (the `CreateAdAudience` operationId).
+	CreateAdAudience(ctx context.Context, accountId string, body CreateAdAudienceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAdAudience Delete audience
+	//
+	// Deletes an audience. This cannot be undone. No credit cost.
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/audiences/{audience_id} (the `DeleteAdAudience` operationId).
+	DeleteAdAudience(ctx context.Context, accountId string, audienceId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAdAudience Get audience
+	//
+	// Returns one audience of the ad account. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/audiences/{audience_id} (the `GetAdAudience` operationId).
+	GetAdAudience(ctx context.Context, accountId string, audienceId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAdAudienceWithBody Update audience
+	//
+	// Changes the name, description or options you send. type and source_audience_id cannot change. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/audiences/{audience_id} (the `UpdateAdAudience` operationId).
+	UpdateAdAudienceWithBody(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAdAudience Update audience
+	//
+	// Changes the name, description or options you send. type and source_audience_id cannot change. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/audiences/{audience_id} (the `UpdateAdAudience` operationId).
+	UpdateAdAudience(ctx context.Context, accountId string, audienceId string, body UpdateAdAudienceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddAdAudienceMembersWithBody Add audience members
+	//
+	// Adds up to 10000 people to a customer list. Send plain identifiers, or lowercase SHA-256 hex with hashed true. Each entry needs an email, a phone, an external_id, or a first and last name. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members (the `AddAdAudienceMembers` operationId).
+	AddAdAudienceMembersWithBody(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddAdAudienceMembers Add audience members
+	//
+	// Adds up to 10000 people to a customer list. Send plain identifiers, or lowercase SHA-256 hex with hashed true. Each entry needs an email, a phone, an external_id, or a first and last name. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members (the `AddAdAudienceMembers` operationId).
+	AddAdAudienceMembers(ctx context.Context, accountId string, audienceId string, body AddAdAudienceMembersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveAdAudienceMembersWithBody Remove audience members
+	//
+	// Removes up to 10000 people from a customer list, matched on the same identifiers they were added with. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members/remove (the `RemoveAdAudienceMembers` operationId).
+	RemoveAdAudienceMembersWithBody(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveAdAudienceMembers Remove audience members
+	//
+	// Removes up to 10000 people from a customer list, matched on the same identifiers they were added with. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members/remove (the `RemoveAdAudienceMembers` operationId).
+	RemoveAdAudienceMembers(ctx context.Context, accountId string, audienceId string, body RemoveAdAudienceMembersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BoostPostWithBody Boost post
+	//
+	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/boosts (the `BoostPost` operationId).
+	BoostPostWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BoostPost Boost post
+	//
+	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/boosts (the `BoostPost` operationId).
+	BoostPost(ctx context.Context, accountId string, body BoostPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAdCampaigns List campaigns
+	//
+	// Lists the ad account's campaigns, newest first as the platform orders them. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/campaigns (the `ListAdCampaigns` operationId).
+	ListAdCampaigns(ctx context.Context, accountId string, params *ListAdCampaignsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdCampaignWithBody Create campaign
+	//
+	// Creates a campaign. It is created paused unless status is active. Budgets are decimal strings in the account currency. Platform-only settings go in options. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/campaigns (the `CreateAdCampaign` operationId).
+	CreateAdCampaignWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdCampaign Create campaign
+	//
+	// Creates a campaign. It is created paused unless status is active. Budgets are decimal strings in the account currency. Platform-only settings go in options. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/campaigns (the `CreateAdCampaign` operationId).
+	CreateAdCampaign(ctx context.Context, accountId string, body CreateAdCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAdCampaign Delete campaign
+	//
+	// Deletes a campaign with its ad sets and ads. This cannot be undone. No credit cost.
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/campaigns/{campaign_id} (the `DeleteAdCampaign` operationId).
+	DeleteAdCampaign(ctx context.Context, accountId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAdCampaign Get campaign
+	//
+	// Returns one campaign of the ad account. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/campaigns/{campaign_id} (the `GetAdCampaign` operationId).
+	GetAdCampaign(ctx context.Context, accountId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAdCampaignWithBody Update campaign
+	//
+	// Changes the fields you send; the others stay as they are. Set status to active, paused or archived. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/campaigns/{campaign_id} (the `UpdateAdCampaign` operationId).
+	UpdateAdCampaignWithBody(ctx context.Context, accountId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAdCampaign Update campaign
+	//
+	// Changes the fields you send; the others stay as they are. Set status to active, paused or archived. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/campaigns/{campaign_id} (the `UpdateAdCampaign` operationId).
+	UpdateAdCampaign(ctx context.Context, accountId string, campaignId string, body UpdateAdCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendAdConversionsWithBody Send conversions
+	//
+	// Sends up to 1000 server-side conversion events to one destination: a Meta dataset, a Google conversion action, or a TikTok pixel. Send identifiers in user_data plain, or as lowercase SHA-256 hex with hashed true. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/conversions (the `SendAdConversions` operationId).
+	SendAdConversionsWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendAdConversions Send conversions
+	//
+	// Sends up to 1000 server-side conversion events to one destination: a Meta dataset, a Google conversion action, or a TikTok pixel. Send identifiers in user_data plain, or as lowercase SHA-256 hex with hashed true. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/conversions (the `SendAdConversions` operationId).
+	SendAdConversions(ctx context.Context, accountId string, body SendAdConversionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAdCreatives List creatives
+	//
+	// Lists the ad account's creatives. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/creatives (the `ListAdCreatives` operationId).
+	ListAdCreatives(ctx context.Context, accountId string, params *ListAdCreativesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdCreativeWithBody Create creative
+	//
+	// Creates a creative from media_ids returned by the media upload, or from post_id to reuse an existing post. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/creatives (the `CreateAdCreative` operationId).
+	CreateAdCreativeWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdCreative Create creative
+	//
+	// Creates a creative from media_ids returned by the media upload, or from post_id to reuse an existing post. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/creatives (the `CreateAdCreative` operationId).
+	CreateAdCreative(ctx context.Context, accountId string, body CreateAdCreativeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAdCreative Delete creative
+	//
+	// Deletes a creative that no ad uses. This cannot be undone. No credit cost.
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/creatives/{creative_id} (the `DeleteAdCreative` operationId).
+	DeleteAdCreative(ctx context.Context, accountId string, creativeId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAdCreative Get creative
+	//
+	// Returns one creative of the ad account. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/creatives/{creative_id} (the `GetAdCreative` operationId).
+	GetAdCreative(ctx context.Context, accountId string, creativeId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAdInsights Get ad insights
+	//
+	// Reports performance for the account or for its campaigns, ad sets or ads between two dates in the ad account time zone. Money is in the account currency. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/insights (the `GetAdInsights` operationId).
+	GetAdInsights(ctx context.Context, accountId string, params *GetAdInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAdLeadForms List lead forms
+	//
+	// Lists the ad account's lead forms. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/lead-forms (the `ListAdLeadForms` operationId).
+	ListAdLeadForms(ctx context.Context, accountId string, params *ListAdLeadFormsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAdLeadForm Get lead form
+	//
+	// Returns one lead form with its questions. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/lead-forms/{form_id} (the `GetAdLeadForm` operationId).
+	GetAdLeadForm(ctx context.Context, accountId string, formId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAdLeadWebhook Get lead webhook setup
+	//
+	// Returns the webhook URL and key to enter in the webhook settings of a Google Ads lead form. Each new lead then sends the ads.lead.created webhook for this account. Only google_ads accounts need this setup: on meta_ads and tiktok_ads accounts lead webhooks work as soon as the account is connected, and this endpoint returns resource.not_supported. Read the URL and key again after connecting the ad account anew. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/lead-webhook (the `GetAdLeadWebhook` operationId).
+	GetAdLeadWebhook(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAdLeads List leads
+	//
+	// Lists submitted leads with their answers, optionally of one form and since a time. The ads.lead.created webhook names each new lead's id. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/leads (the `ListAdLeads` operationId).
+	ListAdLeads(ctx context.Context, accountId string, params *ListAdLeadsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAdLead Get lead
+	//
+	// Returns one lead with its answers. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/leads/{lead_id} (the `GetAdLead` operationId).
+	GetAdLead(ctx context.Context, accountId string, leadId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UploadAdMediaWithBody Upload ad media
+	//
+	// Uploads an image or video to the ad account, from a public url or as a file, and returns the platform media reference to put in a creative's media_ids. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/media (the `UploadAdMedia` operationId).
+	UploadAdMediaWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RunAdsQueryWithBody Run ads query
+	//
+	// Runs a Google Ads Query Language query against a google_ads account and returns its rows in Google's own shape. Other platforms answer resource.not_supported. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/query (the `RunAdsQuery` operationId).
+	RunAdsQueryWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RunAdsQuery Run ads query
+	//
+	// Runs a Google Ads Query Language query against a google_ads account and returns its rows in Google's own shape. Other platforms answer resource.not_supported. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/query (the `RunAdsQuery` operationId).
+	RunAdsQuery(ctx context.Context, accountId string, body RunAdsQueryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchAdTargeting Search targeting
+	//
+	// Finds targeting options by name. Put the returned ids in an ad set's or boost's targeting. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/targeting/search (the `SearchAdTargeting` operationId).
+	SearchAdTargeting(ctx context.Context, accountId string, params *SearchAdTargetingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetAccountAnalytics Get account analytics history
 	//
@@ -9517,6 +11022,948 @@ func (c *Client) UpdateAccountPermissionsWithBody(ctx context.Context, accountId
 // Corresponds with PATCH /accounts/{account_id} (the `UpdateAccountPermissions` operationId).
 func (c *Client) UpdateAccountPermissions(ctx context.Context, accountId string, body UpdateAccountPermissionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAccountPermissionsRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAdAccount Get ad account
+//
+// Returns the connected ad account: name, currency, time zone and status. Every money field of the account's objects is in this currency. Ads platforms are in beta and must be enabled for your account. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/account (the `GetAdAccount` operationId).
+func (c *Client) GetAdAccount(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdAccountRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAdSets List ad sets
+//
+// Lists the ad account's ad sets (ad groups on Google and TikTok), optionally of one campaign. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/ad-sets (the `ListAdSets` operationId).
+func (c *Client) ListAdSets(ctx context.Context, accountId string, params *ListAdSetsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAdSetsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdSetWithBody Create ad set
+//
+// Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/ad-sets (the `CreateAdSet` operationId).
+func (c *Client) CreateAdSetWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdSetRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdSet Create ad set
+//
+// Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/ad-sets (the `CreateAdSet` operationId).
+func (c *Client) CreateAdSet(ctx context.Context, accountId string, body CreateAdSetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdSetRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAdSet Delete ad set
+//
+// Deletes an ad set with its ads. This cannot be undone. No credit cost.
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `DeleteAdSet` operationId).
+func (c *Client) DeleteAdSet(ctx context.Context, accountId string, adSetId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAdSetRequest(c.Server, accountId, adSetId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAdSet Get ad set
+//
+// Returns one ad set of the ad account. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `GetAdSet` operationId).
+func (c *Client) GetAdSet(ctx context.Context, accountId string, adSetId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdSetRequest(c.Server, accountId, adSetId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAdSetWithBody Update ad set
+//
+// Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `UpdateAdSet` operationId).
+func (c *Client) UpdateAdSetWithBody(ctx context.Context, accountId string, adSetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdSetRequestWithBody(c.Server, accountId, adSetId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAdSet Update ad set
+//
+// Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `UpdateAdSet` operationId).
+func (c *Client) UpdateAdSet(ctx context.Context, accountId string, adSetId string, body UpdateAdSetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdSetRequest(c.Server, accountId, adSetId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAds List ads
+//
+// Lists the ad account's ads, optionally of one campaign or ad set. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/ads (the `ListAds` operationId).
+func (c *Client) ListAds(ctx context.Context, accountId string, params *ListAdsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAdsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdWithBody Create ad
+//
+// Creates an ad in an ad set from creative_id, or from a creative created with it. It is created paused unless status is active. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/ads (the `CreateAd` operationId).
+func (c *Client) CreateAdWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAd Create ad
+//
+// Creates an ad in an ad set from creative_id, or from a creative created with it. It is created paused unless status is active. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/ads (the `CreateAd` operationId).
+func (c *Client) CreateAd(ctx context.Context, accountId string, body CreateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAd Delete ad
+//
+// Deletes an ad. This cannot be undone. No credit cost.
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/ads/{ad_id} (the `DeleteAd` operationId).
+func (c *Client) DeleteAd(ctx context.Context, accountId string, adId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAdRequest(c.Server, accountId, adId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAd Get ad
+//
+// Returns one ad of the ad account, with its review status. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/ads/{ad_id} (the `GetAd` operationId).
+func (c *Client) GetAd(ctx context.Context, accountId string, adId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdRequest(c.Server, accountId, adId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAdWithBody Update ad
+//
+// Changes the fields you send; the others stay as they are. ad_set_id cannot change. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
+func (c *Client) UpdateAdWithBody(ctx context.Context, accountId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdRequestWithBody(c.Server, accountId, adId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAd Update ad
+//
+// Changes the fields you send; the others stay as they are. ad_set_id cannot change. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
+func (c *Client) UpdateAd(ctx context.Context, accountId string, adId string, body UpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdRequest(c.Server, accountId, adId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAdAudiences List audiences
+//
+// Lists the ad account's saved audiences. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/audiences (the `ListAdAudiences` operationId).
+func (c *Client) ListAdAudiences(ctx context.Context, accountId string, params *ListAdAudiencesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAdAudiencesRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdAudienceWithBody Create audience
+//
+// Creates a customer list, filled with the members routes, or a lookalike of source_audience_id. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences (the `CreateAdAudience` operationId).
+func (c *Client) CreateAdAudienceWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdAudienceRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdAudience Create audience
+//
+// Creates a customer list, filled with the members routes, or a lookalike of source_audience_id. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences (the `CreateAdAudience` operationId).
+func (c *Client) CreateAdAudience(ctx context.Context, accountId string, body CreateAdAudienceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdAudienceRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAdAudience Delete audience
+//
+// Deletes an audience. This cannot be undone. No credit cost.
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/audiences/{audience_id} (the `DeleteAdAudience` operationId).
+func (c *Client) DeleteAdAudience(ctx context.Context, accountId string, audienceId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAdAudienceRequest(c.Server, accountId, audienceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAdAudience Get audience
+//
+// Returns one audience of the ad account. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/audiences/{audience_id} (the `GetAdAudience` operationId).
+func (c *Client) GetAdAudience(ctx context.Context, accountId string, audienceId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdAudienceRequest(c.Server, accountId, audienceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAdAudienceWithBody Update audience
+//
+// Changes the name, description or options you send. type and source_audience_id cannot change. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/audiences/{audience_id} (the `UpdateAdAudience` operationId).
+func (c *Client) UpdateAdAudienceWithBody(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdAudienceRequestWithBody(c.Server, accountId, audienceId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAdAudience Update audience
+//
+// Changes the name, description or options you send. type and source_audience_id cannot change. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/audiences/{audience_id} (the `UpdateAdAudience` operationId).
+func (c *Client) UpdateAdAudience(ctx context.Context, accountId string, audienceId string, body UpdateAdAudienceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdAudienceRequest(c.Server, accountId, audienceId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddAdAudienceMembersWithBody Add audience members
+//
+// Adds up to 10000 people to a customer list. Send plain identifiers, or lowercase SHA-256 hex with hashed true. Each entry needs an email, a phone, an external_id, or a first and last name. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members (the `AddAdAudienceMembers` operationId).
+func (c *Client) AddAdAudienceMembersWithBody(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddAdAudienceMembersRequestWithBody(c.Server, accountId, audienceId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddAdAudienceMembers Add audience members
+//
+// Adds up to 10000 people to a customer list. Send plain identifiers, or lowercase SHA-256 hex with hashed true. Each entry needs an email, a phone, an external_id, or a first and last name. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members (the `AddAdAudienceMembers` operationId).
+func (c *Client) AddAdAudienceMembers(ctx context.Context, accountId string, audienceId string, body AddAdAudienceMembersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddAdAudienceMembersRequest(c.Server, accountId, audienceId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveAdAudienceMembersWithBody Remove audience members
+//
+// Removes up to 10000 people from a customer list, matched on the same identifiers they were added with. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members/remove (the `RemoveAdAudienceMembers` operationId).
+func (c *Client) RemoveAdAudienceMembersWithBody(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveAdAudienceMembersRequestWithBody(c.Server, accountId, audienceId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveAdAudienceMembers Remove audience members
+//
+// Removes up to 10000 people from a customer list, matched on the same identifiers they were added with. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members/remove (the `RemoveAdAudienceMembers` operationId).
+func (c *Client) RemoveAdAudienceMembers(ctx context.Context, accountId string, audienceId string, body RemoveAdAudienceMembersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveAdAudienceMembersRequest(c.Server, accountId, audienceId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// BoostPostWithBody Boost post
+//
+// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/boosts (the `BoostPost` operationId).
+func (c *Client) BoostPostWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoostPostRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// BoostPost Boost post
+//
+// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/boosts (the `BoostPost` operationId).
+func (c *Client) BoostPost(ctx context.Context, accountId string, body BoostPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoostPostRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAdCampaigns List campaigns
+//
+// Lists the ad account's campaigns, newest first as the platform orders them. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/campaigns (the `ListAdCampaigns` operationId).
+func (c *Client) ListAdCampaigns(ctx context.Context, accountId string, params *ListAdCampaignsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAdCampaignsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdCampaignWithBody Create campaign
+//
+// Creates a campaign. It is created paused unless status is active. Budgets are decimal strings in the account currency. Platform-only settings go in options. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/campaigns (the `CreateAdCampaign` operationId).
+func (c *Client) CreateAdCampaignWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdCampaignRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdCampaign Create campaign
+//
+// Creates a campaign. It is created paused unless status is active. Budgets are decimal strings in the account currency. Platform-only settings go in options. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/campaigns (the `CreateAdCampaign` operationId).
+func (c *Client) CreateAdCampaign(ctx context.Context, accountId string, body CreateAdCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdCampaignRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAdCampaign Delete campaign
+//
+// Deletes a campaign with its ad sets and ads. This cannot be undone. No credit cost.
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/campaigns/{campaign_id} (the `DeleteAdCampaign` operationId).
+func (c *Client) DeleteAdCampaign(ctx context.Context, accountId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAdCampaignRequest(c.Server, accountId, campaignId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAdCampaign Get campaign
+//
+// Returns one campaign of the ad account. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/campaigns/{campaign_id} (the `GetAdCampaign` operationId).
+func (c *Client) GetAdCampaign(ctx context.Context, accountId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdCampaignRequest(c.Server, accountId, campaignId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAdCampaignWithBody Update campaign
+//
+// Changes the fields you send; the others stay as they are. Set status to active, paused or archived. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/campaigns/{campaign_id} (the `UpdateAdCampaign` operationId).
+func (c *Client) UpdateAdCampaignWithBody(ctx context.Context, accountId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdCampaignRequestWithBody(c.Server, accountId, campaignId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAdCampaign Update campaign
+//
+// Changes the fields you send; the others stay as they are. Set status to active, paused or archived. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/campaigns/{campaign_id} (the `UpdateAdCampaign` operationId).
+func (c *Client) UpdateAdCampaign(ctx context.Context, accountId string, campaignId string, body UpdateAdCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdCampaignRequest(c.Server, accountId, campaignId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SendAdConversionsWithBody Send conversions
+//
+// Sends up to 1000 server-side conversion events to one destination: a Meta dataset, a Google conversion action, or a TikTok pixel. Send identifiers in user_data plain, or as lowercase SHA-256 hex with hashed true. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/conversions (the `SendAdConversions` operationId).
+func (c *Client) SendAdConversionsWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSendAdConversionsRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SendAdConversions Send conversions
+//
+// Sends up to 1000 server-side conversion events to one destination: a Meta dataset, a Google conversion action, or a TikTok pixel. Send identifiers in user_data plain, or as lowercase SHA-256 hex with hashed true. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/conversions (the `SendAdConversions` operationId).
+func (c *Client) SendAdConversions(ctx context.Context, accountId string, body SendAdConversionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSendAdConversionsRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAdCreatives List creatives
+//
+// Lists the ad account's creatives. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/creatives (the `ListAdCreatives` operationId).
+func (c *Client) ListAdCreatives(ctx context.Context, accountId string, params *ListAdCreativesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAdCreativesRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdCreativeWithBody Create creative
+//
+// Creates a creative from media_ids returned by the media upload, or from post_id to reuse an existing post. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/creatives (the `CreateAdCreative` operationId).
+func (c *Client) CreateAdCreativeWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdCreativeRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdCreative Create creative
+//
+// Creates a creative from media_ids returned by the media upload, or from post_id to reuse an existing post. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/creatives (the `CreateAdCreative` operationId).
+func (c *Client) CreateAdCreative(ctx context.Context, accountId string, body CreateAdCreativeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdCreativeRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAdCreative Delete creative
+//
+// Deletes a creative that no ad uses. This cannot be undone. No credit cost.
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/creatives/{creative_id} (the `DeleteAdCreative` operationId).
+func (c *Client) DeleteAdCreative(ctx context.Context, accountId string, creativeId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAdCreativeRequest(c.Server, accountId, creativeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAdCreative Get creative
+//
+// Returns one creative of the ad account. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/creatives/{creative_id} (the `GetAdCreative` operationId).
+func (c *Client) GetAdCreative(ctx context.Context, accountId string, creativeId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdCreativeRequest(c.Server, accountId, creativeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAdInsights Get ad insights
+//
+// Reports performance for the account or for its campaigns, ad sets or ads between two dates in the ad account time zone. Money is in the account currency. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/insights (the `GetAdInsights` operationId).
+func (c *Client) GetAdInsights(ctx context.Context, accountId string, params *GetAdInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdInsightsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAdLeadForms List lead forms
+//
+// Lists the ad account's lead forms. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/lead-forms (the `ListAdLeadForms` operationId).
+func (c *Client) ListAdLeadForms(ctx context.Context, accountId string, params *ListAdLeadFormsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAdLeadFormsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAdLeadForm Get lead form
+//
+// Returns one lead form with its questions. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/lead-forms/{form_id} (the `GetAdLeadForm` operationId).
+func (c *Client) GetAdLeadForm(ctx context.Context, accountId string, formId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdLeadFormRequest(c.Server, accountId, formId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAdLeadWebhook Get lead webhook setup
+//
+// Returns the webhook URL and key to enter in the webhook settings of a Google Ads lead form. Each new lead then sends the ads.lead.created webhook for this account. Only google_ads accounts need this setup: on meta_ads and tiktok_ads accounts lead webhooks work as soon as the account is connected, and this endpoint returns resource.not_supported. Read the URL and key again after connecting the ad account anew. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/lead-webhook (the `GetAdLeadWebhook` operationId).
+func (c *Client) GetAdLeadWebhook(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdLeadWebhookRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAdLeads List leads
+//
+// Lists submitted leads with their answers, optionally of one form and since a time. The ads.lead.created webhook names each new lead's id. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/leads (the `ListAdLeads` operationId).
+func (c *Client) ListAdLeads(ctx context.Context, accountId string, params *ListAdLeadsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAdLeadsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAdLead Get lead
+//
+// Returns one lead with its answers. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/leads/{lead_id} (the `GetAdLead` operationId).
+func (c *Client) GetAdLead(ctx context.Context, accountId string, leadId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAdLeadRequest(c.Server, accountId, leadId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UploadAdMediaWithBody Upload ad media
+//
+// Uploads an image or video to the ad account, from a public url or as a file, and returns the platform media reference to put in a creative's media_ids. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/media (the `UploadAdMedia` operationId).
+func (c *Client) UploadAdMediaWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUploadAdMediaRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RunAdsQueryWithBody Run ads query
+//
+// Runs a Google Ads Query Language query against a google_ads account and returns its rows in Google's own shape. Other platforms answer resource.not_supported. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/query (the `RunAdsQuery` operationId).
+func (c *Client) RunAdsQueryWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunAdsQueryRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RunAdsQuery Run ads query
+//
+// Runs a Google Ads Query Language query against a google_ads account and returns its rows in Google's own shape. Other platforms answer resource.not_supported. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/query (the `RunAdsQuery` operationId).
+func (c *Client) RunAdsQuery(ctx context.Context, accountId string, body RunAdsQueryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRunAdsQueryRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SearchAdTargeting Search targeting
+//
+// Finds targeting options by name. Put the returned ids in an ad set's or boost's targeting. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/targeting/search (the `SearchAdTargeting` operationId).
+func (c *Client) SearchAdTargeting(ctx context.Context, accountId string, params *SearchAdTargetingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchAdTargetingRequest(c.Server, accountId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -13804,6 +16251,2079 @@ func NewUpdateAccountPermissionsRequestWithBody(server string, accountId string,
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetAdAccountRequest constructs an http.Request for the GetAdAccount method
+func NewGetAdAccountRequest(server string, accountId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/account", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAdSetsRequest constructs an http.Request for the ListAdSets method
+func NewListAdSetsRequest(server string, accountId string, params *ListAdSetsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ad-sets", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.CampaignId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "campaign_id", *params.CampaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAdSetRequest calls the generic CreateAdSet builder with application/json body
+func NewCreateAdSetRequest(server string, accountId string, body CreateAdSetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAdSetRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewCreateAdSetRequestWithBody constructs an http.Request for the CreateAdSet method, with any body, and a specified content type
+func NewCreateAdSetRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ad-sets", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAdSetRequest constructs an http.Request for the DeleteAdSet method
+func NewDeleteAdSetRequest(server string, accountId string, adSetId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "ad_set_id", adSetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ad-sets/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdSetRequest constructs an http.Request for the GetAdSet method
+func NewGetAdSetRequest(server string, accountId string, adSetId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "ad_set_id", adSetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ad-sets/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAdSetRequest calls the generic UpdateAdSet builder with application/json body
+func NewUpdateAdSetRequest(server string, accountId string, adSetId string, body UpdateAdSetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAdSetRequestWithBody(server, accountId, adSetId, "application/json", bodyReader)
+}
+
+// NewUpdateAdSetRequestWithBody constructs an http.Request for the UpdateAdSet method, with any body, and a specified content type
+func NewUpdateAdSetRequestWithBody(server string, accountId string, adSetId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "ad_set_id", adSetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ad-sets/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListAdsRequest constructs an http.Request for the ListAds method
+func NewListAdsRequest(server string, accountId string, params *ListAdsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ads", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.CampaignId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "campaign_id", *params.CampaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AdSetId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "ad_set_id", *params.AdSetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAdRequest calls the generic CreateAd builder with application/json body
+func NewCreateAdRequest(server string, accountId string, body CreateAdJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAdRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewCreateAdRequestWithBody constructs an http.Request for the CreateAd method, with any body, and a specified content type
+func NewCreateAdRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ads", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAdRequest constructs an http.Request for the DeleteAd method
+func NewDeleteAdRequest(server string, accountId string, adId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "ad_id", adId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ads/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdRequest constructs an http.Request for the GetAd method
+func NewGetAdRequest(server string, accountId string, adId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "ad_id", adId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ads/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAdRequest calls the generic UpdateAd builder with application/json body
+func NewUpdateAdRequest(server string, accountId string, adId string, body UpdateAdJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAdRequestWithBody(server, accountId, adId, "application/json", bodyReader)
+}
+
+// NewUpdateAdRequestWithBody constructs an http.Request for the UpdateAd method, with any body, and a specified content type
+func NewUpdateAdRequestWithBody(server string, accountId string, adId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "ad_id", adId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/ads/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListAdAudiencesRequest constructs an http.Request for the ListAdAudiences method
+func NewListAdAudiencesRequest(server string, accountId string, params *ListAdAudiencesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/audiences", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAdAudienceRequest calls the generic CreateAdAudience builder with application/json body
+func NewCreateAdAudienceRequest(server string, accountId string, body CreateAdAudienceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAdAudienceRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewCreateAdAudienceRequestWithBody constructs an http.Request for the CreateAdAudience method, with any body, and a specified content type
+func NewCreateAdAudienceRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/audiences", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAdAudienceRequest constructs an http.Request for the DeleteAdAudience method
+func NewDeleteAdAudienceRequest(server string, accountId string, audienceId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "audience_id", audienceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/audiences/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdAudienceRequest constructs an http.Request for the GetAdAudience method
+func NewGetAdAudienceRequest(server string, accountId string, audienceId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "audience_id", audienceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/audiences/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAdAudienceRequest calls the generic UpdateAdAudience builder with application/json body
+func NewUpdateAdAudienceRequest(server string, accountId string, audienceId string, body UpdateAdAudienceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAdAudienceRequestWithBody(server, accountId, audienceId, "application/json", bodyReader)
+}
+
+// NewUpdateAdAudienceRequestWithBody constructs an http.Request for the UpdateAdAudience method, with any body, and a specified content type
+func NewUpdateAdAudienceRequestWithBody(server string, accountId string, audienceId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "audience_id", audienceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/audiences/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAddAdAudienceMembersRequest calls the generic AddAdAudienceMembers builder with application/json body
+func NewAddAdAudienceMembersRequest(server string, accountId string, audienceId string, body AddAdAudienceMembersJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddAdAudienceMembersRequestWithBody(server, accountId, audienceId, "application/json", bodyReader)
+}
+
+// NewAddAdAudienceMembersRequestWithBody constructs an http.Request for the AddAdAudienceMembers method, with any body, and a specified content type
+func NewAddAdAudienceMembersRequestWithBody(server string, accountId string, audienceId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "audience_id", audienceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/audiences/%s/members", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRemoveAdAudienceMembersRequest calls the generic RemoveAdAudienceMembers builder with application/json body
+func NewRemoveAdAudienceMembersRequest(server string, accountId string, audienceId string, body RemoveAdAudienceMembersJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRemoveAdAudienceMembersRequestWithBody(server, accountId, audienceId, "application/json", bodyReader)
+}
+
+// NewRemoveAdAudienceMembersRequestWithBody constructs an http.Request for the RemoveAdAudienceMembers method, with any body, and a specified content type
+func NewRemoveAdAudienceMembersRequestWithBody(server string, accountId string, audienceId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "audience_id", audienceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/audiences/%s/members/remove", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewBoostPostRequest calls the generic BoostPost builder with application/json body
+func NewBoostPostRequest(server string, accountId string, body BoostPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewBoostPostRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewBoostPostRequestWithBody constructs an http.Request for the BoostPost method, with any body, and a specified content type
+func NewBoostPostRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/boosts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListAdCampaignsRequest constructs an http.Request for the ListAdCampaigns method
+func NewListAdCampaignsRequest(server string, accountId string, params *ListAdCampaignsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/campaigns", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAdCampaignRequest calls the generic CreateAdCampaign builder with application/json body
+func NewCreateAdCampaignRequest(server string, accountId string, body CreateAdCampaignJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAdCampaignRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewCreateAdCampaignRequestWithBody constructs an http.Request for the CreateAdCampaign method, with any body, and a specified content type
+func NewCreateAdCampaignRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/campaigns", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAdCampaignRequest constructs an http.Request for the DeleteAdCampaign method
+func NewDeleteAdCampaignRequest(server string, accountId string, campaignId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/campaigns/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdCampaignRequest constructs an http.Request for the GetAdCampaign method
+func NewGetAdCampaignRequest(server string, accountId string, campaignId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/campaigns/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAdCampaignRequest calls the generic UpdateAdCampaign builder with application/json body
+func NewUpdateAdCampaignRequest(server string, accountId string, campaignId string, body UpdateAdCampaignJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAdCampaignRequestWithBody(server, accountId, campaignId, "application/json", bodyReader)
+}
+
+// NewUpdateAdCampaignRequestWithBody constructs an http.Request for the UpdateAdCampaign method, with any body, and a specified content type
+func NewUpdateAdCampaignRequestWithBody(server string, accountId string, campaignId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "campaign_id", campaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/campaigns/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSendAdConversionsRequest calls the generic SendAdConversions builder with application/json body
+func NewSendAdConversionsRequest(server string, accountId string, body SendAdConversionsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSendAdConversionsRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewSendAdConversionsRequestWithBody constructs an http.Request for the SendAdConversions method, with any body, and a specified content type
+func NewSendAdConversionsRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/conversions", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListAdCreativesRequest constructs an http.Request for the ListAdCreatives method
+func NewListAdCreativesRequest(server string, accountId string, params *ListAdCreativesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/creatives", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAdCreativeRequest calls the generic CreateAdCreative builder with application/json body
+func NewCreateAdCreativeRequest(server string, accountId string, body CreateAdCreativeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAdCreativeRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewCreateAdCreativeRequestWithBody constructs an http.Request for the CreateAdCreative method, with any body, and a specified content type
+func NewCreateAdCreativeRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/creatives", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAdCreativeRequest constructs an http.Request for the DeleteAdCreative method
+func NewDeleteAdCreativeRequest(server string, accountId string, creativeId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "creative_id", creativeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/creatives/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdCreativeRequest constructs an http.Request for the GetAdCreative method
+func NewGetAdCreativeRequest(server string, accountId string, creativeId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "creative_id", creativeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/creatives/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdInsightsRequest constructs an http.Request for the GetAdInsights method
+func NewGetAdInsightsRequest(server string, accountId string, params *GetAdInsightsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/insights", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Level != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "level", *params.Level, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ObjectIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "object_ids", *params.ObjectIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "until", params.Until, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Granularity != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "granularity", *params.Granularity, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Metrics != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metrics", *params.Metrics, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Breakdowns != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "breakdowns", *params.Breakdowns, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAdLeadFormsRequest constructs an http.Request for the ListAdLeadForms method
+func NewListAdLeadFormsRequest(server string, accountId string, params *ListAdLeadFormsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/lead-forms", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdLeadFormRequest constructs an http.Request for the GetAdLeadForm method
+func NewGetAdLeadFormRequest(server string, accountId string, formId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "form_id", formId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/lead-forms/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdLeadWebhookRequest constructs an http.Request for the GetAdLeadWebhook method
+func NewGetAdLeadWebhookRequest(server string, accountId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/lead-webhook", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAdLeadsRequest constructs an http.Request for the ListAdLeads method
+func NewListAdLeadsRequest(server string, accountId string, params *ListAdLeadsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/leads", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.FormId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "form_id", *params.FormId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAdLeadRequest constructs an http.Request for the GetAdLead method
+func NewGetAdLeadRequest(server string, accountId string, leadId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "lead_id", leadId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/leads/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUploadAdMediaRequestWithBody constructs an http.Request for the UploadAdMedia method, with any body, and a specified content type
+func NewUploadAdMediaRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/media", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRunAdsQueryRequest calls the generic RunAdsQuery builder with application/json body
+func NewRunAdsQueryRequest(server string, accountId string, body RunAdsQueryJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRunAdsQueryRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewRunAdsQueryRequestWithBody constructs an http.Request for the RunAdsQuery method, with any body, and a specified content type
+func NewRunAdsQueryRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/query", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSearchAdTargetingRequest constructs an http.Request for the SearchAdTargeting method
+func NewSearchAdTargetingRequest(server string, accountId string, params *SearchAdTargetingParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/targeting/search", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -22472,6 +26992,474 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /accounts/{account_id} (the `UpdateAccountPermissions` operationId).
 	UpdateAccountPermissionsWithResponse(ctx context.Context, accountId string, body UpdateAccountPermissionsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAccountPermissionsResult, error)
 
+	// GetAdAccountWithResponse Get ad account
+	//
+	// Returns the connected ad account: name, currency, time zone and status. Every money field of the account's objects is in this currency. Ads platforms are in beta and must be enabled for your account. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/account (the `GetAdAccount` operationId).
+	GetAdAccountWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GetAdAccountResult, error)
+
+	// ListAdSetsWithResponse List ad sets
+	//
+	// Lists the ad account's ad sets (ad groups on Google and TikTok), optionally of one campaign. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/ad-sets (the `ListAdSets` operationId).
+	ListAdSetsWithResponse(ctx context.Context, accountId string, params *ListAdSetsParams, reqEditors ...RequestEditorFn) (*ListAdSetsResult, error)
+
+	// CreateAdSetWithBodyWithResponse Create ad set
+	//
+	// Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/ad-sets (the `CreateAdSet` operationId).
+	CreateAdSetWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdSetResult, error)
+
+	// CreateAdSetWithResponse Create ad set
+	//
+	// Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/ad-sets (the `CreateAdSet` operationId).
+	CreateAdSetWithResponse(ctx context.Context, accountId string, body CreateAdSetJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdSetResult, error)
+
+	// DeleteAdSetWithResponse Delete ad set
+	//
+	// Deletes an ad set with its ads. This cannot be undone. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `DeleteAdSet` operationId).
+	DeleteAdSetWithResponse(ctx context.Context, accountId string, adSetId string, reqEditors ...RequestEditorFn) (*DeleteAdSetResult, error)
+
+	// GetAdSetWithResponse Get ad set
+	//
+	// Returns one ad set of the ad account. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `GetAdSet` operationId).
+	GetAdSetWithResponse(ctx context.Context, accountId string, adSetId string, reqEditors ...RequestEditorFn) (*GetAdSetResult, error)
+
+	// UpdateAdSetWithBodyWithResponse Update ad set
+	//
+	// Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `UpdateAdSet` operationId).
+	UpdateAdSetWithBodyWithResponse(ctx context.Context, accountId string, adSetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdSetResult, error)
+
+	// UpdateAdSetWithResponse Update ad set
+	//
+	// Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `UpdateAdSet` operationId).
+	UpdateAdSetWithResponse(ctx context.Context, accountId string, adSetId string, body UpdateAdSetJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdSetResult, error)
+
+	// ListAdsWithResponse List ads
+	//
+	// Lists the ad account's ads, optionally of one campaign or ad set. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/ads (the `ListAds` operationId).
+	ListAdsWithResponse(ctx context.Context, accountId string, params *ListAdsParams, reqEditors ...RequestEditorFn) (*ListAdsResult, error)
+
+	// CreateAdWithBodyWithResponse Create ad
+	//
+	// Creates an ad in an ad set from creative_id, or from a creative created with it. It is created paused unless status is active. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/ads (the `CreateAd` operationId).
+	CreateAdWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdResult, error)
+
+	// CreateAdWithResponse Create ad
+	//
+	// Creates an ad in an ad set from creative_id, or from a creative created with it. It is created paused unless status is active. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/ads (the `CreateAd` operationId).
+	CreateAdWithResponse(ctx context.Context, accountId string, body CreateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdResult, error)
+
+	// DeleteAdWithResponse Delete ad
+	//
+	// Deletes an ad. This cannot be undone. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/ads/{ad_id} (the `DeleteAd` operationId).
+	DeleteAdWithResponse(ctx context.Context, accountId string, adId string, reqEditors ...RequestEditorFn) (*DeleteAdResult, error)
+
+	// GetAdWithResponse Get ad
+	//
+	// Returns one ad of the ad account, with its review status. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/ads/{ad_id} (the `GetAd` operationId).
+	GetAdWithResponse(ctx context.Context, accountId string, adId string, reqEditors ...RequestEditorFn) (*GetAdResult, error)
+
+	// UpdateAdWithBodyWithResponse Update ad
+	//
+	// Changes the fields you send; the others stay as they are. ad_set_id cannot change. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
+	UpdateAdWithBodyWithResponse(ctx context.Context, accountId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdResult, error)
+
+	// UpdateAdWithResponse Update ad
+	//
+	// Changes the fields you send; the others stay as they are. ad_set_id cannot change. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
+	UpdateAdWithResponse(ctx context.Context, accountId string, adId string, body UpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdResult, error)
+
+	// ListAdAudiencesWithResponse List audiences
+	//
+	// Lists the ad account's saved audiences. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/audiences (the `ListAdAudiences` operationId).
+	ListAdAudiencesWithResponse(ctx context.Context, accountId string, params *ListAdAudiencesParams, reqEditors ...RequestEditorFn) (*ListAdAudiencesResult, error)
+
+	// CreateAdAudienceWithBodyWithResponse Create audience
+	//
+	// Creates a customer list, filled with the members routes, or a lookalike of source_audience_id. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences (the `CreateAdAudience` operationId).
+	CreateAdAudienceWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdAudienceResult, error)
+
+	// CreateAdAudienceWithResponse Create audience
+	//
+	// Creates a customer list, filled with the members routes, or a lookalike of source_audience_id. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences (the `CreateAdAudience` operationId).
+	CreateAdAudienceWithResponse(ctx context.Context, accountId string, body CreateAdAudienceJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdAudienceResult, error)
+
+	// DeleteAdAudienceWithResponse Delete audience
+	//
+	// Deletes an audience. This cannot be undone. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/audiences/{audience_id} (the `DeleteAdAudience` operationId).
+	DeleteAdAudienceWithResponse(ctx context.Context, accountId string, audienceId string, reqEditors ...RequestEditorFn) (*DeleteAdAudienceResult, error)
+
+	// GetAdAudienceWithResponse Get audience
+	//
+	// Returns one audience of the ad account. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/audiences/{audience_id} (the `GetAdAudience` operationId).
+	GetAdAudienceWithResponse(ctx context.Context, accountId string, audienceId string, reqEditors ...RequestEditorFn) (*GetAdAudienceResult, error)
+
+	// UpdateAdAudienceWithBodyWithResponse Update audience
+	//
+	// Changes the name, description or options you send. type and source_audience_id cannot change. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/audiences/{audience_id} (the `UpdateAdAudience` operationId).
+	UpdateAdAudienceWithBodyWithResponse(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdAudienceResult, error)
+
+	// UpdateAdAudienceWithResponse Update audience
+	//
+	// Changes the name, description or options you send. type and source_audience_id cannot change. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/audiences/{audience_id} (the `UpdateAdAudience` operationId).
+	UpdateAdAudienceWithResponse(ctx context.Context, accountId string, audienceId string, body UpdateAdAudienceJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdAudienceResult, error)
+
+	// AddAdAudienceMembersWithBodyWithResponse Add audience members
+	//
+	// Adds up to 10000 people to a customer list. Send plain identifiers, or lowercase SHA-256 hex with hashed true. Each entry needs an email, a phone, an external_id, or a first and last name. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members (the `AddAdAudienceMembers` operationId).
+	AddAdAudienceMembersWithBodyWithResponse(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddAdAudienceMembersResult, error)
+
+	// AddAdAudienceMembersWithResponse Add audience members
+	//
+	// Adds up to 10000 people to a customer list. Send plain identifiers, or lowercase SHA-256 hex with hashed true. Each entry needs an email, a phone, an external_id, or a first and last name. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members (the `AddAdAudienceMembers` operationId).
+	AddAdAudienceMembersWithResponse(ctx context.Context, accountId string, audienceId string, body AddAdAudienceMembersJSONRequestBody, reqEditors ...RequestEditorFn) (*AddAdAudienceMembersResult, error)
+
+	// RemoveAdAudienceMembersWithBodyWithResponse Remove audience members
+	//
+	// Removes up to 10000 people from a customer list, matched on the same identifiers they were added with. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members/remove (the `RemoveAdAudienceMembers` operationId).
+	RemoveAdAudienceMembersWithBodyWithResponse(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RemoveAdAudienceMembersResult, error)
+
+	// RemoveAdAudienceMembersWithResponse Remove audience members
+	//
+	// Removes up to 10000 people from a customer list, matched on the same identifiers they were added with. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members/remove (the `RemoveAdAudienceMembers` operationId).
+	RemoveAdAudienceMembersWithResponse(ctx context.Context, accountId string, audienceId string, body RemoveAdAudienceMembersJSONRequestBody, reqEditors ...RequestEditorFn) (*RemoveAdAudienceMembersResult, error)
+
+	// BoostPostWithBodyWithResponse Boost post
+	//
+	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/boosts (the `BoostPost` operationId).
+	BoostPostWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoostPostResult, error)
+
+	// BoostPostWithResponse Boost post
+	//
+	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/boosts (the `BoostPost` operationId).
+	BoostPostWithResponse(ctx context.Context, accountId string, body BoostPostJSONRequestBody, reqEditors ...RequestEditorFn) (*BoostPostResult, error)
+
+	// ListAdCampaignsWithResponse List campaigns
+	//
+	// Lists the ad account's campaigns, newest first as the platform orders them. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/campaigns (the `ListAdCampaigns` operationId).
+	ListAdCampaignsWithResponse(ctx context.Context, accountId string, params *ListAdCampaignsParams, reqEditors ...RequestEditorFn) (*ListAdCampaignsResult, error)
+
+	// CreateAdCampaignWithBodyWithResponse Create campaign
+	//
+	// Creates a campaign. It is created paused unless status is active. Budgets are decimal strings in the account currency. Platform-only settings go in options. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/campaigns (the `CreateAdCampaign` operationId).
+	CreateAdCampaignWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdCampaignResult, error)
+
+	// CreateAdCampaignWithResponse Create campaign
+	//
+	// Creates a campaign. It is created paused unless status is active. Budgets are decimal strings in the account currency. Platform-only settings go in options. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/campaigns (the `CreateAdCampaign` operationId).
+	CreateAdCampaignWithResponse(ctx context.Context, accountId string, body CreateAdCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdCampaignResult, error)
+
+	// DeleteAdCampaignWithResponse Delete campaign
+	//
+	// Deletes a campaign with its ad sets and ads. This cannot be undone. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/campaigns/{campaign_id} (the `DeleteAdCampaign` operationId).
+	DeleteAdCampaignWithResponse(ctx context.Context, accountId string, campaignId string, reqEditors ...RequestEditorFn) (*DeleteAdCampaignResult, error)
+
+	// GetAdCampaignWithResponse Get campaign
+	//
+	// Returns one campaign of the ad account. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/campaigns/{campaign_id} (the `GetAdCampaign` operationId).
+	GetAdCampaignWithResponse(ctx context.Context, accountId string, campaignId string, reqEditors ...RequestEditorFn) (*GetAdCampaignResult, error)
+
+	// UpdateAdCampaignWithBodyWithResponse Update campaign
+	//
+	// Changes the fields you send; the others stay as they are. Set status to active, paused or archived. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/campaigns/{campaign_id} (the `UpdateAdCampaign` operationId).
+	UpdateAdCampaignWithBodyWithResponse(ctx context.Context, accountId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdCampaignResult, error)
+
+	// UpdateAdCampaignWithResponse Update campaign
+	//
+	// Changes the fields you send; the others stay as they are. Set status to active, paused or archived. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/campaigns/{campaign_id} (the `UpdateAdCampaign` operationId).
+	UpdateAdCampaignWithResponse(ctx context.Context, accountId string, campaignId string, body UpdateAdCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdCampaignResult, error)
+
+	// SendAdConversionsWithBodyWithResponse Send conversions
+	//
+	// Sends up to 1000 server-side conversion events to one destination: a Meta dataset, a Google conversion action, or a TikTok pixel. Send identifiers in user_data plain, or as lowercase SHA-256 hex with hashed true. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/conversions (the `SendAdConversions` operationId).
+	SendAdConversionsWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SendAdConversionsResult, error)
+
+	// SendAdConversionsWithResponse Send conversions
+	//
+	// Sends up to 1000 server-side conversion events to one destination: a Meta dataset, a Google conversion action, or a TikTok pixel. Send identifiers in user_data plain, or as lowercase SHA-256 hex with hashed true. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/conversions (the `SendAdConversions` operationId).
+	SendAdConversionsWithResponse(ctx context.Context, accountId string, body SendAdConversionsJSONRequestBody, reqEditors ...RequestEditorFn) (*SendAdConversionsResult, error)
+
+	// ListAdCreativesWithResponse List creatives
+	//
+	// Lists the ad account's creatives. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/creatives (the `ListAdCreatives` operationId).
+	ListAdCreativesWithResponse(ctx context.Context, accountId string, params *ListAdCreativesParams, reqEditors ...RequestEditorFn) (*ListAdCreativesResult, error)
+
+	// CreateAdCreativeWithBodyWithResponse Create creative
+	//
+	// Creates a creative from media_ids returned by the media upload, or from post_id to reuse an existing post. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/creatives (the `CreateAdCreative` operationId).
+	CreateAdCreativeWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdCreativeResult, error)
+
+	// CreateAdCreativeWithResponse Create creative
+	//
+	// Creates a creative from media_ids returned by the media upload, or from post_id to reuse an existing post. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/creatives (the `CreateAdCreative` operationId).
+	CreateAdCreativeWithResponse(ctx context.Context, accountId string, body CreateAdCreativeJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdCreativeResult, error)
+
+	// DeleteAdCreativeWithResponse Delete creative
+	//
+	// Deletes a creative that no ad uses. This cannot be undone. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/creatives/{creative_id} (the `DeleteAdCreative` operationId).
+	DeleteAdCreativeWithResponse(ctx context.Context, accountId string, creativeId string, reqEditors ...RequestEditorFn) (*DeleteAdCreativeResult, error)
+
+	// GetAdCreativeWithResponse Get creative
+	//
+	// Returns one creative of the ad account. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/creatives/{creative_id} (the `GetAdCreative` operationId).
+	GetAdCreativeWithResponse(ctx context.Context, accountId string, creativeId string, reqEditors ...RequestEditorFn) (*GetAdCreativeResult, error)
+
+	// GetAdInsightsWithResponse Get ad insights
+	//
+	// Reports performance for the account or for its campaigns, ad sets or ads between two dates in the ad account time zone. Money is in the account currency. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/insights (the `GetAdInsights` operationId).
+	GetAdInsightsWithResponse(ctx context.Context, accountId string, params *GetAdInsightsParams, reqEditors ...RequestEditorFn) (*GetAdInsightsResult, error)
+
+	// ListAdLeadFormsWithResponse List lead forms
+	//
+	// Lists the ad account's lead forms. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/lead-forms (the `ListAdLeadForms` operationId).
+	ListAdLeadFormsWithResponse(ctx context.Context, accountId string, params *ListAdLeadFormsParams, reqEditors ...RequestEditorFn) (*ListAdLeadFormsResult, error)
+
+	// GetAdLeadFormWithResponse Get lead form
+	//
+	// Returns one lead form with its questions. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/lead-forms/{form_id} (the `GetAdLeadForm` operationId).
+	GetAdLeadFormWithResponse(ctx context.Context, accountId string, formId string, reqEditors ...RequestEditorFn) (*GetAdLeadFormResult, error)
+
+	// GetAdLeadWebhookWithResponse Get lead webhook setup
+	//
+	// Returns the webhook URL and key to enter in the webhook settings of a Google Ads lead form. Each new lead then sends the ads.lead.created webhook for this account. Only google_ads accounts need this setup: on meta_ads and tiktok_ads accounts lead webhooks work as soon as the account is connected, and this endpoint returns resource.not_supported. Read the URL and key again after connecting the ad account anew. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/lead-webhook (the `GetAdLeadWebhook` operationId).
+	GetAdLeadWebhookWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GetAdLeadWebhookResult, error)
+
+	// ListAdLeadsWithResponse List leads
+	//
+	// Lists submitted leads with their answers, optionally of one form and since a time. The ads.lead.created webhook names each new lead's id. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/leads (the `ListAdLeads` operationId).
+	ListAdLeadsWithResponse(ctx context.Context, accountId string, params *ListAdLeadsParams, reqEditors ...RequestEditorFn) (*ListAdLeadsResult, error)
+
+	// GetAdLeadWithResponse Get lead
+	//
+	// Returns one lead with its answers. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/leads/{lead_id} (the `GetAdLead` operationId).
+	GetAdLeadWithResponse(ctx context.Context, accountId string, leadId string, reqEditors ...RequestEditorFn) (*GetAdLeadResult, error)
+
+	// UploadAdMediaWithBodyWithResponse Upload ad media
+	//
+	// Uploads an image or video to the ad account, from a public url or as a file, and returns the platform media reference to put in a creative's media_ids. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/media (the `UploadAdMedia` operationId).
+	UploadAdMediaWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadAdMediaResult, error)
+
+	// RunAdsQueryWithBodyWithResponse Run ads query
+	//
+	// Runs a Google Ads Query Language query against a google_ads account and returns its rows in Google's own shape. Other platforms answer resource.not_supported. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/query (the `RunAdsQuery` operationId).
+	RunAdsQueryWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunAdsQueryResult, error)
+
+	// RunAdsQueryWithResponse Run ads query
+	//
+	// Runs a Google Ads Query Language query against a google_ads account and returns its rows in Google's own shape. Other platforms answer resource.not_supported. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/query (the `RunAdsQuery` operationId).
+	RunAdsQueryWithResponse(ctx context.Context, accountId string, body RunAdsQueryJSONRequestBody, reqEditors ...RequestEditorFn) (*RunAdsQueryResult, error)
+
+	// SearchAdTargetingWithResponse Search targeting
+	//
+	// Finds targeting options by name. Put the returned ids in an ad set's or boost's targeting. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/targeting/search (the `SearchAdTargeting` operationId).
+	SearchAdTargetingWithResponse(ctx context.Context, accountId string, params *SearchAdTargetingParams, reqEditors ...RequestEditorFn) (*SearchAdTargetingResult, error)
+
 	// GetAccountAnalyticsWithResponse Get account analytics history
 	//
 	// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
@@ -24856,6 +29844,3125 @@ func (r UpdateAccountPermissionsResult) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateAccountPermissionsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdAccountResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdAccount
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdAccountResult) GetJSON200() *AdAccount {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdAccountResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdAccountResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdAccountResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdAccountResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdAccountResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdAccountResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdAccountResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdAccountResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdAccountResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdAccountResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAdSetsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdSetsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAdSetsResult) GetJSON200() *AdSetsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListAdSetsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAdSetsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAdSetsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAdSetsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListAdSetsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListAdSetsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAdSetsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAdSetsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAdSetsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAdSetsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAdSetResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AdSet
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateAdSetResult) GetJSON201() *AdSet {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateAdSetResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateAdSetResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateAdSetResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateAdSetResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r CreateAdSetResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateAdSetResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateAdSetResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAdSetResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAdSetResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAdSetResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAdSetResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteAdSetResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteAdSetResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteAdSetResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteAdSetResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r DeleteAdSetResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DeleteAdSetResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAdSetResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAdSetResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAdSetResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAdSetResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdSetResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdSet
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdSetResult) GetJSON200() *AdSet {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdSetResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdSetResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdSetResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdSetResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdSetResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdSetResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdSetResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdSetResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdSetResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdSetResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAdSetResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdSet
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAdSetResult) GetJSON200() *AdSet {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateAdSetResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateAdSetResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAdSetResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateAdSetResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r UpdateAdSetResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UpdateAdSetResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAdSetResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAdSetResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAdSetResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAdSetResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAdsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAdsResult) GetJSON200() *AdsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListAdsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAdsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAdsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAdsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListAdsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListAdsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAdsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAdsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAdsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAdsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAdResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *Ad
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateAdResult) GetJSON201() *Ad {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateAdResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateAdResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateAdResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateAdResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r CreateAdResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateAdResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateAdResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAdResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAdResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAdResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAdResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteAdResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteAdResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteAdResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteAdResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r DeleteAdResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DeleteAdResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAdResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAdResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAdResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAdResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Ad
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdResult) GetJSON200() *Ad {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAdResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Ad
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAdResult) GetJSON200() *Ad {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateAdResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateAdResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAdResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateAdResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r UpdateAdResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UpdateAdResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAdResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAdResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAdResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAdResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAdAudiencesResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdAudiencesResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAdAudiencesResult) GetJSON200() *AdAudiencesResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListAdAudiencesResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAdAudiencesResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAdAudiencesResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAdAudiencesResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListAdAudiencesResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListAdAudiencesResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAdAudiencesResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAdAudiencesResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAdAudiencesResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAdAudiencesResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAdAudienceResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AdAudience
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateAdAudienceResult) GetJSON201() *AdAudience {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateAdAudienceResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateAdAudienceResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateAdAudienceResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateAdAudienceResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r CreateAdAudienceResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateAdAudienceResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateAdAudienceResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAdAudienceResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAdAudienceResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAdAudienceResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAdAudienceResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteAdAudienceResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteAdAudienceResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteAdAudienceResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteAdAudienceResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r DeleteAdAudienceResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DeleteAdAudienceResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAdAudienceResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAdAudienceResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAdAudienceResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAdAudienceResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdAudienceResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdAudience
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdAudienceResult) GetJSON200() *AdAudience {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdAudienceResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdAudienceResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdAudienceResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdAudienceResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdAudienceResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdAudienceResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdAudienceResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdAudienceResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdAudienceResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdAudienceResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAdAudienceResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdAudience
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAdAudienceResult) GetJSON200() *AdAudience {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateAdAudienceResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateAdAudienceResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAdAudienceResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateAdAudienceResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r UpdateAdAudienceResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UpdateAdAudienceResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAdAudienceResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAdAudienceResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAdAudienceResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAdAudienceResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddAdAudienceMembersResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdAudienceMembersResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AddAdAudienceMembersResult) GetJSON200() *AdAudienceMembersResult {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r AddAdAudienceMembersResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r AddAdAudienceMembersResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r AddAdAudienceMembersResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r AddAdAudienceMembersResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r AddAdAudienceMembersResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r AddAdAudienceMembersResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r AddAdAudienceMembersResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddAdAudienceMembersResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddAdAudienceMembersResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddAdAudienceMembersResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveAdAudienceMembersResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdAudienceMembersResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RemoveAdAudienceMembersResult) GetJSON200() *AdAudienceMembersResult {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RemoveAdAudienceMembersResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RemoveAdAudienceMembersResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RemoveAdAudienceMembersResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RemoveAdAudienceMembersResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r RemoveAdAudienceMembersResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r RemoveAdAudienceMembersResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveAdAudienceMembersResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveAdAudienceMembersResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveAdAudienceMembersResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveAdAudienceMembersResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type BoostPostResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AdBoostResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r BoostPostResult) GetJSON201() *AdBoostResult {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r BoostPostResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r BoostPostResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r BoostPostResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r BoostPostResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r BoostPostResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r BoostPostResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r BoostPostResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r BoostPostResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BoostPostResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r BoostPostResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAdCampaignsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdCampaignsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAdCampaignsResult) GetJSON200() *AdCampaignsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListAdCampaignsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAdCampaignsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAdCampaignsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAdCampaignsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListAdCampaignsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListAdCampaignsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAdCampaignsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAdCampaignsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAdCampaignsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAdCampaignsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAdCampaignResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AdCampaign
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateAdCampaignResult) GetJSON201() *AdCampaign {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateAdCampaignResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateAdCampaignResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateAdCampaignResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateAdCampaignResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r CreateAdCampaignResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateAdCampaignResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateAdCampaignResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAdCampaignResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAdCampaignResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAdCampaignResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAdCampaignResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteAdCampaignResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteAdCampaignResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteAdCampaignResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteAdCampaignResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r DeleteAdCampaignResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DeleteAdCampaignResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAdCampaignResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAdCampaignResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAdCampaignResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAdCampaignResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdCampaignResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdCampaign
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdCampaignResult) GetJSON200() *AdCampaign {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdCampaignResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdCampaignResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdCampaignResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdCampaignResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdCampaignResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdCampaignResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdCampaignResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdCampaignResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdCampaignResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdCampaignResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAdCampaignResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdCampaign
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAdCampaignResult) GetJSON200() *AdCampaign {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateAdCampaignResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateAdCampaignResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAdCampaignResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateAdCampaignResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r UpdateAdCampaignResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UpdateAdCampaignResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAdCampaignResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAdCampaignResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAdCampaignResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAdCampaignResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SendAdConversionsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdConversionResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SendAdConversionsResult) GetJSON200() *AdConversionResult {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SendAdConversionsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SendAdConversionsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SendAdConversionsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SendAdConversionsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r SendAdConversionsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SendAdConversionsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SendAdConversionsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SendAdConversionsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SendAdConversionsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SendAdConversionsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAdCreativesResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdCreativesResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAdCreativesResult) GetJSON200() *AdCreativesResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListAdCreativesResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAdCreativesResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAdCreativesResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAdCreativesResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListAdCreativesResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListAdCreativesResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAdCreativesResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAdCreativesResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAdCreativesResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAdCreativesResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAdCreativeResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AdCreative
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateAdCreativeResult) GetJSON201() *AdCreative {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateAdCreativeResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateAdCreativeResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateAdCreativeResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateAdCreativeResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r CreateAdCreativeResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateAdCreativeResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateAdCreativeResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAdCreativeResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAdCreativeResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAdCreativeResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAdCreativeResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteAdCreativeResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteAdCreativeResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteAdCreativeResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteAdCreativeResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r DeleteAdCreativeResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DeleteAdCreativeResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAdCreativeResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAdCreativeResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAdCreativeResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAdCreativeResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdCreativeResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdCreative
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdCreativeResult) GetJSON200() *AdCreative {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdCreativeResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdCreativeResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdCreativeResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdCreativeResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdCreativeResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdCreativeResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdCreativeResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdCreativeResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdCreativeResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdCreativeResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdInsightsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdInsightsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdInsightsResult) GetJSON200() *AdInsightsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdInsightsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdInsightsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdInsightsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdInsightsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdInsightsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdInsightsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdInsightsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdInsightsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdInsightsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdInsightsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAdLeadFormsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdLeadFormsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAdLeadFormsResult) GetJSON200() *AdLeadFormsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListAdLeadFormsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAdLeadFormsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAdLeadFormsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAdLeadFormsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListAdLeadFormsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListAdLeadFormsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAdLeadFormsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAdLeadFormsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAdLeadFormsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAdLeadFormsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdLeadFormResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdLeadForm
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdLeadFormResult) GetJSON200() *AdLeadForm {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdLeadFormResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdLeadFormResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdLeadFormResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdLeadFormResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdLeadFormResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdLeadFormResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdLeadFormResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdLeadFormResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdLeadFormResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdLeadFormResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdLeadWebhookResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdLeadWebhook
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdLeadWebhookResult) GetJSON200() *AdLeadWebhook {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdLeadWebhookResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdLeadWebhookResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdLeadWebhookResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdLeadWebhookResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdLeadWebhookResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdLeadWebhookResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdLeadWebhookResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdLeadWebhookResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdLeadWebhookResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdLeadWebhookResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAdLeadsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdLeadsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAdLeadsResult) GetJSON200() *AdLeadsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListAdLeadsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAdLeadsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAdLeadsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAdLeadsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListAdLeadsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListAdLeadsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAdLeadsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAdLeadsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAdLeadsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAdLeadsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAdLeadResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdLead
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAdLeadResult) GetJSON200() *AdLead {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAdLeadResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAdLeadResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAdLeadResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAdLeadResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetAdLeadResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetAdLeadResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAdLeadResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAdLeadResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAdLeadResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAdLeadResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UploadAdMediaResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AdMedia
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r UploadAdMediaResult) GetJSON201() *AdMedia {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UploadAdMediaResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UploadAdMediaResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UploadAdMediaResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UploadAdMediaResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r UploadAdMediaResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UploadAdMediaResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UploadAdMediaResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UploadAdMediaResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UploadAdMediaResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UploadAdMediaResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RunAdsQueryResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdQueryResult
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RunAdsQueryResult) GetJSON200() *AdQueryResult {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RunAdsQueryResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RunAdsQueryResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RunAdsQueryResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RunAdsQueryResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r RunAdsQueryResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r RunAdsQueryResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r RunAdsQueryResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RunAdsQueryResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RunAdsQueryResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RunAdsQueryResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SearchAdTargetingResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdTargetingSearchResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SearchAdTargetingResult) GetJSON200() *AdTargetingSearchResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SearchAdTargetingResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SearchAdTargetingResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SearchAdTargetingResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SearchAdTargetingResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r SearchAdTargetingResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SearchAdTargetingResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SearchAdTargetingResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchAdTargetingResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchAdTargetingResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchAdTargetingResult) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -35719,6 +43826,786 @@ func (c *ClientWithResponses) UpdateAccountPermissionsWithResponse(ctx context.C
 	return ParseUpdateAccountPermissionsResult(rsp)
 }
 
+// GetAdAccountWithResponse Get ad account
+//
+// Returns the connected ad account: name, currency, time zone and status. Every money field of the account's objects is in this currency. Ads platforms are in beta and must be enabled for your account. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/account (the `GetAdAccount` operationId).
+func (c *ClientWithResponses) GetAdAccountWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GetAdAccountResult, error) {
+	rsp, err := c.GetAdAccount(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdAccountResult(rsp)
+}
+
+// ListAdSetsWithResponse List ad sets
+//
+// Lists the ad account's ad sets (ad groups on Google and TikTok), optionally of one campaign. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/ad-sets (the `ListAdSets` operationId).
+func (c *ClientWithResponses) ListAdSetsWithResponse(ctx context.Context, accountId string, params *ListAdSetsParams, reqEditors ...RequestEditorFn) (*ListAdSetsResult, error) {
+	rsp, err := c.ListAdSets(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAdSetsResult(rsp)
+}
+
+// CreateAdSetWithBodyWithResponse Create ad set
+//
+// Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/ad-sets (the `CreateAdSet` operationId).
+func (c *ClientWithResponses) CreateAdSetWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdSetResult, error) {
+	rsp, err := c.CreateAdSetWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdSetResult(rsp)
+}
+
+// CreateAdSetWithResponse Create ad set
+//
+// Creates an ad set (an ad group on Google and TikTok) in a campaign. It is created paused unless status is active. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/ad-sets (the `CreateAdSet` operationId).
+func (c *ClientWithResponses) CreateAdSetWithResponse(ctx context.Context, accountId string, body CreateAdSetJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdSetResult, error) {
+	rsp, err := c.CreateAdSet(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdSetResult(rsp)
+}
+
+// DeleteAdSetWithResponse Delete ad set
+//
+// Deletes an ad set with its ads. This cannot be undone. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `DeleteAdSet` operationId).
+func (c *ClientWithResponses) DeleteAdSetWithResponse(ctx context.Context, accountId string, adSetId string, reqEditors ...RequestEditorFn) (*DeleteAdSetResult, error) {
+	rsp, err := c.DeleteAdSet(ctx, accountId, adSetId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAdSetResult(rsp)
+}
+
+// GetAdSetWithResponse Get ad set
+//
+// Returns one ad set of the ad account. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `GetAdSet` operationId).
+func (c *ClientWithResponses) GetAdSetWithResponse(ctx context.Context, accountId string, adSetId string, reqEditors ...RequestEditorFn) (*GetAdSetResult, error) {
+	rsp, err := c.GetAdSet(ctx, accountId, adSetId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdSetResult(rsp)
+}
+
+// UpdateAdSetWithBodyWithResponse Update ad set
+//
+// Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `UpdateAdSet` operationId).
+func (c *ClientWithResponses) UpdateAdSetWithBodyWithResponse(ctx context.Context, accountId string, adSetId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdSetResult, error) {
+	rsp, err := c.UpdateAdSetWithBody(ctx, accountId, adSetId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdSetResult(rsp)
+}
+
+// UpdateAdSetWithResponse Update ad set
+//
+// Changes the fields you send; the others stay as they are. campaign_id cannot change. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/ad-sets/{ad_set_id} (the `UpdateAdSet` operationId).
+func (c *ClientWithResponses) UpdateAdSetWithResponse(ctx context.Context, accountId string, adSetId string, body UpdateAdSetJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdSetResult, error) {
+	rsp, err := c.UpdateAdSet(ctx, accountId, adSetId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdSetResult(rsp)
+}
+
+// ListAdsWithResponse List ads
+//
+// Lists the ad account's ads, optionally of one campaign or ad set. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/ads (the `ListAds` operationId).
+func (c *ClientWithResponses) ListAdsWithResponse(ctx context.Context, accountId string, params *ListAdsParams, reqEditors ...RequestEditorFn) (*ListAdsResult, error) {
+	rsp, err := c.ListAds(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAdsResult(rsp)
+}
+
+// CreateAdWithBodyWithResponse Create ad
+//
+// Creates an ad in an ad set from creative_id, or from a creative created with it. It is created paused unless status is active. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/ads (the `CreateAd` operationId).
+func (c *ClientWithResponses) CreateAdWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdResult, error) {
+	rsp, err := c.CreateAdWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdResult(rsp)
+}
+
+// CreateAdWithResponse Create ad
+//
+// Creates an ad in an ad set from creative_id, or from a creative created with it. It is created paused unless status is active. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/ads (the `CreateAd` operationId).
+func (c *ClientWithResponses) CreateAdWithResponse(ctx context.Context, accountId string, body CreateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdResult, error) {
+	rsp, err := c.CreateAd(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdResult(rsp)
+}
+
+// DeleteAdWithResponse Delete ad
+//
+// Deletes an ad. This cannot be undone. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/ads/{ad_id} (the `DeleteAd` operationId).
+func (c *ClientWithResponses) DeleteAdWithResponse(ctx context.Context, accountId string, adId string, reqEditors ...RequestEditorFn) (*DeleteAdResult, error) {
+	rsp, err := c.DeleteAd(ctx, accountId, adId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAdResult(rsp)
+}
+
+// GetAdWithResponse Get ad
+//
+// Returns one ad of the ad account, with its review status. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/ads/{ad_id} (the `GetAd` operationId).
+func (c *ClientWithResponses) GetAdWithResponse(ctx context.Context, accountId string, adId string, reqEditors ...RequestEditorFn) (*GetAdResult, error) {
+	rsp, err := c.GetAd(ctx, accountId, adId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdResult(rsp)
+}
+
+// UpdateAdWithBodyWithResponse Update ad
+//
+// Changes the fields you send; the others stay as they are. ad_set_id cannot change. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
+func (c *ClientWithResponses) UpdateAdWithBodyWithResponse(ctx context.Context, accountId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdResult, error) {
+	rsp, err := c.UpdateAdWithBody(ctx, accountId, adId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdResult(rsp)
+}
+
+// UpdateAdWithResponse Update ad
+//
+// Changes the fields you send; the others stay as they are. ad_set_id cannot change. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
+func (c *ClientWithResponses) UpdateAdWithResponse(ctx context.Context, accountId string, adId string, body UpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdResult, error) {
+	rsp, err := c.UpdateAd(ctx, accountId, adId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdResult(rsp)
+}
+
+// ListAdAudiencesWithResponse List audiences
+//
+// Lists the ad account's saved audiences. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/audiences (the `ListAdAudiences` operationId).
+func (c *ClientWithResponses) ListAdAudiencesWithResponse(ctx context.Context, accountId string, params *ListAdAudiencesParams, reqEditors ...RequestEditorFn) (*ListAdAudiencesResult, error) {
+	rsp, err := c.ListAdAudiences(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAdAudiencesResult(rsp)
+}
+
+// CreateAdAudienceWithBodyWithResponse Create audience
+//
+// Creates a customer list, filled with the members routes, or a lookalike of source_audience_id. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences (the `CreateAdAudience` operationId).
+func (c *ClientWithResponses) CreateAdAudienceWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdAudienceResult, error) {
+	rsp, err := c.CreateAdAudienceWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdAudienceResult(rsp)
+}
+
+// CreateAdAudienceWithResponse Create audience
+//
+// Creates a customer list, filled with the members routes, or a lookalike of source_audience_id. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences (the `CreateAdAudience` operationId).
+func (c *ClientWithResponses) CreateAdAudienceWithResponse(ctx context.Context, accountId string, body CreateAdAudienceJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdAudienceResult, error) {
+	rsp, err := c.CreateAdAudience(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdAudienceResult(rsp)
+}
+
+// DeleteAdAudienceWithResponse Delete audience
+//
+// Deletes an audience. This cannot be undone. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/audiences/{audience_id} (the `DeleteAdAudience` operationId).
+func (c *ClientWithResponses) DeleteAdAudienceWithResponse(ctx context.Context, accountId string, audienceId string, reqEditors ...RequestEditorFn) (*DeleteAdAudienceResult, error) {
+	rsp, err := c.DeleteAdAudience(ctx, accountId, audienceId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAdAudienceResult(rsp)
+}
+
+// GetAdAudienceWithResponse Get audience
+//
+// Returns one audience of the ad account. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/audiences/{audience_id} (the `GetAdAudience` operationId).
+func (c *ClientWithResponses) GetAdAudienceWithResponse(ctx context.Context, accountId string, audienceId string, reqEditors ...RequestEditorFn) (*GetAdAudienceResult, error) {
+	rsp, err := c.GetAdAudience(ctx, accountId, audienceId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdAudienceResult(rsp)
+}
+
+// UpdateAdAudienceWithBodyWithResponse Update audience
+//
+// Changes the name, description or options you send. type and source_audience_id cannot change. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/audiences/{audience_id} (the `UpdateAdAudience` operationId).
+func (c *ClientWithResponses) UpdateAdAudienceWithBodyWithResponse(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdAudienceResult, error) {
+	rsp, err := c.UpdateAdAudienceWithBody(ctx, accountId, audienceId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdAudienceResult(rsp)
+}
+
+// UpdateAdAudienceWithResponse Update audience
+//
+// Changes the name, description or options you send. type and source_audience_id cannot change. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/audiences/{audience_id} (the `UpdateAdAudience` operationId).
+func (c *ClientWithResponses) UpdateAdAudienceWithResponse(ctx context.Context, accountId string, audienceId string, body UpdateAdAudienceJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdAudienceResult, error) {
+	rsp, err := c.UpdateAdAudience(ctx, accountId, audienceId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdAudienceResult(rsp)
+}
+
+// AddAdAudienceMembersWithBodyWithResponse Add audience members
+//
+// Adds up to 10000 people to a customer list. Send plain identifiers, or lowercase SHA-256 hex with hashed true. Each entry needs an email, a phone, an external_id, or a first and last name. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members (the `AddAdAudienceMembers` operationId).
+func (c *ClientWithResponses) AddAdAudienceMembersWithBodyWithResponse(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddAdAudienceMembersResult, error) {
+	rsp, err := c.AddAdAudienceMembersWithBody(ctx, accountId, audienceId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddAdAudienceMembersResult(rsp)
+}
+
+// AddAdAudienceMembersWithResponse Add audience members
+//
+// Adds up to 10000 people to a customer list. Send plain identifiers, or lowercase SHA-256 hex with hashed true. Each entry needs an email, a phone, an external_id, or a first and last name. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members (the `AddAdAudienceMembers` operationId).
+func (c *ClientWithResponses) AddAdAudienceMembersWithResponse(ctx context.Context, accountId string, audienceId string, body AddAdAudienceMembersJSONRequestBody, reqEditors ...RequestEditorFn) (*AddAdAudienceMembersResult, error) {
+	rsp, err := c.AddAdAudienceMembers(ctx, accountId, audienceId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddAdAudienceMembersResult(rsp)
+}
+
+// RemoveAdAudienceMembersWithBodyWithResponse Remove audience members
+//
+// Removes up to 10000 people from a customer list, matched on the same identifiers they were added with. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members/remove (the `RemoveAdAudienceMembers` operationId).
+func (c *ClientWithResponses) RemoveAdAudienceMembersWithBodyWithResponse(ctx context.Context, accountId string, audienceId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RemoveAdAudienceMembersResult, error) {
+	rsp, err := c.RemoveAdAudienceMembersWithBody(ctx, accountId, audienceId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveAdAudienceMembersResult(rsp)
+}
+
+// RemoveAdAudienceMembersWithResponse Remove audience members
+//
+// Removes up to 10000 people from a customer list, matched on the same identifiers they were added with. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/audiences/{audience_id}/members/remove (the `RemoveAdAudienceMembers` operationId).
+func (c *ClientWithResponses) RemoveAdAudienceMembersWithResponse(ctx context.Context, accountId string, audienceId string, body RemoveAdAudienceMembersJSONRequestBody, reqEditors ...RequestEditorFn) (*RemoveAdAudienceMembersResult, error) {
+	rsp, err := c.RemoveAdAudienceMembers(ctx, accountId, audienceId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveAdAudienceMembersResult(rsp)
+}
+
+// BoostPostWithBodyWithResponse Boost post
+//
+// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/boosts (the `BoostPost` operationId).
+func (c *ClientWithResponses) BoostPostWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoostPostResult, error) {
+	rsp, err := c.BoostPostWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBoostPostResult(rsp)
+}
+
+// BoostPostWithResponse Boost post
+//
+// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/boosts (the `BoostPost` operationId).
+func (c *ClientWithResponses) BoostPostWithResponse(ctx context.Context, accountId string, body BoostPostJSONRequestBody, reqEditors ...RequestEditorFn) (*BoostPostResult, error) {
+	rsp, err := c.BoostPost(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBoostPostResult(rsp)
+}
+
+// ListAdCampaignsWithResponse List campaigns
+//
+// Lists the ad account's campaigns, newest first as the platform orders them. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/campaigns (the `ListAdCampaigns` operationId).
+func (c *ClientWithResponses) ListAdCampaignsWithResponse(ctx context.Context, accountId string, params *ListAdCampaignsParams, reqEditors ...RequestEditorFn) (*ListAdCampaignsResult, error) {
+	rsp, err := c.ListAdCampaigns(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAdCampaignsResult(rsp)
+}
+
+// CreateAdCampaignWithBodyWithResponse Create campaign
+//
+// Creates a campaign. It is created paused unless status is active. Budgets are decimal strings in the account currency. Platform-only settings go in options. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/campaigns (the `CreateAdCampaign` operationId).
+func (c *ClientWithResponses) CreateAdCampaignWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdCampaignResult, error) {
+	rsp, err := c.CreateAdCampaignWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdCampaignResult(rsp)
+}
+
+// CreateAdCampaignWithResponse Create campaign
+//
+// Creates a campaign. It is created paused unless status is active. Budgets are decimal strings in the account currency. Platform-only settings go in options. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/campaigns (the `CreateAdCampaign` operationId).
+func (c *ClientWithResponses) CreateAdCampaignWithResponse(ctx context.Context, accountId string, body CreateAdCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdCampaignResult, error) {
+	rsp, err := c.CreateAdCampaign(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdCampaignResult(rsp)
+}
+
+// DeleteAdCampaignWithResponse Delete campaign
+//
+// Deletes a campaign with its ad sets and ads. This cannot be undone. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/campaigns/{campaign_id} (the `DeleteAdCampaign` operationId).
+func (c *ClientWithResponses) DeleteAdCampaignWithResponse(ctx context.Context, accountId string, campaignId string, reqEditors ...RequestEditorFn) (*DeleteAdCampaignResult, error) {
+	rsp, err := c.DeleteAdCampaign(ctx, accountId, campaignId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAdCampaignResult(rsp)
+}
+
+// GetAdCampaignWithResponse Get campaign
+//
+// Returns one campaign of the ad account. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/campaigns/{campaign_id} (the `GetAdCampaign` operationId).
+func (c *ClientWithResponses) GetAdCampaignWithResponse(ctx context.Context, accountId string, campaignId string, reqEditors ...RequestEditorFn) (*GetAdCampaignResult, error) {
+	rsp, err := c.GetAdCampaign(ctx, accountId, campaignId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdCampaignResult(rsp)
+}
+
+// UpdateAdCampaignWithBodyWithResponse Update campaign
+//
+// Changes the fields you send; the others stay as they are. Set status to active, paused or archived. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/campaigns/{campaign_id} (the `UpdateAdCampaign` operationId).
+func (c *ClientWithResponses) UpdateAdCampaignWithBodyWithResponse(ctx context.Context, accountId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdCampaignResult, error) {
+	rsp, err := c.UpdateAdCampaignWithBody(ctx, accountId, campaignId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdCampaignResult(rsp)
+}
+
+// UpdateAdCampaignWithResponse Update campaign
+//
+// Changes the fields you send; the others stay as they are. Set status to active, paused or archived. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/campaigns/{campaign_id} (the `UpdateAdCampaign` operationId).
+func (c *ClientWithResponses) UpdateAdCampaignWithResponse(ctx context.Context, accountId string, campaignId string, body UpdateAdCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdCampaignResult, error) {
+	rsp, err := c.UpdateAdCampaign(ctx, accountId, campaignId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdCampaignResult(rsp)
+}
+
+// SendAdConversionsWithBodyWithResponse Send conversions
+//
+// Sends up to 1000 server-side conversion events to one destination: a Meta dataset, a Google conversion action, or a TikTok pixel. Send identifiers in user_data plain, or as lowercase SHA-256 hex with hashed true. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/conversions (the `SendAdConversions` operationId).
+func (c *ClientWithResponses) SendAdConversionsWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SendAdConversionsResult, error) {
+	rsp, err := c.SendAdConversionsWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSendAdConversionsResult(rsp)
+}
+
+// SendAdConversionsWithResponse Send conversions
+//
+// Sends up to 1000 server-side conversion events to one destination: a Meta dataset, a Google conversion action, or a TikTok pixel. Send identifiers in user_data plain, or as lowercase SHA-256 hex with hashed true. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/conversions (the `SendAdConversions` operationId).
+func (c *ClientWithResponses) SendAdConversionsWithResponse(ctx context.Context, accountId string, body SendAdConversionsJSONRequestBody, reqEditors ...RequestEditorFn) (*SendAdConversionsResult, error) {
+	rsp, err := c.SendAdConversions(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSendAdConversionsResult(rsp)
+}
+
+// ListAdCreativesWithResponse List creatives
+//
+// Lists the ad account's creatives. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/creatives (the `ListAdCreatives` operationId).
+func (c *ClientWithResponses) ListAdCreativesWithResponse(ctx context.Context, accountId string, params *ListAdCreativesParams, reqEditors ...RequestEditorFn) (*ListAdCreativesResult, error) {
+	rsp, err := c.ListAdCreatives(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAdCreativesResult(rsp)
+}
+
+// CreateAdCreativeWithBodyWithResponse Create creative
+//
+// Creates a creative from media_ids returned by the media upload, or from post_id to reuse an existing post. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/creatives (the `CreateAdCreative` operationId).
+func (c *ClientWithResponses) CreateAdCreativeWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdCreativeResult, error) {
+	rsp, err := c.CreateAdCreativeWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdCreativeResult(rsp)
+}
+
+// CreateAdCreativeWithResponse Create creative
+//
+// Creates a creative from media_ids returned by the media upload, or from post_id to reuse an existing post. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/creatives (the `CreateAdCreative` operationId).
+func (c *ClientWithResponses) CreateAdCreativeWithResponse(ctx context.Context, accountId string, body CreateAdCreativeJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdCreativeResult, error) {
+	rsp, err := c.CreateAdCreative(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdCreativeResult(rsp)
+}
+
+// DeleteAdCreativeWithResponse Delete creative
+//
+// Deletes a creative that no ad uses. This cannot be undone. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/creatives/{creative_id} (the `DeleteAdCreative` operationId).
+func (c *ClientWithResponses) DeleteAdCreativeWithResponse(ctx context.Context, accountId string, creativeId string, reqEditors ...RequestEditorFn) (*DeleteAdCreativeResult, error) {
+	rsp, err := c.DeleteAdCreative(ctx, accountId, creativeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAdCreativeResult(rsp)
+}
+
+// GetAdCreativeWithResponse Get creative
+//
+// Returns one creative of the ad account. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/creatives/{creative_id} (the `GetAdCreative` operationId).
+func (c *ClientWithResponses) GetAdCreativeWithResponse(ctx context.Context, accountId string, creativeId string, reqEditors ...RequestEditorFn) (*GetAdCreativeResult, error) {
+	rsp, err := c.GetAdCreative(ctx, accountId, creativeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdCreativeResult(rsp)
+}
+
+// GetAdInsightsWithResponse Get ad insights
+//
+// Reports performance for the account or for its campaigns, ad sets or ads between two dates in the ad account time zone. Money is in the account currency. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/insights (the `GetAdInsights` operationId).
+func (c *ClientWithResponses) GetAdInsightsWithResponse(ctx context.Context, accountId string, params *GetAdInsightsParams, reqEditors ...RequestEditorFn) (*GetAdInsightsResult, error) {
+	rsp, err := c.GetAdInsights(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdInsightsResult(rsp)
+}
+
+// ListAdLeadFormsWithResponse List lead forms
+//
+// Lists the ad account's lead forms. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/lead-forms (the `ListAdLeadForms` operationId).
+func (c *ClientWithResponses) ListAdLeadFormsWithResponse(ctx context.Context, accountId string, params *ListAdLeadFormsParams, reqEditors ...RequestEditorFn) (*ListAdLeadFormsResult, error) {
+	rsp, err := c.ListAdLeadForms(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAdLeadFormsResult(rsp)
+}
+
+// GetAdLeadFormWithResponse Get lead form
+//
+// Returns one lead form with its questions. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/lead-forms/{form_id} (the `GetAdLeadForm` operationId).
+func (c *ClientWithResponses) GetAdLeadFormWithResponse(ctx context.Context, accountId string, formId string, reqEditors ...RequestEditorFn) (*GetAdLeadFormResult, error) {
+	rsp, err := c.GetAdLeadForm(ctx, accountId, formId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdLeadFormResult(rsp)
+}
+
+// GetAdLeadWebhookWithResponse Get lead webhook setup
+//
+// Returns the webhook URL and key to enter in the webhook settings of a Google Ads lead form. Each new lead then sends the ads.lead.created webhook for this account. Only google_ads accounts need this setup: on meta_ads and tiktok_ads accounts lead webhooks work as soon as the account is connected, and this endpoint returns resource.not_supported. Read the URL and key again after connecting the ad account anew. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/lead-webhook (the `GetAdLeadWebhook` operationId).
+func (c *ClientWithResponses) GetAdLeadWebhookWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GetAdLeadWebhookResult, error) {
+	rsp, err := c.GetAdLeadWebhook(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdLeadWebhookResult(rsp)
+}
+
+// ListAdLeadsWithResponse List leads
+//
+// Lists submitted leads with their answers, optionally of one form and since a time. The ads.lead.created webhook names each new lead's id. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/leads (the `ListAdLeads` operationId).
+func (c *ClientWithResponses) ListAdLeadsWithResponse(ctx context.Context, accountId string, params *ListAdLeadsParams, reqEditors ...RequestEditorFn) (*ListAdLeadsResult, error) {
+	rsp, err := c.ListAdLeads(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAdLeadsResult(rsp)
+}
+
+// GetAdLeadWithResponse Get lead
+//
+// Returns one lead with its answers. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/leads/{lead_id} (the `GetAdLead` operationId).
+func (c *ClientWithResponses) GetAdLeadWithResponse(ctx context.Context, accountId string, leadId string, reqEditors ...RequestEditorFn) (*GetAdLeadResult, error) {
+	rsp, err := c.GetAdLead(ctx, accountId, leadId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAdLeadResult(rsp)
+}
+
+// UploadAdMediaWithBodyWithResponse Upload ad media
+//
+// Uploads an image or video to the ad account, from a public url or as a file, and returns the platform media reference to put in a creative's media_ids. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/media (the `UploadAdMedia` operationId).
+func (c *ClientWithResponses) UploadAdMediaWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadAdMediaResult, error) {
+	rsp, err := c.UploadAdMediaWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUploadAdMediaResult(rsp)
+}
+
+// RunAdsQueryWithBodyWithResponse Run ads query
+//
+// Runs a Google Ads Query Language query against a google_ads account and returns its rows in Google's own shape. Other platforms answer resource.not_supported. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/query (the `RunAdsQuery` operationId).
+func (c *ClientWithResponses) RunAdsQueryWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RunAdsQueryResult, error) {
+	rsp, err := c.RunAdsQueryWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunAdsQueryResult(rsp)
+}
+
+// RunAdsQueryWithResponse Run ads query
+//
+// Runs a Google Ads Query Language query against a google_ads account and returns its rows in Google's own shape. Other platforms answer resource.not_supported. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/query (the `RunAdsQuery` operationId).
+func (c *ClientWithResponses) RunAdsQueryWithResponse(ctx context.Context, accountId string, body RunAdsQueryJSONRequestBody, reqEditors ...RequestEditorFn) (*RunAdsQueryResult, error) {
+	rsp, err := c.RunAdsQuery(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRunAdsQueryResult(rsp)
+}
+
+// SearchAdTargetingWithResponse Search targeting
+//
+// Finds targeting options by name. Put the returned ids in an ad set's or boost's targeting. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/targeting/search (the `SearchAdTargeting` operationId).
+func (c *ClientWithResponses) SearchAdTargetingWithResponse(ctx context.Context, accountId string, params *SearchAdTargetingParams, reqEditors ...RequestEditorFn) (*SearchAdTargetingResult, error) {
+	rsp, err := c.SearchAdTargeting(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchAdTargetingResult(rsp)
+}
+
 // GetAccountAnalyticsWithResponse Get account analytics history
 //
 // Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
@@ -39335,6 +48222,2570 @@ func ParseUpdateAccountPermissionsResult(rsp *http.Response) (*UpdateAccountPerm
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdAccountResult parses an HTTP response from a GetAdAccountWithResponse call
+func ParseGetAdAccountResult(rsp *http.Response) (*GetAdAccountResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdAccountResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdAccount
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAdSetsResult parses an HTTP response from a ListAdSetsWithResponse call
+func ParseListAdSetsResult(rsp *http.Response) (*ListAdSetsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAdSetsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdSetsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAdSetResult parses an HTTP response from a CreateAdSetWithResponse call
+func ParseCreateAdSetResult(rsp *http.Response) (*CreateAdSetResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAdSetResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdSet
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAdSetResult parses an HTTP response from a DeleteAdSetWithResponse call
+func ParseDeleteAdSetResult(rsp *http.Response) (*DeleteAdSetResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAdSetResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdSetResult parses an HTTP response from a GetAdSetWithResponse call
+func ParseGetAdSetResult(rsp *http.Response) (*GetAdSetResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdSetResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdSet
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAdSetResult parses an HTTP response from a UpdateAdSetWithResponse call
+func ParseUpdateAdSetResult(rsp *http.Response) (*UpdateAdSetResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAdSetResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdSet
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAdsResult parses an HTTP response from a ListAdsWithResponse call
+func ParseListAdsResult(rsp *http.Response) (*ListAdsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAdsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAdResult parses an HTTP response from a CreateAdWithResponse call
+func ParseCreateAdResult(rsp *http.Response) (*CreateAdResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAdResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest Ad
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAdResult parses an HTTP response from a DeleteAdWithResponse call
+func ParseDeleteAdResult(rsp *http.Response) (*DeleteAdResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAdResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdResult parses an HTTP response from a GetAdWithResponse call
+func ParseGetAdResult(rsp *http.Response) (*GetAdResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Ad
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAdResult parses an HTTP response from a UpdateAdWithResponse call
+func ParseUpdateAdResult(rsp *http.Response) (*UpdateAdResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAdResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Ad
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAdAudiencesResult parses an HTTP response from a ListAdAudiencesWithResponse call
+func ParseListAdAudiencesResult(rsp *http.Response) (*ListAdAudiencesResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAdAudiencesResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdAudiencesResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAdAudienceResult parses an HTTP response from a CreateAdAudienceWithResponse call
+func ParseCreateAdAudienceResult(rsp *http.Response) (*CreateAdAudienceResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAdAudienceResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdAudience
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAdAudienceResult parses an HTTP response from a DeleteAdAudienceWithResponse call
+func ParseDeleteAdAudienceResult(rsp *http.Response) (*DeleteAdAudienceResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAdAudienceResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdAudienceResult parses an HTTP response from a GetAdAudienceWithResponse call
+func ParseGetAdAudienceResult(rsp *http.Response) (*GetAdAudienceResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdAudienceResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdAudience
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAdAudienceResult parses an HTTP response from a UpdateAdAudienceWithResponse call
+func ParseUpdateAdAudienceResult(rsp *http.Response) (*UpdateAdAudienceResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAdAudienceResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdAudience
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddAdAudienceMembersResult parses an HTTP response from a AddAdAudienceMembersWithResponse call
+func ParseAddAdAudienceMembersResult(rsp *http.Response) (*AddAdAudienceMembersResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddAdAudienceMembersResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdAudienceMembersResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveAdAudienceMembersResult parses an HTTP response from a RemoveAdAudienceMembersWithResponse call
+func ParseRemoveAdAudienceMembersResult(rsp *http.Response) (*RemoveAdAudienceMembersResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveAdAudienceMembersResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdAudienceMembersResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBoostPostResult parses an HTTP response from a BoostPostWithResponse call
+func ParseBoostPostResult(rsp *http.Response) (*BoostPostResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BoostPostResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdBoostResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAdCampaignsResult parses an HTTP response from a ListAdCampaignsWithResponse call
+func ParseListAdCampaignsResult(rsp *http.Response) (*ListAdCampaignsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAdCampaignsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdCampaignsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAdCampaignResult parses an HTTP response from a CreateAdCampaignWithResponse call
+func ParseCreateAdCampaignResult(rsp *http.Response) (*CreateAdCampaignResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAdCampaignResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdCampaign
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAdCampaignResult parses an HTTP response from a DeleteAdCampaignWithResponse call
+func ParseDeleteAdCampaignResult(rsp *http.Response) (*DeleteAdCampaignResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAdCampaignResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdCampaignResult parses an HTTP response from a GetAdCampaignWithResponse call
+func ParseGetAdCampaignResult(rsp *http.Response) (*GetAdCampaignResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdCampaignResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdCampaign
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAdCampaignResult parses an HTTP response from a UpdateAdCampaignWithResponse call
+func ParseUpdateAdCampaignResult(rsp *http.Response) (*UpdateAdCampaignResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAdCampaignResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdCampaign
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSendAdConversionsResult parses an HTTP response from a SendAdConversionsWithResponse call
+func ParseSendAdConversionsResult(rsp *http.Response) (*SendAdConversionsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SendAdConversionsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdConversionResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAdCreativesResult parses an HTTP response from a ListAdCreativesWithResponse call
+func ParseListAdCreativesResult(rsp *http.Response) (*ListAdCreativesResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAdCreativesResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdCreativesResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAdCreativeResult parses an HTTP response from a CreateAdCreativeWithResponse call
+func ParseCreateAdCreativeResult(rsp *http.Response) (*CreateAdCreativeResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAdCreativeResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdCreative
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAdCreativeResult parses an HTTP response from a DeleteAdCreativeWithResponse call
+func ParseDeleteAdCreativeResult(rsp *http.Response) (*DeleteAdCreativeResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAdCreativeResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdCreativeResult parses an HTTP response from a GetAdCreativeWithResponse call
+func ParseGetAdCreativeResult(rsp *http.Response) (*GetAdCreativeResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdCreativeResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdCreative
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdInsightsResult parses an HTTP response from a GetAdInsightsWithResponse call
+func ParseGetAdInsightsResult(rsp *http.Response) (*GetAdInsightsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdInsightsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdInsightsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAdLeadFormsResult parses an HTTP response from a ListAdLeadFormsWithResponse call
+func ParseListAdLeadFormsResult(rsp *http.Response) (*ListAdLeadFormsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAdLeadFormsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdLeadFormsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdLeadFormResult parses an HTTP response from a GetAdLeadFormWithResponse call
+func ParseGetAdLeadFormResult(rsp *http.Response) (*GetAdLeadFormResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdLeadFormResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdLeadForm
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdLeadWebhookResult parses an HTTP response from a GetAdLeadWebhookWithResponse call
+func ParseGetAdLeadWebhookResult(rsp *http.Response) (*GetAdLeadWebhookResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdLeadWebhookResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdLeadWebhook
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAdLeadsResult parses an HTTP response from a ListAdLeadsWithResponse call
+func ParseListAdLeadsResult(rsp *http.Response) (*ListAdLeadsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAdLeadsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdLeadsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAdLeadResult parses an HTTP response from a GetAdLeadWithResponse call
+func ParseGetAdLeadResult(rsp *http.Response) (*GetAdLeadResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAdLeadResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdLead
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUploadAdMediaResult parses an HTTP response from a UploadAdMediaWithResponse call
+func ParseUploadAdMediaResult(rsp *http.Response) (*UploadAdMediaResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UploadAdMediaResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdMedia
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRunAdsQueryResult parses an HTTP response from a RunAdsQueryWithResponse call
+func ParseRunAdsQueryResult(rsp *http.Response) (*RunAdsQueryResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RunAdsQueryResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdQueryResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSearchAdTargetingResult parses an HTTP response from a SearchAdTargetingWithResponse call
+func ParseSearchAdTargetingResult(rsp *http.Response) (*SearchAdTargetingResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchAdTargetingResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdTargetingSearchResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
