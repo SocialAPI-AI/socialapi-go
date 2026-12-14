@@ -8088,10 +8088,10 @@ type GetThreadsInsightsParams struct {
 	// Breakdown One of country, city, age, gender; only valid with follower_demographics
 	Breakdown *string `form:"breakdown,omitempty" json:"breakdown,omitempty"`
 
-	// Since Unix timestamp lower bound, must be >= 1712991600
+	// Since Unix timestamp lower bound, not more than 2 years ago
 	Since *int `form:"since,omitempty" json:"since,omitempty"`
 
-	// Until Unix timestamp upper bound, must be >= 1712991600
+	// Until Unix timestamp upper bound, not more than 2 years ago
 	Until *int `form:"until,omitempty" json:"until,omitempty"`
 }
 
@@ -33511,8 +33511,6 @@ type GetAccountLimitsResult struct {
 	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
-	// JSON501 the response for an HTTP 501 `application/json` response
-	JSON501 *ErrorResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -33533,11 +33531,6 @@ func (r GetAccountLimitsResult) GetJSON403() *ErrorResponse {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r GetAccountLimitsResult) GetJSON404() *ErrorResponse {
 	return r.JSON404
-}
-
-// GetJSON501 returns the response for an HTTP 501 `application/json` response
-func (r GetAccountLimitsResult) GetJSON501() *ErrorResponse {
-	return r.JSON501
 }
 
 // GetBody returns the raw response body bytes
@@ -51247,13 +51240,6 @@ func ParseGetAccountLimitsResult(rsp *http.Response) (*GetAccountLimitsResult, e
 			return nil, err
 		}
 		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON501 = &dest
 
 	}
 
