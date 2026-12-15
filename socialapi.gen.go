@@ -5401,7 +5401,7 @@ type Post struct {
 	// Timestamp [always]
 	Timestamp time.Time `json:"timestamp"`
 
-	// ViewCount [platform: youtube, tiktok] Zero on other platforms
+	// ViewCount [platform: youtube, tiktok, twitter] Zero on other platforms. On X this is the post's impressions
 	ViewCount int `json:"view_count"`
 }
 
