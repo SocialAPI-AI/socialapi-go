@@ -6550,7 +6550,7 @@ type TextAction struct {
 
 // TextConstraints defines model for TextConstraints.
 type TextConstraints struct {
-	// CountingMode "chars" (default), "utf16", "bytes"
+	// CountingMode "chars" (default), "utf16", "bytes", "weighted" (X: most CJK, emoji and some punctuation such as "…" count 2, a link counts 23)
 	CountingMode string `json:"counting_mode"`
 
 	// MaxHashtags 0 = no limit
