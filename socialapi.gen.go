@@ -294,6 +294,30 @@ func (e FilterType) Valid() bool {
 	}
 }
 
+// Defines values for GoogleManagerRole.
+const (
+	GoogleManagerRoleManager      GoogleManagerRole = "MANAGER"
+	GoogleManagerRoleOwner        GoogleManagerRole = "OWNER"
+	GoogleManagerRolePrimaryOwner GoogleManagerRole = "PRIMARY_OWNER"
+	GoogleManagerRoleSiteManager  GoogleManagerRole = "SITE_MANAGER"
+)
+
+// Valid indicates whether the value is a known member of the GoogleManagerRole enum.
+func (e GoogleManagerRole) Valid() bool {
+	switch e {
+	case GoogleManagerRoleManager:
+		return true
+	case GoogleManagerRoleOwner:
+		return true
+	case GoogleManagerRolePrimaryOwner:
+		return true
+	case GoogleManagerRoleSiteManager:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GoogleMediaCategory.
 const (
 	GoogleMediaCategoryAdditional   GoogleMediaCategory = "ADDITIONAL"
@@ -375,6 +399,33 @@ func (e KeywordMatch) Valid() bool {
 	case KeywordMatchContains:
 		return true
 	case KeywordMatchExact:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ManagerInviteStatus.
+const (
+	ManagerInviteAccepted       ManagerInviteStatus = "accepted"
+	ManagerInviteAlreadyInvited ManagerInviteStatus = "already_invited"
+	ManagerInviteFailed         ManagerInviteStatus = "failed"
+	ManagerInviteInvited        ManagerInviteStatus = "invited"
+	ManagerInviteOwnerRequired  ManagerInviteStatus = "owner_required"
+)
+
+// Valid indicates whether the value is a known member of the ManagerInviteStatus enum.
+func (e ManagerInviteStatus) Valid() bool {
+	switch e {
+	case ManagerInviteAccepted:
+		return true
+	case ManagerInviteAlreadyInvited:
+		return true
+	case ManagerInviteFailed:
+		return true
+	case ManagerInviteInvited:
+		return true
+	case ManagerInviteOwnerRequired:
 		return true
 	default:
 		return false
@@ -1368,6 +1419,9 @@ type Account struct {
 	// LoginId [optional] Login id shared by accounts connected in the same authorization (facebook, google, linkedin)
 	LoginId *string `json:"login_id,omitempty"`
 
+	// ManagerInvite The result of the last request to invite a manager to this Google Business Profile. Absent when no manager was ever requested.
+	ManagerInvite *ManagerInvite `json:"manager_invite,omitempty"`
+
 	// Metadata [optional] Platform-specific keys for this account
 	Metadata *map[string]interface{} `json:"metadata,omitempty"`
 
@@ -2203,6 +2257,14 @@ type AdTargetingSearchResponse struct {
 // AdTargetingType defines model for AdTargetingType.
 type AdTargetingType string
 
+// AddGoogleManagerRequest defines model for AddGoogleManagerRequest.
+type AddGoogleManagerRequest struct {
+	// Email Email address to invite.
+	//
+	// Example: jane@agency.example
+	Email string `json:"email"`
+}
+
 // AdsResponse defines model for AdsResponse.
 type AdsResponse struct {
 	Data       []Ad           `json:"data"`
@@ -2354,14 +2416,22 @@ type AssignLinkedInProfileRequest struct {
 type AssignLocationRequest struct {
 	// BrandId Example: b7f9...
 	BrandId string `json:"brand_id"`
+
+	// ManagerEmail Email address of a person to invite as a manager of the location once it is assigned. The Google login must be an owner of the location. A refused invitation does not fail the assignment: read the result in manager_invite.
+	//
+	// Example: jane@agency.example
+	ManagerEmail *openapi_types.Email `json:"manager_email,omitempty"`
 }
 
 // AssignLocationResponse defines model for AssignLocationResponse.
 type AssignLocationResponse struct {
 	// AccountId Example: acc_01J...
-	AccountId         string `json:"account_id"`
-	BrandId           string `json:"brand_id"`
-	PlatformAccountId string `json:"platform_account_id"`
+	AccountId string `json:"account_id"`
+	BrandId   string `json:"brand_id"`
+
+	// ManagerInvite The result of inviting manager_email. Absent when no manager was requested.
+	ManagerInvite     *ManagerInvite `json:"manager_invite,omitempty"`
+	PlatformAccountId string         `json:"platform_account_id"`
 }
 
 // AssignPageRequest defines model for AssignPageRequest.
@@ -2604,6 +2674,9 @@ type ConnectAccountResponse struct {
 	// DisplayName Example: Acme Corp
 	DisplayName string `json:"display_name"`
 
+	// ManagerInvite The result of inviting the manager named in manager_email when the connection was started. Absent when no manager was requested.
+	ManagerInvite *ManagerInvite `json:"manager_invite,omitempty"`
+
 	// Platform Example: instagram
 	Platform Platform `json:"platform"`
 
@@ -2630,6 +2703,11 @@ type ConnectRequest struct {
 	//
 	// Example: b_01HZ9X3Q4R5M6N7P8V2K0W1J
 	BrandId *string `json:"brand_id,omitempty"`
+
+	// ManagerEmail Email address of a person to invite as a manager of the Google Business Profile once it is connected. Platform google only. The Google login that connects must be an owner of the profile. A refused invitation does not fail the connection: read the result in manager_invite.
+	//
+	// Example: jane@agency.example
+	ManagerEmail *openapi_types.Email `json:"manager_email,omitempty"`
 
 	// Metadata Metadata contains platform-specific connection data. For tiktok, connection_type "creator" connects through TikTok's Content Posting API instead of the default Business API ("business"). For linkedin, connection_type "profile" or "organization" limits the connect to the member profile or to company Pages; without it, one authorization offers both, and the user picks one when there are several.
 	Metadata *map[string]interface{} `json:"metadata,omitempty"`
@@ -2768,6 +2846,16 @@ type CreateInviteRequest struct {
 
 	// ExpiresInDays Example: 7
 	ExpiresInDays int `json:"expires_in_days"`
+
+	// ManagerEmail Email address of a person to invite as a manager of the Google Business Profile the invite connects. Platform google only. The person who opens the invite link first sees a page that names this manager, and can choose not to add them unless manager_only is true. The Google login that connects must be an owner of the profile. A refused invitation does not fail the connection, but with manager_only it connects nothing. Read the result in manager_invite.
+	//
+	// Example: jane@agency.example
+	ManagerEmail *openapi_types.Email `json:"manager_email,omitempty"`
+
+	// ManagerOnly Set to true to connect the profile through the Google login of manager_email instead of the login of the person who opens the link. That person only signs in to add manager_email as a manager. The profile is connected to the brand, and account.connected is sent, once manager_email has access to it. Requires manager_email to be the email of a Google login you already connected to SocialAPI, otherwise the request fails with validation.manager_login_required. Follow the result in manager_invite of GET /v1/invites.
+	//
+	// Example: false
+	ManagerOnly *bool `json:"manager_only,omitempty"`
 
 	// Permissions The permissions the connected account gets, which are the only ones the invited person is asked to grant. Omit it to keep the brand's current permissions for this platform, or to give every permission if it has none. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
 	//
@@ -4037,6 +4125,36 @@ type GoogleLoginLocationsResponse struct {
 	LoginName *string `json:"login_name,omitempty"`
 }
 
+// GoogleManager defines model for GoogleManager.
+type GoogleManager struct {
+	// Id Example: 103847562910384756291
+	Id string `json:"id"`
+
+	// Name The invited email address while the invitation is pending, then the
+	// person's name once they accept it.
+	//
+	// Example: jane@agency.example
+	Name string `json:"name"`
+
+	// Pending True until the person accepts the invitation.
+	//
+	// Example: true
+	Pending bool `json:"pending"`
+
+	// Role Example: MANAGER
+	Role GoogleManagerRole `json:"role"`
+}
+
+// GoogleManagerRole defines model for GoogleManagerRole.
+type GoogleManagerRole string
+
+// GoogleManagersResponse defines model for GoogleManagersResponse.
+type GoogleManagersResponse struct {
+	// Count Example: 3
+	Count int             `json:"count"`
+	Data  []GoogleManager `json:"data"`
+}
+
 // GoogleMediaAttribution defines model for GoogleMediaAttribution.
 type GoogleMediaAttribution struct {
 	// ProfileName Example: Jane S.
@@ -4382,6 +4500,19 @@ type InviteListItem struct {
 	// IsActive Example: true
 	IsActive bool `json:"is_active"`
 
+	// ManagerEmail The person to invite as a manager of the Google Business Profile the invite connects. Absent when none was named.
+	//
+	// Example: jane@agency.example
+	ManagerEmail *openapi_types.Email `json:"manager_email,omitempty"`
+
+	// ManagerInvite The result of inviting manager_email. Absent until someone opens the link and signs in, and when they chose not to add a manager. With manager_only, accepted means the profile is connected, owner_required means an owner of the profile has to open the same link, and failed gives the reason in error_message.
+	ManagerInvite *ManagerInvite `json:"manager_invite,omitempty"`
+
+	// ManagerOnly Whether the person who opens the link only adds manager_email to their profile, which is then connected through that manager's Google login.
+	//
+	// Example: false
+	ManagerOnly bool `json:"manager_only"`
+
 	// Permissions The permissions chosen when the invite was created. null means the brand's current permissions for this platform apply when the invite is used, or every permission if it has none.
 	//
 	// Example: ["comments.read","comments.write"]
@@ -4416,6 +4547,16 @@ type InviteResponse struct {
 
 	// Id Example: inv_01HZ9X3Q4R5M6N7P8V2K0W1J
 	Id string `json:"id"`
+
+	// ManagerEmail The person to invite as a manager of the Google Business Profile the invite connects. Absent when none was named.
+	//
+	// Example: jane@agency.example
+	ManagerEmail *openapi_types.Email `json:"manager_email,omitempty"`
+
+	// ManagerOnly Whether the person who opens the link only adds manager_email to their profile, which is then connected through that manager's Google login.
+	//
+	// Example: false
+	ManagerOnly bool `json:"manager_only"`
 
 	// Permissions The permissions chosen when the invite was created. null means the brand's current permissions for this platform apply when the invite is used, or every permission if it has none.
 	//
@@ -4553,6 +4694,31 @@ type LostPageAccess struct {
 	Name           string `json:"name"`
 	PlatformPageId string `json:"platform_page_id"`
 }
+
+// ManagerInvite defines model for ManagerInvite.
+type ManagerInvite struct {
+	// Email Example: jane@agency.example
+	Email string `json:"email"`
+
+	// ErrorMessage Why the invitation was refused or failed, in Google's own words when it
+	// gave a reason.
+	ErrorMessage *string `json:"error_message,omitempty"`
+
+	// Status invited: Google created the invitation. already_invited: the person already
+	// has access or a pending invitation. accepted: the invitation is accepted.
+	// owner_required: the connected Google login is not an owner of the profile.
+	// failed: the invitation could not be created for another reason or, for an
+	// invite link with manager_only, the profile could not be connected.
+	//
+	// Example: invited
+	Status ManagerInviteStatus `json:"status"`
+
+	// UpdatedAt Example: 2026-12-16T10:00:00Z
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// ManagerInviteStatus defines model for ManagerInviteStatus.
+type ManagerInviteStatus string
 
 // Media defines model for Media.
 type Media struct {
@@ -8371,6 +8537,9 @@ type UpdateGoogleAttributesJSONRequestBody = UpdateGoogleAttributesRequest
 // UpdateGoogleFoodMenusJSONRequestBody defines body for UpdateGoogleFoodMenus for application/json ContentType.
 type UpdateGoogleFoodMenusJSONRequestBody = GBPFoodMenus
 
+// AddGoogleManagerJSONRequestBody defines body for AddGoogleManager for application/json ContentType.
+type AddGoogleManagerJSONRequestBody = AddGoogleManagerRequest
+
 // CreateGoogleMediaJSONRequestBody defines body for CreateGoogleMedia for application/json ContentType.
 type CreateGoogleMediaJSONRequestBody = CreateGoogleMediaRequest
 
@@ -9977,6 +10146,38 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /platforms/google/accounts/{account_id}/insights (the `GetGoogleInsights` operationId).
 	GetGoogleInsights(ctx context.Context, accountId string, params *GetGoogleInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListGoogleManagers List the managers of a Google Business Profile
+	//
+	// Returns everyone with access to the profile: owners, managers and pending invitations. While pending is true, name is the invited email address. Once the person accepts, it is their name.
+	//
+	// Corresponds with GET /platforms/google/accounts/{account_id}/managers (the `ListGoogleManagers` operationId).
+	ListGoogleManagers(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddGoogleManagerWithBody Invite a manager to a Google Business Profile
+	//
+	// Invites a person by email, always with the role MANAGER. They get access once they accept the invitation. status is already_invited when Google says the person already has access or a pending invitation, so the call is safe to repeat. The account must be connected with the Google login of an owner of the profile. Otherwise the call returns 403 platform.google.owner_required.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /platforms/google/accounts/{account_id}/managers (the `AddGoogleManager` operationId).
+	AddGoogleManagerWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddGoogleManager Invite a manager to a Google Business Profile
+	//
+	// Invites a person by email, always with the role MANAGER. They get access once they accept the invitation. status is already_invited when Google says the person already has access or a pending invitation, so the call is safe to repeat. The account must be connected with the Google login of an owner of the profile. Otherwise the call returns 403 platform.google.owner_required.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /platforms/google/accounts/{account_id}/managers (the `AddGoogleManager` operationId).
+	AddGoogleManager(ctx context.Context, accountId string, body AddGoogleManagerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveGoogleManager Remove a manager from a Google Business Profile
+	//
+	// Removes one person's access, or withdraws their pending invitation. Owners cannot be removed, including invited owners who have not accepted yet. The account must be connected with the Google login of an owner of the profile.
+	//
+	// Corresponds with DELETE /platforms/google/accounts/{account_id}/managers/{manager_id} (the `RemoveGoogleManager` operationId).
+	RemoveGoogleManager(ctx context.Context, accountId string, managerId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListGoogleMedia List a Google Business Profile location's media
 	//
@@ -14060,6 +14261,78 @@ func (c *Client) UpdateGoogleFoodMenus(ctx context.Context, accountId string, bo
 // Corresponds with GET /platforms/google/accounts/{account_id}/insights (the `GetGoogleInsights` operationId).
 func (c *Client) GetGoogleInsights(ctx context.Context, accountId string, params *GetGoogleInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetGoogleInsightsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListGoogleManagers List the managers of a Google Business Profile
+//
+// Returns everyone with access to the profile: owners, managers and pending invitations. While pending is true, name is the invited email address. Once the person accepts, it is their name.
+//
+// Corresponds with GET /platforms/google/accounts/{account_id}/managers (the `ListGoogleManagers` operationId).
+func (c *Client) ListGoogleManagers(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListGoogleManagersRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddGoogleManagerWithBody Invite a manager to a Google Business Profile
+//
+// Invites a person by email, always with the role MANAGER. They get access once they accept the invitation. status is already_invited when Google says the person already has access or a pending invitation, so the call is safe to repeat. The account must be connected with the Google login of an owner of the profile. Otherwise the call returns 403 platform.google.owner_required.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /platforms/google/accounts/{account_id}/managers (the `AddGoogleManager` operationId).
+func (c *Client) AddGoogleManagerWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddGoogleManagerRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddGoogleManager Invite a manager to a Google Business Profile
+//
+// Invites a person by email, always with the role MANAGER. They get access once they accept the invitation. status is already_invited when Google says the person already has access or a pending invitation, so the call is safe to repeat. The account must be connected with the Google login of an owner of the profile. Otherwise the call returns 403 platform.google.owner_required.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /platforms/google/accounts/{account_id}/managers (the `AddGoogleManager` operationId).
+func (c *Client) AddGoogleManager(ctx context.Context, accountId string, body AddGoogleManagerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddGoogleManagerRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveGoogleManager Remove a manager from a Google Business Profile
+//
+// Removes one person's access, or withdraws their pending invitation. Owners cannot be removed, including invited owners who have not accepted yet. The account must be connected with the Google login of an owner of the profile.
+//
+// Corresponds with DELETE /platforms/google/accounts/{account_id}/managers/{manager_id} (the `RemoveGoogleManager` operationId).
+func (c *Client) RemoveGoogleManager(ctx context.Context, accountId string, managerId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveGoogleManagerRequest(c.Server, accountId, managerId)
 	if err != nil {
 		return nil, err
 	}
@@ -23033,6 +23306,128 @@ func NewGetGoogleInsightsRequest(server string, accountId string, params *GetGoo
 	return req, nil
 }
 
+// NewListGoogleManagersRequest constructs an http.Request for the ListGoogleManagers method
+func NewListGoogleManagersRequest(server string, accountId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/google/accounts/%s/managers", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAddGoogleManagerRequest calls the generic AddGoogleManager builder with application/json body
+func NewAddGoogleManagerRequest(server string, accountId string, body AddGoogleManagerJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddGoogleManagerRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewAddGoogleManagerRequestWithBody constructs an http.Request for the AddGoogleManager method, with any body, and a specified content type
+func NewAddGoogleManagerRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/google/accounts/%s/managers", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRemoveGoogleManagerRequest constructs an http.Request for the RemoveGoogleManager method
+func NewRemoveGoogleManagerRequest(server string, accountId string, managerId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "manager_id", managerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/google/accounts/%s/managers/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListGoogleMediaRequest constructs an http.Request for the ListGoogleMedia method
 func NewListGoogleMediaRequest(server string, accountId string, params *ListGoogleMediaParams) (*http.Request, error) {
 	var err error
@@ -28521,6 +28916,42 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /platforms/google/accounts/{account_id}/insights (the `GetGoogleInsights` operationId).
 	GetGoogleInsightsWithResponse(ctx context.Context, accountId string, params *GetGoogleInsightsParams, reqEditors ...RequestEditorFn) (*GetGoogleInsightsResult, error)
+
+	// ListGoogleManagersWithResponse List the managers of a Google Business Profile
+	//
+	// Returns everyone with access to the profile: owners, managers and pending invitations. While pending is true, name is the invited email address. Once the person accepts, it is their name.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/google/accounts/{account_id}/managers (the `ListGoogleManagers` operationId).
+	ListGoogleManagersWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*ListGoogleManagersResult, error)
+
+	// AddGoogleManagerWithBodyWithResponse Invite a manager to a Google Business Profile
+	//
+	// Invites a person by email, always with the role MANAGER. They get access once they accept the invitation. status is already_invited when Google says the person already has access or a pending invitation, so the call is safe to repeat. The account must be connected with the Google login of an owner of the profile. Otherwise the call returns 403 platform.google.owner_required.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/google/accounts/{account_id}/managers (the `AddGoogleManager` operationId).
+	AddGoogleManagerWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddGoogleManagerResult, error)
+
+	// AddGoogleManagerWithResponse Invite a manager to a Google Business Profile
+	//
+	// Invites a person by email, always with the role MANAGER. They get access once they accept the invitation. status is already_invited when Google says the person already has access or a pending invitation, so the call is safe to repeat. The account must be connected with the Google login of an owner of the profile. Otherwise the call returns 403 platform.google.owner_required.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/google/accounts/{account_id}/managers (the `AddGoogleManager` operationId).
+	AddGoogleManagerWithResponse(ctx context.Context, accountId string, body AddGoogleManagerJSONRequestBody, reqEditors ...RequestEditorFn) (*AddGoogleManagerResult, error)
+
+	// RemoveGoogleManagerWithResponse Remove a manager from a Google Business Profile
+	//
+	// Removes one person's access, or withdraws their pending invitation. Owners cannot be removed, including invited owners who have not accepted yet. The account must be connected with the Google login of an owner of the profile.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /platforms/google/accounts/{account_id}/managers/{manager_id} (the `RemoveGoogleManager` operationId).
+	RemoveGoogleManagerWithResponse(ctx context.Context, accountId string, managerId string, reqEditors ...RequestEditorFn) (*RemoveGoogleManagerResult, error)
 
 	// ListGoogleMediaWithResponse List a Google Business Profile location's media
 	//
@@ -38574,6 +39005,227 @@ func (r GetGoogleInsightsResult) ContentType() string {
 	return ""
 }
 
+type ListGoogleManagersResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GoogleManagersResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListGoogleManagersResult) GetJSON200() *GoogleManagersResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListGoogleManagersResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListGoogleManagersResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListGoogleManagersResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListGoogleManagersResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListGoogleManagersResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListGoogleManagersResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListGoogleManagersResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListGoogleManagersResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddGoogleManagerResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *ManagerInvite
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r AddGoogleManagerResult) GetJSON201() *ManagerInvite {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r AddGoogleManagerResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r AddGoogleManagerResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r AddGoogleManagerResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r AddGoogleManagerResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r AddGoogleManagerResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r AddGoogleManagerResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddGoogleManagerResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddGoogleManagerResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddGoogleManagerResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveGoogleManagerResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RemoveGoogleManagerResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RemoveGoogleManagerResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RemoveGoogleManagerResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RemoveGoogleManagerResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RemoveGoogleManagerResult) GetJSON409() *ErrorResponse {
+	return r.JSON409
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r RemoveGoogleManagerResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveGoogleManagerResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveGoogleManagerResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveGoogleManagerResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveGoogleManagerResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListGoogleMediaResult struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -46349,6 +47001,66 @@ func (c *ClientWithResponses) GetGoogleInsightsWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseGetGoogleInsightsResult(rsp)
+}
+
+// ListGoogleManagersWithResponse List the managers of a Google Business Profile
+//
+// Returns everyone with access to the profile: owners, managers and pending invitations. While pending is true, name is the invited email address. Once the person accepts, it is their name.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/google/accounts/{account_id}/managers (the `ListGoogleManagers` operationId).
+func (c *ClientWithResponses) ListGoogleManagersWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*ListGoogleManagersResult, error) {
+	rsp, err := c.ListGoogleManagers(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListGoogleManagersResult(rsp)
+}
+
+// AddGoogleManagerWithBodyWithResponse Invite a manager to a Google Business Profile
+//
+// Invites a person by email, always with the role MANAGER. They get access once they accept the invitation. status is already_invited when Google says the person already has access or a pending invitation, so the call is safe to repeat. The account must be connected with the Google login of an owner of the profile. Otherwise the call returns 403 platform.google.owner_required.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/google/accounts/{account_id}/managers (the `AddGoogleManager` operationId).
+func (c *ClientWithResponses) AddGoogleManagerWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddGoogleManagerResult, error) {
+	rsp, err := c.AddGoogleManagerWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddGoogleManagerResult(rsp)
+}
+
+// AddGoogleManagerWithResponse Invite a manager to a Google Business Profile
+//
+// Invites a person by email, always with the role MANAGER. They get access once they accept the invitation. status is already_invited when Google says the person already has access or a pending invitation, so the call is safe to repeat. The account must be connected with the Google login of an owner of the profile. Otherwise the call returns 403 platform.google.owner_required.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/google/accounts/{account_id}/managers (the `AddGoogleManager` operationId).
+func (c *ClientWithResponses) AddGoogleManagerWithResponse(ctx context.Context, accountId string, body AddGoogleManagerJSONRequestBody, reqEditors ...RequestEditorFn) (*AddGoogleManagerResult, error) {
+	rsp, err := c.AddGoogleManager(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddGoogleManagerResult(rsp)
+}
+
+// RemoveGoogleManagerWithResponse Remove a manager from a Google Business Profile
+//
+// Removes one person's access, or withdraws their pending invitation. Owners cannot be removed, including invited owners who have not accepted yet. The account must be connected with the Google login of an owner of the profile.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /platforms/google/accounts/{account_id}/managers/{manager_id} (the `RemoveGoogleManager` operationId).
+func (c *ClientWithResponses) RemoveGoogleManagerWithResponse(ctx context.Context, accountId string, managerId string, reqEditors ...RequestEditorFn) (*RemoveGoogleManagerResult, error) {
+	rsp, err := c.RemoveGoogleManager(ctx, accountId, managerId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveGoogleManagerResult(rsp)
 }
 
 // ListGoogleMediaWithResponse List a Google Business Profile location's media
@@ -55096,6 +55808,185 @@ func ParseGetGoogleInsightsResult(rsp *http.Response) (*GetGoogleInsightsResult,
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListGoogleManagersResult parses an HTTP response from a ListGoogleManagersWithResponse call
+func ParseListGoogleManagersResult(rsp *http.Response) (*ListGoogleManagersResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListGoogleManagersResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GoogleManagersResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddGoogleManagerResult parses an HTTP response from a AddGoogleManagerWithResponse call
+func ParseAddGoogleManagerResult(rsp *http.Response) (*AddGoogleManagerResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddGoogleManagerResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ManagerInvite
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveGoogleManagerResult parses an HTTP response from a RemoveGoogleManagerWithResponse call
+func ParseRemoveGoogleManagerResult(rsp *http.Response) (*RemoveGoogleManagerResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveGoogleManagerResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
 		var dest ErrorResponse
