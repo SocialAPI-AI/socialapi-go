@@ -1433,6 +1433,11 @@ type Account struct {
 	// PageName [optional] Name of the single active page bound to this account; set only when exactly one page is active (e.g. facebook), so clients can label the tile with the page instead of the login identity
 	PageName *string `json:"page_name,omitempty"`
 
+	// PartialPermissions The effective permissions that work but give only part of their data, because the person who connected the account did not grant everything on the platform's consent screen. Uses the same names as permissions. An empty list when nothing is missing. To get the rest, reconnect the account and accept everything on that screen.
+	//
+	// Example: ["analytics.read"]
+	PartialPermissions []string `json:"partial_permissions"`
+
 	// Permissions [always] The permissions requested for this account: one or more of posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read. null means every permission, including ones added later
 	Permissions *[]string `json:"permissions"`
 
@@ -7820,6 +7825,12 @@ type GetAccountBestTimesParams struct {
 	Tz *string `form:"tz,omitempty" json:"tz,omitempty"`
 }
 
+// GetAccountLimitsParams defines parameters for GetAccountLimits.
+type GetAccountLimitsParams struct {
+	// PageId Page or board the posts_* keys describe, the id from GET /accounts/{account_id}/pages. Defaults to the account's default Page.
+	PageId *string `form:"page_id,omitempty" json:"page_id,omitempty"`
+}
+
 // ListMentionsParams defines parameters for ListMentions.
 type ListMentionsParams struct {
 	// Since Return only items created after this timestamp (RFC3339)
@@ -9299,12 +9310,18 @@ type ClientInterface interface {
 	// Corresponds with POST /accounts/{account_id}/export (the `CreateExport` operationId).
 	CreateExport(ctx context.Context, accountId string, body CreateExportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetAccountLimits Get platform usage limits
+	// GetAccountLimits Get account limits
 	//
-	// Returns platform-specific quota data for a connected account as a key/value map where values are remaining counts. Keys are platform-defined - for example Instagram returns `posts_remaining`. An empty object is returned for platforms without usage limits.
+	// Returns a connected account's limits as a map of counts.
+	//
+	// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI account, which these keys do not show.
+	//
+	// On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
+	//
+	// Other keys are platform-specific: `replies_remaining` and `replies_total` on Threads, the quota costs and `daily_replies_remaining` on YouTube, `write_points_per_hour` and `write_points_per_day` on Bluesky, `quality_rating` and `messaging_tier_cap` on WhatsApp, `remain` and `total` on Zalo. An account with no limits returns an empty object.
 	//
 	// Corresponds with GET /accounts/{account_id}/limits (the `GetAccountLimits` operationId).
-	GetAccountLimits(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetAccountLimits(ctx context.Context, accountId string, params *GetAccountLimitsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListMentions List brand mentions
 	//
@@ -12383,13 +12400,19 @@ func (c *Client) CreateExport(ctx context.Context, accountId string, body Create
 	return c.Client.Do(req)
 }
 
-// GetAccountLimits Get platform usage limits
+// GetAccountLimits Get account limits
 //
-// Returns platform-specific quota data for a connected account as a key/value map where values are remaining counts. Keys are platform-defined - for example Instagram returns `posts_remaining`. An empty object is returned for platforms without usage limits.
+// Returns a connected account's limits as a map of counts.
+//
+// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI account, which these keys do not show.
+//
+// On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
+//
+// Other keys are platform-specific: `replies_remaining` and `replies_total` on Threads, the quota costs and `daily_replies_remaining` on YouTube, `write_points_per_hour` and `write_points_per_day` on Bluesky, `quality_rating` and `messaging_tier_cap` on WhatsApp, `remain` and `total` on Zalo. An account with no limits returns an empty object.
 //
 // Corresponds with GET /accounts/{account_id}/limits (the `GetAccountLimits` operationId).
-func (c *Client) GetAccountLimits(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetAccountLimitsRequest(c.Server, accountId)
+func (c *Client) GetAccountLimits(ctx context.Context, accountId string, params *GetAccountLimitsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAccountLimitsRequest(c.Server, accountId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -19041,7 +19064,7 @@ func NewCreateExportRequestWithBody(server string, accountId string, contentType
 }
 
 // NewGetAccountLimitsRequest constructs an http.Request for the GetAccountLimits method
-func NewGetAccountLimitsRequest(server string, accountId string) (*http.Request, error) {
+func NewGetAccountLimitsRequest(server string, accountId string, params *GetAccountLimitsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19064,6 +19087,33 @@ func NewGetAccountLimitsRequest(server string, accountId string) (*http.Request,
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_id", *params.PageId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -27963,14 +28013,20 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /accounts/{account_id}/export (the `CreateExport` operationId).
 	CreateExportWithResponse(ctx context.Context, accountId string, body CreateExportJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateExportResult, error)
 
-	// GetAccountLimitsWithResponse Get platform usage limits
+	// GetAccountLimitsWithResponse Get account limits
 	//
-	// Returns platform-specific quota data for a connected account as a key/value map where values are remaining counts. Keys are platform-defined - for example Instagram returns `posts_remaining`. An empty object is returned for platforms without usage limits.
+	// Returns a connected account's limits as a map of counts.
+	//
+	// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI account, which these keys do not show.
+	//
+	// On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
+	//
+	// Other keys are platform-specific: `replies_remaining` and `replies_total` on Threads, the quota costs and `daily_replies_remaining` on YouTube, `write_points_per_hour` and `write_points_per_day` on Bluesky, `quality_rating` and `messaging_tier_cap` on WhatsApp, `remain` and `total` on Zalo. An account with no limits returns an empty object.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /accounts/{account_id}/limits (the `GetAccountLimits` operationId).
-	GetAccountLimitsWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GetAccountLimitsResult, error)
+	GetAccountLimitsWithResponse(ctx context.Context, accountId string, params *GetAccountLimitsParams, reqEditors ...RequestEditorFn) (*GetAccountLimitsResult, error)
 
 	// ListMentionsWithResponse List brand mentions
 	//
@@ -33936,6 +33992,8 @@ type GetAccountLimitsResult struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *UsageLimitsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -33947,6 +34005,11 @@ type GetAccountLimitsResult struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAccountLimitsResult) GetJSON200() *UsageLimitsResponse {
 	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAccountLimitsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -45425,15 +45488,21 @@ func (c *ClientWithResponses) CreateExportWithResponse(ctx context.Context, acco
 	return ParseCreateExportResult(rsp)
 }
 
-// GetAccountLimitsWithResponse Get platform usage limits
+// GetAccountLimitsWithResponse Get account limits
 //
-// Returns platform-specific quota data for a connected account as a key/value map where values are remaining counts. Keys are platform-defined - for example Instagram returns `posts_remaining`. An empty object is returned for platforms without usage limits.
+// Returns a connected account's limits as a map of counts.
+//
+// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI account, which these keys do not show.
+//
+// On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
+//
+// Other keys are platform-specific: `replies_remaining` and `replies_total` on Threads, the quota costs and `daily_replies_remaining` on YouTube, `write_points_per_hour` and `write_points_per_day` on Bluesky, `quality_rating` and `messaging_tier_cap` on WhatsApp, `remain` and `total` on Zalo. An account with no limits returns an empty object.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /accounts/{account_id}/limits (the `GetAccountLimits` operationId).
-func (c *ClientWithResponses) GetAccountLimitsWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*GetAccountLimitsResult, error) {
-	rsp, err := c.GetAccountLimits(ctx, accountId, reqEditors...)
+func (c *ClientWithResponses) GetAccountLimitsWithResponse(ctx context.Context, accountId string, params *GetAccountLimitsParams, reqEditors ...RequestEditorFn) (*GetAccountLimitsResult, error) {
+	rsp, err := c.GetAccountLimits(ctx, accountId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -51931,6 +52000,13 @@ func ParseGetAccountLimitsResult(rsp *http.Response) (*GetAccountLimitsResult, e
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ErrorResponse
