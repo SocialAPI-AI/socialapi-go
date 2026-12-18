@@ -5524,6 +5524,9 @@ type PlatformConstraints struct {
 	SupportsMixedMedia           bool            `json:"supports_mixed_media"`
 	SupportsPlatformAttachmentId bool            `json:"supports_platform_attachment_id"`
 	Text                         TextConstraints `json:"text"`
+
+	// VideoCover Which video cover options SocialAPI sends to the platform on a video post.
+	VideoCover VideoCoverConstraints `json:"video_cover"`
 }
 
 // PlatformConstraintsResponse defines model for PlatformConstraintsResponse.
@@ -7281,6 +7284,15 @@ type ValidationIssue struct {
 
 	// Target Example: acc_01HZ9X3Q4R5M6N7P8V2K0W1J
 	Target *string `json:"target,omitempty"`
+}
+
+// VideoCoverConstraints defines model for VideoCoverConstraints.
+type VideoCoverConstraints struct {
+	// Frame Frame is true when `video_cover_timestamp_ms` (a frame of the video) is sent to the platform.
+	Frame bool `json:"frame"`
+
+	// Image Image is true when `cover_url` (a cover image) is sent to the platform.
+	Image bool `json:"image"`
 }
 
 // WebhookDetailResponse defines model for WebhookDetailResponse.
@@ -10862,6 +10874,7 @@ type ClientInterface interface {
 	// `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
 	// Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 	// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+	// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10881,6 +10894,7 @@ type ClientInterface interface {
 	// `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
 	// Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 	// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+	// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10907,6 +10921,7 @@ type ClientInterface interface {
 	// GetPlatformConstraints Get platform constraints
 	//
 	// Returns media and text constraints for all supported platforms. Cacheable.
+	// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
 	//
 	// Corresponds with GET /posts/validate (the `GetPlatformConstraints` operationId).
 	GetPlatformConstraints(ctx context.Context, params *GetPlatformConstraintsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -10914,6 +10929,7 @@ type ClientInterface interface {
 	// ValidatePostWithBody Validate post content
 	//
 	// Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+	// Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10923,6 +10939,7 @@ type ClientInterface interface {
 	// ValidatePost Validate post content
 	//
 	// Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+	// Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -15696,6 +15713,7 @@ func (c *Client) ListPosts(ctx context.Context, params *ListPostsParams, reqEdit
 // `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
 // Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 // Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 //
 // Takes any type of body and a specified content type.
 //
@@ -15725,6 +15743,7 @@ func (c *Client) CreatePostWithBody(ctx context.Context, contentType string, bod
 // `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
 // Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 // Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -15781,6 +15800,7 @@ func (c *Client) GetBatchPostMetrics(ctx context.Context, params *GetBatchPostMe
 // GetPlatformConstraints Get platform constraints
 //
 // Returns media and text constraints for all supported platforms. Cacheable.
+// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
 //
 // Corresponds with GET /posts/validate (the `GetPlatformConstraints` operationId).
 func (c *Client) GetPlatformConstraints(ctx context.Context, params *GetPlatformConstraintsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15798,6 +15818,7 @@ func (c *Client) GetPlatformConstraints(ctx context.Context, params *GetPlatform
 // ValidatePostWithBody Validate post content
 //
 // Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+// Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
 //
 // Takes any type of body and a specified content type.
 //
@@ -15817,6 +15838,7 @@ func (c *Client) ValidatePostWithBody(ctx context.Context, contentType string, b
 // ValidatePost Validate post content
 //
 // Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+// Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -29901,6 +29923,7 @@ type ClientWithResponsesInterface interface {
 	// `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
 	// Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 	// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+	// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29920,6 +29943,7 @@ type ClientWithResponsesInterface interface {
 	// `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
 	// Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 	// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+	// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29948,6 +29972,7 @@ type ClientWithResponsesInterface interface {
 	// GetPlatformConstraintsWithResponse Get platform constraints
 	//
 	// Returns media and text constraints for all supported platforms. Cacheable.
+	// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -29957,6 +29982,7 @@ type ClientWithResponsesInterface interface {
 	// ValidatePostWithBodyWithResponse Validate post content
 	//
 	// Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+	// Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29966,6 +29992,7 @@ type ClientWithResponsesInterface interface {
 	// ValidatePostWithResponse Validate post content
 	//
 	// Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+	// Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -48563,6 +48590,7 @@ func (c *ClientWithResponses) ListPostsWithResponse(ctx context.Context, params 
 // `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
 // Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 // Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48588,6 +48616,7 @@ func (c *ClientWithResponses) CreatePostWithBodyWithResponse(ctx context.Context
 // `min_seconds` and `max_seconds`, instead of all at once; the post is then returned with status `scheduled`.
 // Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 // Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
+// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48634,6 +48663,7 @@ func (c *ClientWithResponses) GetBatchPostMetricsWithResponse(ctx context.Contex
 // GetPlatformConstraintsWithResponse Get platform constraints
 //
 // Returns media and text constraints for all supported platforms. Cacheable.
+// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -48649,6 +48679,7 @@ func (c *ClientWithResponses) GetPlatformConstraintsWithResponse(ctx context.Con
 // ValidatePostWithBodyWithResponse Validate post content
 //
 // Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+// Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48664,6 +48695,7 @@ func (c *ClientWithResponses) ValidatePostWithBodyWithResponse(ctx context.Conte
 // ValidatePostWithResponse Validate post content
 //
 // Dry-run validation. Returns errors for hard limit violations and warnings for best-practice issues.
+// Video cover keys are checked too: `cover_url` or `video_cover_timestamp_ms` on a target that does not take it returns a warning, and a malformed value or a frame at or past the end of the video returns an error. Send `targets` or `account_ids` to run these checks.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
