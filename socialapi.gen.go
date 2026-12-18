@@ -36092,6 +36092,8 @@ type UnhideCommentResult struct {
 	JSON404 *ErrorResponse
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
 	// JSON501 the response for an HTTP 501 `application/json` response
 	JSON501 *ErrorResponse
 }
@@ -36124,6 +36126,11 @@ func (r UnhideCommentResult) GetJSON404() *ErrorResponse {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UnhideCommentResult) GetJSON422() *ErrorResponse {
 	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UnhideCommentResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
 }
 
 // GetJSON501 returns the response for an HTTP 501 `application/json` response
@@ -36175,6 +36182,8 @@ type HideCommentResult struct {
 	JSON404 *ErrorResponse
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
 	// JSON501 the response for an HTTP 501 `application/json` response
 	JSON501 *ErrorResponse
 }
@@ -36207,6 +36216,11 @@ func (r HideCommentResult) GetJSON404() *ErrorResponse {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r HideCommentResult) GetJSON422() *ErrorResponse {
 	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r HideCommentResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
 }
 
 // GetJSON501 returns the response for an HTTP 501 `application/json` response
@@ -42759,6 +42773,8 @@ type ModerateYoutubeCommentResult struct {
 	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
 	// JSON501 the response for an HTTP 501 `application/json` response
 	JSON501 *ErrorResponse
 }
@@ -42786,6 +42802,11 @@ func (r ModerateYoutubeCommentResult) GetJSON403() *ErrorResponse {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r ModerateYoutubeCommentResult) GetJSON404() *ErrorResponse {
 	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ModerateYoutubeCommentResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
 }
 
 // GetJSON501 returns the response for an HTTP 501 `application/json` response
@@ -53875,6 +53896,13 @@ func ParseUnhideCommentResult(rsp *http.Response) (*UnhideCommentResult, error) 
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -53942,6 +53970,13 @@ func ParseHideCommentResult(rsp *http.Response) (*HideCommentResult, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
 		var dest ErrorResponse
@@ -59069,6 +59104,13 @@ func ParseModerateYoutubeCommentResult(rsp *http.Response) (*ModerateYoutubeComm
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
 		var dest ErrorResponse
