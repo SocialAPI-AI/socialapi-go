@@ -1377,6 +1377,30 @@ func (e ListReviewsParamsOrder) Valid() bool {
 	}
 }
 
+// Defines values for ListTiktokSoundsParamsDateRange.
+const (
+	N1DAY  ListTiktokSoundsParamsDateRange = "1DAY"
+	N30DAY ListTiktokSoundsParamsDateRange = "30DAY"
+	N7DAY  ListTiktokSoundsParamsDateRange = "7DAY"
+	N90DAY ListTiktokSoundsParamsDateRange = "90DAY"
+)
+
+// Valid indicates whether the value is a known member of the ListTiktokSoundsParamsDateRange enum.
+func (e ListTiktokSoundsParamsDateRange) Valid() bool {
+	switch e {
+	case N1DAY:
+		return true
+	case N30DAY:
+		return true
+	case N7DAY:
+		return true
+	case N90DAY:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ImportPostsParamsDryRun.
 const (
 	False ImportPostsParamsDryRun = "false"
@@ -6630,6 +6654,104 @@ type TikTokAccountSummaryResponse struct {
 	VideoCount      int    `json:"video_count"`
 }
 
+// TikTokSound defines model for TikTokSound.
+type TikTokSound struct {
+	// Artist Example: Artist name
+	Artist string `json:"artist"`
+
+	// DurationMs The track length in milliseconds. TikTok reports 0 for some tracks that are only part of a longer piece.
+	//
+	// Example: 182000
+	DurationMs int `json:"duration_ms"`
+
+	// FullClip The full-length clip, or null when TikTok offers none.
+	FullClip *TikTokSoundClip `json:"full_clip"`
+
+	// Genres Example: ["POP"]
+	Genres []string `json:"genres"`
+
+	// MusicId Identifies the track. It is not the value a post sends: use a clip's sound_id.
+	//
+	// Example: 7316010000000000001
+	MusicId string `json:"music_id"`
+
+	// Name Example: Track name
+	Name string `json:"name"`
+
+	// PreviewUrl Plays the track. The link does not expire.
+	//
+	// Example: https://example.com/preview.mp3
+	PreviewUrl string `json:"preview_url"`
+
+	// Rank The track's position in the chosen country, 1 for the most popular.
+	//
+	// Example: 1
+	Rank int `json:"rank"`
+
+	// ThumbnailUrl Example: https://example.com/thumb.jpg
+	ThumbnailUrl string `json:"thumbnail_url"`
+
+	// TrendingClip The most popular part of the track over the last 30 days, or null when TikTok offers none.
+	TrendingClip *TikTokSoundClip `json:"trending_clip"`
+}
+
+// TikTokSoundClip defines model for TikTokSoundClip.
+type TikTokSoundClip struct {
+	// DurationMs The clip length in milliseconds.
+	//
+	// Example: 30000
+	DurationMs int `json:"duration_ms"`
+
+	// PreviewUrl Plays the clip. The link does not expire.
+	//
+	// Example: https://example.com/preview.mp3
+	PreviewUrl string `json:"preview_url"`
+
+	// SoundId The value to send as platform_data.tiktok.music_sound_id when publishing.
+	//
+	// Example: 7316010000000000101
+	SoundId string `json:"sound_id"`
+}
+
+// TikTokSoundGenre defines model for TikTokSoundGenre.
+type TikTokSoundGenre struct {
+	// Label A readable English name.
+	//
+	// Example: Pop
+	Label string `json:"label"`
+
+	// Value What the genre query parameter of the sounds list takes.
+	//
+	// Example: POP
+	Value string `json:"value"`
+}
+
+// TikTokSoundGenresResponse defines model for TikTokSoundGenresResponse.
+type TikTokSoundGenresResponse struct {
+	Data []TikTokSoundGenre `json:"data"`
+}
+
+// TikTokSoundsResponse defines model for TikTokSoundsResponse.
+type TikTokSoundsResponse struct {
+	// CountryCode The country used, US by default.
+	//
+	// Example: US
+	CountryCode string `json:"country_code"`
+
+	// Data At most 100 tracks, ordered by rank. It is empty when TikTok has none for the filters.
+	Data []TikTokSound `json:"data"`
+
+	// DateRange The period used, 7DAY by default.
+	//
+	// Example: 7DAY
+	DateRange string `json:"date_range"`
+
+	// Genre The genre used, ALL by default.
+	//
+	// Example: ALL
+	Genre string `json:"genre"`
+}
+
 // UnpublishRequest defines model for UnpublishRequest.
 type UnpublishRequest struct {
 	// AccountId AccountID optionally scopes the unpublish to a single platform target.
@@ -7136,6 +7258,11 @@ type ValidatePostResponse struct {
 
 // ValidationIssue defines model for ValidationIssue.
 type ValidationIssue struct {
+	// Code The error code of the issue when it has one, such as validation.field_required. Creating the post with the same input fails with publishing.validation_failed, and the code is in its list of issues. If the post is already saved, for example as a draft, publishing it fails the target, and the first of these codes is the target's error code.
+	//
+	// Example: validation.field_required
+	Code *string `json:"code,omitempty"`
+
 	// Field Example: text
 	Field string `json:"field"`
 
@@ -8280,6 +8407,21 @@ type LookupThreadsProfileParams struct {
 	// Username Exact Threads username, with or without a leading @
 	Username string `form:"username" json:"username"`
 }
+
+// ListTiktokSoundsParams defines parameters for ListTiktokSounds.
+type ListTiktokSoundsParams struct {
+	// Genre A value from GET /platforms/tiktok/sound-genres. Default ALL.
+	Genre *string `form:"genre,omitempty" json:"genre,omitempty"`
+
+	// CountryCode Two uppercase letters, ISO 3166-1 alpha-2. Default US.
+	CountryCode *string `form:"country_code,omitempty" json:"country_code,omitempty"`
+
+	// DateRange Period the tracks were popular in. Default 7DAY.
+	DateRange *ListTiktokSoundsParamsDateRange `form:"date_range,omitempty" json:"date_range,omitempty"`
+}
+
+// ListTiktokSoundsParamsDateRange defines parameters for ListTiktokSounds.
+type ListTiktokSoundsParamsDateRange string
 
 // DeleteWhatsappTemplateParams defines parameters for DeleteWhatsappTemplate.
 type DeleteWhatsappTemplateParams struct {
@@ -10426,6 +10568,13 @@ type ClientInterface interface {
 	// Corresponds with GET /platforms/threads/profile-lookup (the `LookupThreadsProfile` operationId).
 	LookupThreadsProfile(ctx context.Context, params *LookupThreadsProfileParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListTiktokSounds List popular TikTok sounds
+	//
+	// Lists up to 100 popular tracks from TikTok's Commercial Music Library that a post from this account can use, ordered by rank. To add one to a post, send a clip's sound_id as platform_data.tiktok.music_sound_id. Available for TikTok accounts connected through TikTok Business. Costs no credit.
+	//
+	// Corresponds with GET /platforms/tiktok/accounts/{account_id}/sounds (the `ListTiktokSounds` operationId).
+	ListTiktokSounds(ctx context.Context, accountId string, params *ListTiktokSoundsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetTiktokAccountSummary Get TikTok account summary
 	//
 	// Corresponds with GET /platforms/tiktok/accounts/{account_id}/summary (the `GetTiktokAccountSummary` operationId).
@@ -10437,6 +10586,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /platforms/tiktok/accounts/{account_id}/sync (the `SyncTiktokVideos` operationId).
 	SyncTiktokVideos(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTiktokSoundGenres List TikTok sound genres
+	//
+	// Lists the genres GET /platforms/tiktok/accounts/{account_id}/sounds accepts in its genre parameter, ALL first. Costs no credit.
+	//
+	// Corresponds with GET /platforms/tiktok/sound-genres (the `ListTiktokSoundGenres` operationId).
+	ListTiktokSoundGenres(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SendWhatsappTemplateWithBody Send a template message
 	//
@@ -14896,6 +15052,23 @@ func (c *Client) LookupThreadsProfile(ctx context.Context, params *LookupThreads
 	return c.Client.Do(req)
 }
 
+// ListTiktokSounds List popular TikTok sounds
+//
+// Lists up to 100 popular tracks from TikTok's Commercial Music Library that a post from this account can use, ordered by rank. To add one to a post, send a clip's sound_id as platform_data.tiktok.music_sound_id. Available for TikTok accounts connected through TikTok Business. Costs no credit.
+//
+// Corresponds with GET /platforms/tiktok/accounts/{account_id}/sounds (the `ListTiktokSounds` operationId).
+func (c *Client) ListTiktokSounds(ctx context.Context, accountId string, params *ListTiktokSoundsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTiktokSoundsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetTiktokAccountSummary Get TikTok account summary
 //
 // Corresponds with GET /platforms/tiktok/accounts/{account_id}/summary (the `GetTiktokAccountSummary` operationId).
@@ -14918,6 +15091,23 @@ func (c *Client) GetTiktokAccountSummary(ctx context.Context, accountId string, 
 // Corresponds with POST /platforms/tiktok/accounts/{account_id}/sync (the `SyncTiktokVideos` operationId).
 func (c *Client) SyncTiktokVideos(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSyncTiktokVideosRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTiktokSoundGenres List TikTok sound genres
+//
+// Lists the genres GET /platforms/tiktok/accounts/{account_id}/sounds accepts in its genre parameter, ALL first. Costs no credit.
+//
+// Corresponds with GET /platforms/tiktok/sound-genres (the `ListTiktokSoundGenres` operationId).
+func (c *Client) ListTiktokSoundGenres(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTiktokSoundGenresRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -24786,6 +24976,91 @@ func NewLookupThreadsProfileRequest(server string, params *LookupThreadsProfileP
 	return req, nil
 }
 
+// NewListTiktokSoundsRequest constructs an http.Request for the ListTiktokSounds method
+func NewListTiktokSoundsRequest(server string, accountId string, params *ListTiktokSoundsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/tiktok/accounts/%s/sounds", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Genre != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "genre", *params.Genre, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CountryCode != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "country_code", *params.CountryCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.DateRange != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "date_range", *params.DateRange, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetTiktokAccountSummaryRequest constructs an http.Request for the GetTiktokAccountSummary method
 func NewGetTiktokAccountSummaryRequest(server string, accountId string) (*http.Request, error) {
 	var err error
@@ -24847,6 +25122,33 @@ func NewSyncTiktokVideosRequest(server string, accountId string) (*http.Request,
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTiktokSoundGenresRequest constructs an http.Request for the ListTiktokSoundGenres method
+func NewListTiktokSoundGenresRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/tiktok/sound-genres")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -29279,6 +29581,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /platforms/threads/profile-lookup (the `LookupThreadsProfile` operationId).
 	LookupThreadsProfileWithResponse(ctx context.Context, params *LookupThreadsProfileParams, reqEditors ...RequestEditorFn) (*LookupThreadsProfileResult, error)
 
+	// ListTiktokSoundsWithResponse List popular TikTok sounds
+	//
+	// Lists up to 100 popular tracks from TikTok's Commercial Music Library that a post from this account can use, ordered by rank. To add one to a post, send a clip's sound_id as platform_data.tiktok.music_sound_id. Available for TikTok accounts connected through TikTok Business. Costs no credit.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/tiktok/accounts/{account_id}/sounds (the `ListTiktokSounds` operationId).
+	ListTiktokSoundsWithResponse(ctx context.Context, accountId string, params *ListTiktokSoundsParams, reqEditors ...RequestEditorFn) (*ListTiktokSoundsResult, error)
+
 	// GetTiktokAccountSummaryWithResponse Get TikTok account summary
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -29294,6 +29605,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /platforms/tiktok/accounts/{account_id}/sync (the `SyncTiktokVideos` operationId).
 	SyncTiktokVideosWithResponse(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*SyncTiktokVideosResult, error)
+
+	// ListTiktokSoundGenresWithResponse List TikTok sound genres
+	//
+	// Lists the genres GET /platforms/tiktok/accounts/{account_id}/sounds accepts in its genre parameter, ALL first. Costs no credit.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/tiktok/sound-genres (the `ListTiktokSoundGenres` operationId).
+	ListTiktokSoundGenresWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListTiktokSoundGenresResult, error)
 
 	// SendWhatsappTemplateWithBodyWithResponse Send a template message
 	//
@@ -40951,6 +41271,89 @@ func (r LookupThreadsProfileResult) ContentType() string {
 	return ""
 }
 
+type ListTiktokSoundsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TikTokSoundsResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTiktokSoundsResult) GetJSON200() *TikTokSoundsResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTiktokSoundsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTiktokSoundsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTiktokSoundsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListTiktokSoundsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTiktokSoundsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTiktokSoundsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTiktokSoundsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTiktokSoundsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTiktokSoundsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTiktokSoundsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetTiktokAccountSummaryResult struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -41090,6 +41493,54 @@ func (r SyncTiktokVideosResult) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SyncTiktokVideosResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTiktokSoundGenresResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TikTokSoundGenresResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTiktokSoundGenresResult) GetJSON200() *TikTokSoundGenresResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTiktokSoundGenresResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTiktokSoundGenresResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTiktokSoundGenresResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTiktokSoundGenresResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTiktokSoundGenresResult) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -47582,6 +48033,21 @@ func (c *ClientWithResponses) LookupThreadsProfileWithResponse(ctx context.Conte
 	return ParseLookupThreadsProfileResult(rsp)
 }
 
+// ListTiktokSoundsWithResponse List popular TikTok sounds
+//
+// Lists up to 100 popular tracks from TikTok's Commercial Music Library that a post from this account can use, ordered by rank. To add one to a post, send a clip's sound_id as platform_data.tiktok.music_sound_id. Available for TikTok accounts connected through TikTok Business. Costs no credit.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/tiktok/accounts/{account_id}/sounds (the `ListTiktokSounds` operationId).
+func (c *ClientWithResponses) ListTiktokSoundsWithResponse(ctx context.Context, accountId string, params *ListTiktokSoundsParams, reqEditors ...RequestEditorFn) (*ListTiktokSoundsResult, error) {
+	rsp, err := c.ListTiktokSounds(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTiktokSoundsResult(rsp)
+}
+
 // GetTiktokAccountSummaryWithResponse Get TikTok account summary
 //
 // Returns a wrapper object for the known response body format(s).
@@ -47608,6 +48074,21 @@ func (c *ClientWithResponses) SyncTiktokVideosWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseSyncTiktokVideosResult(rsp)
+}
+
+// ListTiktokSoundGenresWithResponse List TikTok sound genres
+//
+// Lists the genres GET /platforms/tiktok/accounts/{account_id}/sounds accepts in its genre parameter, ALL first. Costs no credit.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/tiktok/sound-genres (the `ListTiktokSoundGenres` operationId).
+func (c *ClientWithResponses) ListTiktokSoundGenresWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListTiktokSoundGenresResult, error) {
+	rsp, err := c.ListTiktokSoundGenres(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTiktokSoundGenresResult(rsp)
 }
 
 // SendWhatsappTemplateWithBodyWithResponse Send a template message
@@ -57369,6 +57850,74 @@ func ParseLookupThreadsProfileResult(rsp *http.Response) (*LookupThreadsProfileR
 	return response, nil
 }
 
+// ParseListTiktokSoundsResult parses an HTTP response from a ListTiktokSoundsWithResponse call
+func ParseListTiktokSoundsResult(rsp *http.Response) (*ListTiktokSoundsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTiktokSoundsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TikTokSoundsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetTiktokAccountSummaryResult parses an HTTP response from a GetTiktokAccountSummaryWithResponse call
 func ParseGetTiktokAccountSummaryResult(rsp *http.Response) (*GetTiktokAccountSummaryResult, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -57478,6 +58027,39 @@ func ParseSyncTiktokVideosResult(rsp *http.Response) (*SyncTiktokVideosResult, e
 			return nil, err
 		}
 		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTiktokSoundGenresResult parses an HTTP response from a ListTiktokSoundGenresWithResponse call
+func ParseListTiktokSoundGenresResult(rsp *http.Response) (*ListTiktokSoundGenresResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTiktokSoundGenresResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TikTokSoundGenresResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
 
 	}
 
