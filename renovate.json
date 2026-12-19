@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>SocialAPI-AI/.github:renovate-config"],
+  "packageRules": [
+    {
+      "description": "Keep the go line of go.mod: customers build this module with older Go versions.",
+      "matchManagers": ["gomod"],
+      "matchDepNames": ["go"],
+      "enabled": false
+    },
+    {
+      "description": "Offer only dependency versions that work with the go line of go.mod.",
+      "matchManagers": ["gomod"],
+      "constraintsFiltering": "strict"
+    }
+  ]
+}
