@@ -60,6 +60,36 @@ func (e ActionType) Valid() bool {
 	}
 }
 
+// Defines values for AdAssetType.
+const (
+	AdAssetBusiness         AdAssetType = "business"
+	AdAssetConversionAction AdAssetType = "conversion_action"
+	AdAssetDataset          AdAssetType = "dataset"
+	AdAssetIdentity         AdAssetType = "identity"
+	AdAssetInstagramAccount AdAssetType = "instagram_account"
+	AdAssetPage             AdAssetType = "page"
+)
+
+// Valid indicates whether the value is a known member of the AdAssetType enum.
+func (e AdAssetType) Valid() bool {
+	switch e {
+	case AdAssetBusiness:
+		return true
+	case AdAssetConversionAction:
+		return true
+	case AdAssetDataset:
+		return true
+	case AdAssetIdentity:
+		return true
+	case AdAssetInstagramAccount:
+		return true
+	case AdAssetPage:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AdAudienceType.
 const (
 	AdAudienceCustomerList AdAudienceType = "customer_list"
@@ -75,6 +105,27 @@ func (e AdAudienceType) Valid() bool {
 	case AdAudienceLookalike:
 		return true
 	case AdAudienceOther:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdKeywordMatchType.
+const (
+	AdKeywordBroad  AdKeywordMatchType = "broad"
+	AdKeywordExact  AdKeywordMatchType = "exact"
+	AdKeywordPhrase AdKeywordMatchType = "phrase"
+)
+
+// Valid indicates whether the value is a known member of the AdKeywordMatchType enum.
+func (e AdKeywordMatchType) Valid() bool {
+	switch e {
+	case AdKeywordBroad:
+		return true
+	case AdKeywordExact:
+		return true
+	case AdKeywordPhrase:
 		return true
 	default:
 		return false
@@ -1266,6 +1317,36 @@ func (e WhatsAppVerificationMethod) Valid() bool {
 	}
 }
 
+// Defines values for ListAdAssetsParamsType.
+const (
+	Business         ListAdAssetsParamsType = "business"
+	ConversionAction ListAdAssetsParamsType = "conversion_action"
+	Dataset          ListAdAssetsParamsType = "dataset"
+	Identity         ListAdAssetsParamsType = "identity"
+	InstagramAccount ListAdAssetsParamsType = "instagram_account"
+	Page             ListAdAssetsParamsType = "page"
+)
+
+// Valid indicates whether the value is a known member of the ListAdAssetsParamsType enum.
+func (e ListAdAssetsParamsType) Valid() bool {
+	switch e {
+	case Business:
+		return true
+	case ConversionAction:
+		return true
+	case Dataset:
+		return true
+	case Identity:
+		return true
+	case InstagramAccount:
+		return true
+	case Page:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAdInsightsParamsLevel.
 const (
 	GetAdInsightsParamsLevelAccount  GetAdInsightsParamsLevel = "account"
@@ -1674,6 +1755,37 @@ type AdAccount struct {
 	Timezone string `json:"timezone"`
 }
 
+// AdAsset defines model for AdAsset.
+type AdAsset struct {
+	// Id The value the other ads routes take, for example as options.page_id, options.identity_id or destination_id.
+	//
+	// Example: 102938475610293
+	Id string `json:"id"`
+
+	// Name Example: Acme Running
+	Name string `json:"name"`
+
+	// ParentId The Facebook Page an Instagram account is connected to.
+	//
+	// Example: 102938475610293
+	ParentId *string                 `json:"parent_id,omitempty"`
+	Raw      *map[string]interface{} `json:"raw,omitempty"`
+
+	// Subtype The identity_type of a TikTok identity, for example TT_USER.
+	//
+	// Example: TT_USER
+	Subtype *string     `json:"subtype,omitempty"`
+	Type    AdAssetType `json:"type"`
+}
+
+// AdAssetType defines model for AdAssetType.
+type AdAssetType string
+
+// AdAssetsResponse defines model for AdAssetsResponse.
+type AdAssetsResponse struct {
+	Data []AdAsset `json:"data"`
+}
+
 // AdAudience defines model for AdAudience.
 type AdAudience struct {
 	// ApproximateSize Approximate size the platform reports, when it reports one.
@@ -2054,6 +2166,95 @@ type AdInsightsRecord struct {
 // AdInsightsResponse defines model for AdInsightsResponse.
 type AdInsightsResponse struct {
 	Data []AdInsightsRecord `json:"data"`
+}
+
+// AdKeyword defines model for AdKeyword.
+type AdKeyword struct {
+	// AdSetId Absent for a negative keyword that belongs to a campaign.
+	//
+	// Example: 156780000001
+	AdSetId *string `json:"ad_set_id,omitempty"`
+
+	// BidAmount The keyword's own bid, in the account currency. Absent when the keyword has none and uses the bid of its ad set.
+	//
+	// Example: 1.20
+	BidAmount *string `json:"bid_amount,omitempty"`
+
+	// CampaignId The campaign the keyword is in, directly or through its ad set.
+	//
+	// Example: 21000000001
+	CampaignId string `json:"campaign_id"`
+
+	// Id Example: 156780000001~300000000501
+	Id        string             `json:"id"`
+	MatchType AdKeywordMatchType `json:"match_type"`
+
+	// Negative Example: false
+	Negative bool `json:"negative"`
+
+	// PlatformStatus Absent for a negative keyword.
+	//
+	// Example: PAUSED
+	PlatformStatus *string                 `json:"platform_status,omitempty"`
+	Raw            *map[string]interface{} `json:"raw,omitempty"`
+
+	// Status Absent for a negative keyword.
+	Status *AdStatus `json:"status,omitempty"`
+
+	// Text Example: running shoes
+	Text string `json:"text"`
+}
+
+// AdKeywordInput defines model for AdKeywordInput.
+type AdKeywordInput struct {
+	// AdSetId Required for a keyword. For a negative keyword, send ad_set_id or campaign_id.
+	//
+	// Example: 156780000001
+	AdSetId *string `json:"ad_set_id,omitempty"`
+
+	// BidAmount Highest price for one click, in the account currency. Google Ads uses it only when the campaign's bidding strategy takes keyword bids. Not for a negative keyword.
+	//
+	// Example: 1.20
+	BidAmount *string `json:"bid_amount,omitempty"`
+
+	// CampaignId Negative keywords only.
+	//
+	// Example: 21000000001
+	CampaignId *string            `json:"campaign_id,omitempty"`
+	MatchType  AdKeywordMatchType `json:"match_type"`
+
+	// Negative True to stop ads from showing on matching searches.
+	//
+	// Example: false
+	Negative *bool `json:"negative,omitempty"`
+
+	// Status active or paused, default paused. Not for a negative keyword.
+	Status *AdStatus `json:"status,omitempty"`
+
+	// Text At most 80 characters and 10 words.
+	//
+	// Example: running shoes
+	Text string `json:"text"`
+}
+
+// AdKeywordMatchType defines model for AdKeywordMatchType.
+type AdKeywordMatchType string
+
+// AdKeywordUpdate defines model for AdKeywordUpdate.
+type AdKeywordUpdate struct {
+	// BidAmount Highest price for one click, in the account currency. Google Ads uses it only when the campaign's bidding strategy takes keyword bids.
+	//
+	// Example: 1.20
+	BidAmount *string `json:"bid_amount,omitempty"`
+
+	// Status active or paused.
+	Status *AdStatus `json:"status,omitempty"`
+}
+
+// AdKeywordsResponse defines model for AdKeywordsResponse.
+type AdKeywordsResponse struct {
+	Data       []AdKeyword    `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
 }
 
 // AdLead defines model for AdLead.
@@ -7826,6 +8027,15 @@ type ListAdsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// ListAdAssetsParams defines parameters for ListAdAssets.
+type ListAdAssetsParams struct {
+	// Type What to list
+	Type ListAdAssetsParamsType `form:"type" json:"type"`
+}
+
+// ListAdAssetsParamsType defines parameters for ListAdAssets.
+type ListAdAssetsParamsType string
+
 // ListAdAudiencesParams defines parameters for ListAdAudiences.
 type ListAdAudiencesParams struct {
 	// Limit Page size, 1 to 100, default 20
@@ -7882,6 +8092,21 @@ type GetAdInsightsParamsLevel string
 
 // GetAdInsightsParamsGranularity defines parameters for GetAdInsights.
 type GetAdInsightsParamsGranularity string
+
+// ListAdKeywordsParams defines parameters for ListAdKeywords.
+type ListAdKeywordsParams struct {
+	// CampaignId Only keywords of this campaign and its ad sets
+	CampaignId *string `form:"campaign_id,omitempty" json:"campaign_id,omitempty"`
+
+	// AdSetId Only keywords of this ad set
+	AdSetId *string `form:"ad_set_id,omitempty" json:"ad_set_id,omitempty"`
+
+	// Limit Page size, 1 to 100, default 20
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
 
 // ListAdLeadFormsParams defines parameters for ListAdLeadForms.
 type ListAdLeadFormsParams struct {
@@ -8609,6 +8834,12 @@ type SendAdConversionsJSONRequestBody = AdConversionBatch
 // CreateAdCreativeJSONRequestBody defines body for CreateAdCreative for application/json ContentType.
 type CreateAdCreativeJSONRequestBody = AdCreativeInput
 
+// CreateAdKeywordJSONRequestBody defines body for CreateAdKeyword for application/json ContentType.
+type CreateAdKeywordJSONRequestBody = AdKeywordInput
+
+// UpdateAdKeywordJSONRequestBody defines body for UpdateAdKeyword for application/json ContentType.
+type UpdateAdKeywordJSONRequestBody = AdKeywordUpdate
+
 // UploadAdMediaMultipartRequestBody defines body for UploadAdMedia for multipart/form-data ContentType.
 type UploadAdMediaMultipartRequestBody UploadAdMediaMultipartBody
 
@@ -9065,6 +9296,13 @@ type ClientInterface interface {
 	// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
 	UpdateAd(ctx context.Context, accountId string, adId string, body UpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListAdAssets List ad assets
+	//
+	// Lists what an ad, a boost or a conversion on this ad account can name by id: Facebook Pages, Instagram accounts, datasets and pixels, TikTok identities, Google conversion actions, or the business that owns the ad account. Pass the returned `id` to the other ads endpoints as `options.page_id`, `options.instagram_user_id`, `options.identity_id` (with `subtype` as `options.identity_type`), or as `destination_id` when you send conversions. For a `BC_AUTH_TT` identity, also send `raw.identity_authorized_bc_id` as `options.identity_authorized_bc_id`. On `tiktok_ads`, the `id` of a dataset is for `destination_id`; for `options.pixel_id` of an ad set, send `raw.pixel_id`. `meta_ads` accounts have `page`, `instagram_account`, `dataset` and `business`. `tiktok_ads` accounts have `identity` and `dataset`. `google_ads` accounts have `conversion_action`. A type the platform does not have answers 501. The list is not paged. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/assets (the `ListAdAssets` operationId).
+	ListAdAssets(ctx context.Context, accountId string, params *ListAdAssetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListAdAudiences List audiences
 	//
 	// Lists the ad account's saved audiences. No credit cost.
@@ -9296,6 +9534,56 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /accounts/{account_id}/ads/insights (the `GetAdInsights` operationId).
 	GetAdInsights(ctx context.Context, accountId string, params *GetAdInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAdKeywords List keywords
+	//
+	// Lists the keywords of the ad account's ad sets, then the negative keywords of its campaigns. With `campaign_id`, lists the keywords of that campaign's ad sets and its own negative keywords. With `ad_set_id`, lists the keywords and negative keywords of that ad set. For impressions, clicks and spend per keyword, run a query on `keyword_view` with `POST /accounts/{account_id}/ads/query`. `google_ads` accounts only. No credit cost.
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/keywords (the `ListAdKeywords` operationId).
+	ListAdKeywords(ctx context.Context, accountId string, params *ListAdKeywordsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdKeywordWithBody Add keyword
+	//
+	// Adds a keyword to an ad set, or a negative keyword to an ad set or a campaign. A keyword needs `ad_set_id` and is created paused unless `status` is `active`. For a negative keyword, set `negative` to true and send `ad_set_id` or `campaign_id`, without `status` or `bid_amount`. `text` takes at most 80 characters and 10 words, and none of these characters: @ % ^ ! ( ) = { } ; ~ ` < > ? \ |. An asterisk is accepted in negative keywords only. `google_ads` accounts only. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/keywords (the `CreateAdKeyword` operationId).
+	CreateAdKeywordWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAdKeyword Add keyword
+	//
+	// Adds a keyword to an ad set, or a negative keyword to an ad set or a campaign. A keyword needs `ad_set_id` and is created paused unless `status` is `active`. For a negative keyword, set `negative` to true and send `ad_set_id` or `campaign_id`, without `status` or `bid_amount`. `text` takes at most 80 characters and 10 words, and none of these characters: @ % ^ ! ( ) = { } ; ~ ` < > ? \ |. An asterisk is accepted in negative keywords only. `google_ads` accounts only. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/keywords (the `CreateAdKeyword` operationId).
+	CreateAdKeyword(ctx context.Context, accountId string, body CreateAdKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAdKeyword Delete keyword
+	//
+	// Deletes a keyword or a negative keyword. This cannot be undone. `google_ads` accounts only. No credit cost.
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/keywords/{keyword_id} (the `DeleteAdKeyword` operationId).
+	DeleteAdKeyword(ctx context.Context, accountId string, keywordId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAdKeywordWithBody Update keyword
+	//
+	// Pauses or resumes a keyword, or changes its bid. Fields you leave out stay as they are. To change the text or the match type, delete the keyword and add a new one. A negative keyword cannot be updated and answers 400. `google_ads` accounts only. No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/keywords/{keyword_id} (the `UpdateAdKeyword` operationId).
+	UpdateAdKeywordWithBody(ctx context.Context, accountId string, keywordId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAdKeyword Update keyword
+	//
+	// Pauses or resumes a keyword, or changes its bid. Fields you leave out stay as they are. To change the text or the match type, delete the keyword and add a new one. A negative keyword cannot be updated and answers 400. `google_ads` accounts only. No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/keywords/{keyword_id} (the `UpdateAdKeyword` operationId).
+	UpdateAdKeyword(ctx context.Context, accountId string, keywordId string, body UpdateAdKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListAdLeadForms List lead forms
 	//
@@ -11694,6 +11982,23 @@ func (c *Client) UpdateAd(ctx context.Context, accountId string, adId string, bo
 	return c.Client.Do(req)
 }
 
+// ListAdAssets List ad assets
+//
+// Lists what an ad, a boost or a conversion on this ad account can name by id: Facebook Pages, Instagram accounts, datasets and pixels, TikTok identities, Google conversion actions, or the business that owns the ad account. Pass the returned `id` to the other ads endpoints as `options.page_id`, `options.instagram_user_id`, `options.identity_id` (with `subtype` as `options.identity_type`), or as `destination_id` when you send conversions. For a `BC_AUTH_TT` identity, also send `raw.identity_authorized_bc_id` as `options.identity_authorized_bc_id`. On `tiktok_ads`, the `id` of a dataset is for `destination_id`; for `options.pixel_id` of an ad set, send `raw.pixel_id`. `meta_ads` accounts have `page`, `instagram_account`, `dataset` and `business`. `tiktok_ads` accounts have `identity` and `dataset`. `google_ads` accounts have `conversion_action`. A type the platform does not have answers 501. The list is not paged. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/assets (the `ListAdAssets` operationId).
+func (c *Client) ListAdAssets(ctx context.Context, accountId string, params *ListAdAssetsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAdAssetsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListAdAudiences List audiences
 //
 // Lists the ad account's saved audiences. No credit cost.
@@ -12196,6 +12501,116 @@ func (c *Client) GetAdCreative(ctx context.Context, accountId string, creativeId
 // Corresponds with GET /accounts/{account_id}/ads/insights (the `GetAdInsights` operationId).
 func (c *Client) GetAdInsights(ctx context.Context, accountId string, params *GetAdInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAdInsightsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAdKeywords List keywords
+//
+// Lists the keywords of the ad account's ad sets, then the negative keywords of its campaigns. With `campaign_id`, lists the keywords of that campaign's ad sets and its own negative keywords. With `ad_set_id`, lists the keywords and negative keywords of that ad set. For impressions, clicks and spend per keyword, run a query on `keyword_view` with `POST /accounts/{account_id}/ads/query`. `google_ads` accounts only. No credit cost.
+//
+// Corresponds with GET /accounts/{account_id}/ads/keywords (the `ListAdKeywords` operationId).
+func (c *Client) ListAdKeywords(ctx context.Context, accountId string, params *ListAdKeywordsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAdKeywordsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdKeywordWithBody Add keyword
+//
+// Adds a keyword to an ad set, or a negative keyword to an ad set or a campaign. A keyword needs `ad_set_id` and is created paused unless `status` is `active`. For a negative keyword, set `negative` to true and send `ad_set_id` or `campaign_id`, without `status` or `bid_amount`. `text` takes at most 80 characters and 10 words, and none of these characters: @ % ^ ! ( ) = { } ; ~ ` < > ? \ |. An asterisk is accepted in negative keywords only. `google_ads` accounts only. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/keywords (the `CreateAdKeyword` operationId).
+func (c *Client) CreateAdKeywordWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdKeywordRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateAdKeyword Add keyword
+//
+// Adds a keyword to an ad set, or a negative keyword to an ad set or a campaign. A keyword needs `ad_set_id` and is created paused unless `status` is `active`. For a negative keyword, set `negative` to true and send `ad_set_id` or `campaign_id`, without `status` or `bid_amount`. `text` takes at most 80 characters and 10 words, and none of these characters: @ % ^ ! ( ) = { } ; ~ ` < > ? \ |. An asterisk is accepted in negative keywords only. `google_ads` accounts only. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /accounts/{account_id}/ads/keywords (the `CreateAdKeyword` operationId).
+func (c *Client) CreateAdKeyword(ctx context.Context, accountId string, body CreateAdKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAdKeywordRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAdKeyword Delete keyword
+//
+// Deletes a keyword or a negative keyword. This cannot be undone. `google_ads` accounts only. No credit cost.
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/keywords/{keyword_id} (the `DeleteAdKeyword` operationId).
+func (c *Client) DeleteAdKeyword(ctx context.Context, accountId string, keywordId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAdKeywordRequest(c.Server, accountId, keywordId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAdKeywordWithBody Update keyword
+//
+// Pauses or resumes a keyword, or changes its bid. Fields you leave out stay as they are. To change the text or the match type, delete the keyword and add a new one. A negative keyword cannot be updated and answers 400. `google_ads` accounts only. No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/keywords/{keyword_id} (the `UpdateAdKeyword` operationId).
+func (c *Client) UpdateAdKeywordWithBody(ctx context.Context, accountId string, keywordId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdKeywordRequestWithBody(c.Server, accountId, keywordId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAdKeyword Update keyword
+//
+// Pauses or resumes a keyword, or changes its bid. Fields you leave out stay as they are. To change the text or the match type, delete the keyword and add a new one. A negative keyword cannot be updated and answers 400. `google_ads` accounts only. No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/keywords/{keyword_id} (the `UpdateAdKeyword` operationId).
+func (c *Client) UpdateAdKeyword(ctx context.Context, accountId string, keywordId string, body UpdateAdKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAdKeywordRequest(c.Server, accountId, keywordId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -17345,6 +17760,63 @@ func NewUpdateAdRequestWithBody(server string, accountId string, adId string, co
 	return req, nil
 }
 
+// NewListAdAssetsRequest constructs an http.Request for the ListAdAssets method
+func NewListAdAssetsRequest(server string, accountId string, params *ListAdAssetsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/assets", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListAdAudiencesRequest constructs an http.Request for the ListAdAudiences method
 func NewListAdAudiencesRequest(server string, accountId string, params *ListAdAudiencesParams) (*http.Request, error) {
 	var err error
@@ -18382,6 +18854,245 @@ func NewGetAdInsightsRequest(server string, accountId string, params *GetAdInsig
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewListAdKeywordsRequest constructs an http.Request for the ListAdKeywords method
+func NewListAdKeywordsRequest(server string, accountId string, params *ListAdKeywordsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/keywords", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.CampaignId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "campaign_id", *params.CampaignId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AdSetId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "ad_set_id", *params.AdSetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAdKeywordRequest calls the generic CreateAdKeyword builder with application/json body
+func NewCreateAdKeywordRequest(server string, accountId string, body CreateAdKeywordJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAdKeywordRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewCreateAdKeywordRequestWithBody constructs an http.Request for the CreateAdKeyword method, with any body, and a specified content type
+func NewCreateAdKeywordRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/keywords", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAdKeywordRequest constructs an http.Request for the DeleteAdKeyword method
+func NewDeleteAdKeywordRequest(server string, accountId string, keywordId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "keyword_id", keywordId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/keywords/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAdKeywordRequest calls the generic UpdateAdKeyword builder with application/json body
+func NewUpdateAdKeywordRequest(server string, accountId string, keywordId string, body UpdateAdKeywordJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAdKeywordRequestWithBody(server, accountId, keywordId, "application/json", bodyReader)
+}
+
+// NewUpdateAdKeywordRequestWithBody constructs an http.Request for the UpdateAdKeyword method, with any body, and a specified content type
+func NewUpdateAdKeywordRequestWithBody(server string, accountId string, keywordId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "keyword_id", keywordId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/accounts/%s/ads/keywords/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -27896,6 +28607,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /accounts/{account_id}/ads/ads/{ad_id} (the `UpdateAd` operationId).
 	UpdateAdWithResponse(ctx context.Context, accountId string, adId string, body UpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdResult, error)
 
+	// ListAdAssetsWithResponse List ad assets
+	//
+	// Lists what an ad, a boost or a conversion on this ad account can name by id: Facebook Pages, Instagram accounts, datasets and pixels, TikTok identities, Google conversion actions, or the business that owns the ad account. Pass the returned `id` to the other ads endpoints as `options.page_id`, `options.instagram_user_id`, `options.identity_id` (with `subtype` as `options.identity_type`), or as `destination_id` when you send conversions. For a `BC_AUTH_TT` identity, also send `raw.identity_authorized_bc_id` as `options.identity_authorized_bc_id`. On `tiktok_ads`, the `id` of a dataset is for `destination_id`; for `options.pixel_id` of an ad set, send `raw.pixel_id`. `meta_ads` accounts have `page`, `instagram_account`, `dataset` and `business`. `tiktok_ads` accounts have `identity` and `dataset`. `google_ads` accounts have `conversion_action`. A type the platform does not have answers 501. The list is not paged. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/assets (the `ListAdAssets` operationId).
+	ListAdAssetsWithResponse(ctx context.Context, accountId string, params *ListAdAssetsParams, reqEditors ...RequestEditorFn) (*ListAdAssetsResult, error)
+
 	// ListAdAudiencesWithResponse List audiences
 	//
 	// Lists the ad account's saved audiences. No credit cost.
@@ -28147,6 +28867,60 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /accounts/{account_id}/ads/insights (the `GetAdInsights` operationId).
 	GetAdInsightsWithResponse(ctx context.Context, accountId string, params *GetAdInsightsParams, reqEditors ...RequestEditorFn) (*GetAdInsightsResult, error)
+
+	// ListAdKeywordsWithResponse List keywords
+	//
+	// Lists the keywords of the ad account's ad sets, then the negative keywords of its campaigns. With `campaign_id`, lists the keywords of that campaign's ad sets and its own negative keywords. With `ad_set_id`, lists the keywords and negative keywords of that ad set. For impressions, clicks and spend per keyword, run a query on `keyword_view` with `POST /accounts/{account_id}/ads/query`. `google_ads` accounts only. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /accounts/{account_id}/ads/keywords (the `ListAdKeywords` operationId).
+	ListAdKeywordsWithResponse(ctx context.Context, accountId string, params *ListAdKeywordsParams, reqEditors ...RequestEditorFn) (*ListAdKeywordsResult, error)
+
+	// CreateAdKeywordWithBodyWithResponse Add keyword
+	//
+	// Adds a keyword to an ad set, or a negative keyword to an ad set or a campaign. A keyword needs `ad_set_id` and is created paused unless `status` is `active`. For a negative keyword, set `negative` to true and send `ad_set_id` or `campaign_id`, without `status` or `bid_amount`. `text` takes at most 80 characters and 10 words, and none of these characters: @ % ^ ! ( ) = { } ; ~ ` < > ? \ |. An asterisk is accepted in negative keywords only. `google_ads` accounts only. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/keywords (the `CreateAdKeyword` operationId).
+	CreateAdKeywordWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdKeywordResult, error)
+
+	// CreateAdKeywordWithResponse Add keyword
+	//
+	// Adds a keyword to an ad set, or a negative keyword to an ad set or a campaign. A keyword needs `ad_set_id` and is created paused unless `status` is `active`. For a negative keyword, set `negative` to true and send `ad_set_id` or `campaign_id`, without `status` or `bid_amount`. `text` takes at most 80 characters and 10 words, and none of these characters: @ % ^ ! ( ) = { } ; ~ ` < > ? \ |. An asterisk is accepted in negative keywords only. `google_ads` accounts only. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /accounts/{account_id}/ads/keywords (the `CreateAdKeyword` operationId).
+	CreateAdKeywordWithResponse(ctx context.Context, accountId string, body CreateAdKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdKeywordResult, error)
+
+	// DeleteAdKeywordWithResponse Delete keyword
+	//
+	// Deletes a keyword or a negative keyword. This cannot be undone. `google_ads` accounts only. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /accounts/{account_id}/ads/keywords/{keyword_id} (the `DeleteAdKeyword` operationId).
+	DeleteAdKeywordWithResponse(ctx context.Context, accountId string, keywordId string, reqEditors ...RequestEditorFn) (*DeleteAdKeywordResult, error)
+
+	// UpdateAdKeywordWithBodyWithResponse Update keyword
+	//
+	// Pauses or resumes a keyword, or changes its bid. Fields you leave out stay as they are. To change the text or the match type, delete the keyword and add a new one. A negative keyword cannot be updated and answers 400. `google_ads` accounts only. No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/keywords/{keyword_id} (the `UpdateAdKeyword` operationId).
+	UpdateAdKeywordWithBodyWithResponse(ctx context.Context, accountId string, keywordId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdKeywordResult, error)
+
+	// UpdateAdKeywordWithResponse Update keyword
+	//
+	// Pauses or resumes a keyword, or changes its bid. Fields you leave out stay as they are. To change the text or the match type, delete the keyword and add a new one. A negative keyword cannot be updated and answers 400. `google_ads` accounts only. No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /accounts/{account_id}/ads/keywords/{keyword_id} (the `UpdateAdKeyword` operationId).
+	UpdateAdKeywordWithResponse(ctx context.Context, accountId string, keywordId string, body UpdateAdKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdKeywordResult, error)
 
 	// ListAdLeadFormsWithResponse List lead forms
 	//
@@ -31583,6 +32357,89 @@ func (r UpdateAdResult) ContentType() string {
 	return ""
 }
 
+type ListAdAssetsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdAssetsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAdAssetsResult) GetJSON200() *AdAssetsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListAdAssetsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAdAssetsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAdAssetsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAdAssetsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListAdAssetsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListAdAssetsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAdAssetsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAdAssetsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAdAssetsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAdAssetsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListAdAudiencesResult struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -33133,6 +33990,331 @@ func (r GetAdInsightsResult) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetAdInsightsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAdKeywordsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdKeywordsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAdKeywordsResult) GetJSON200() *AdKeywordsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListAdKeywordsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListAdKeywordsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAdKeywordsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAdKeywordsResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListAdKeywordsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListAdKeywordsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAdKeywordsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAdKeywordsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAdKeywordsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAdKeywordsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAdKeywordResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AdKeyword
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateAdKeywordResult) GetJSON201() *AdKeyword {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateAdKeywordResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateAdKeywordResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateAdKeywordResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateAdKeywordResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r CreateAdKeywordResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateAdKeywordResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateAdKeywordResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAdKeywordResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAdKeywordResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAdKeywordResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAdKeywordResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteAdKeywordResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteAdKeywordResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteAdKeywordResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteAdKeywordResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r DeleteAdKeywordResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DeleteAdKeywordResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAdKeywordResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAdKeywordResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAdKeywordResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAdKeywordResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAdKeywordResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AdKeyword
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAdKeywordResult) GetJSON200() *AdKeyword {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateAdKeywordResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateAdKeywordResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAdKeywordResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateAdKeywordResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r UpdateAdKeywordResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UpdateAdKeywordResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAdKeywordResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAdKeywordResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAdKeywordResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAdKeywordResult) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -45258,6 +46440,21 @@ func (c *ClientWithResponses) UpdateAdWithResponse(ctx context.Context, accountI
 	return ParseUpdateAdResult(rsp)
 }
 
+// ListAdAssetsWithResponse List ad assets
+//
+// Lists what an ad, a boost or a conversion on this ad account can name by id: Facebook Pages, Instagram accounts, datasets and pixels, TikTok identities, Google conversion actions, or the business that owns the ad account. Pass the returned `id` to the other ads endpoints as `options.page_id`, `options.instagram_user_id`, `options.identity_id` (with `subtype` as `options.identity_type`), or as `destination_id` when you send conversions. For a `BC_AUTH_TT` identity, also send `raw.identity_authorized_bc_id` as `options.identity_authorized_bc_id`. On `tiktok_ads`, the `id` of a dataset is for `destination_id`; for `options.pixel_id` of an ad set, send `raw.pixel_id`. `meta_ads` accounts have `page`, `instagram_account`, `dataset` and `business`. `tiktok_ads` accounts have `identity` and `dataset`. `google_ads` accounts have `conversion_action`. A type the platform does not have answers 501. The list is not paged. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/assets (the `ListAdAssets` operationId).
+func (c *ClientWithResponses) ListAdAssetsWithResponse(ctx context.Context, accountId string, params *ListAdAssetsParams, reqEditors ...RequestEditorFn) (*ListAdAssetsResult, error) {
+	rsp, err := c.ListAdAssets(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAdAssetsResult(rsp)
+}
+
 // ListAdAudiencesWithResponse List audiences
 //
 // Lists the ad account's saved audiences. No credit cost.
@@ -45676,6 +46873,96 @@ func (c *ClientWithResponses) GetAdInsightsWithResponse(ctx context.Context, acc
 		return nil, err
 	}
 	return ParseGetAdInsightsResult(rsp)
+}
+
+// ListAdKeywordsWithResponse List keywords
+//
+// Lists the keywords of the ad account's ad sets, then the negative keywords of its campaigns. With `campaign_id`, lists the keywords of that campaign's ad sets and its own negative keywords. With `ad_set_id`, lists the keywords and negative keywords of that ad set. For impressions, clicks and spend per keyword, run a query on `keyword_view` with `POST /accounts/{account_id}/ads/query`. `google_ads` accounts only. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /accounts/{account_id}/ads/keywords (the `ListAdKeywords` operationId).
+func (c *ClientWithResponses) ListAdKeywordsWithResponse(ctx context.Context, accountId string, params *ListAdKeywordsParams, reqEditors ...RequestEditorFn) (*ListAdKeywordsResult, error) {
+	rsp, err := c.ListAdKeywords(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAdKeywordsResult(rsp)
+}
+
+// CreateAdKeywordWithBodyWithResponse Add keyword
+//
+// Adds a keyword to an ad set, or a negative keyword to an ad set or a campaign. A keyword needs `ad_set_id` and is created paused unless `status` is `active`. For a negative keyword, set `negative` to true and send `ad_set_id` or `campaign_id`, without `status` or `bid_amount`. `text` takes at most 80 characters and 10 words, and none of these characters: @ % ^ ! ( ) = { } ; ~ ` < > ? \ |. An asterisk is accepted in negative keywords only. `google_ads` accounts only. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/keywords (the `CreateAdKeyword` operationId).
+func (c *ClientWithResponses) CreateAdKeywordWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAdKeywordResult, error) {
+	rsp, err := c.CreateAdKeywordWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdKeywordResult(rsp)
+}
+
+// CreateAdKeywordWithResponse Add keyword
+//
+// Adds a keyword to an ad set, or a negative keyword to an ad set or a campaign. A keyword needs `ad_set_id` and is created paused unless `status` is `active`. For a negative keyword, set `negative` to true and send `ad_set_id` or `campaign_id`, without `status` or `bid_amount`. `text` takes at most 80 characters and 10 words, and none of these characters: @ % ^ ! ( ) = { } ; ~ ` < > ? \ |. An asterisk is accepted in negative keywords only. `google_ads` accounts only. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /accounts/{account_id}/ads/keywords (the `CreateAdKeyword` operationId).
+func (c *ClientWithResponses) CreateAdKeywordWithResponse(ctx context.Context, accountId string, body CreateAdKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAdKeywordResult, error) {
+	rsp, err := c.CreateAdKeyword(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAdKeywordResult(rsp)
+}
+
+// DeleteAdKeywordWithResponse Delete keyword
+//
+// Deletes a keyword or a negative keyword. This cannot be undone. `google_ads` accounts only. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /accounts/{account_id}/ads/keywords/{keyword_id} (the `DeleteAdKeyword` operationId).
+func (c *ClientWithResponses) DeleteAdKeywordWithResponse(ctx context.Context, accountId string, keywordId string, reqEditors ...RequestEditorFn) (*DeleteAdKeywordResult, error) {
+	rsp, err := c.DeleteAdKeyword(ctx, accountId, keywordId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAdKeywordResult(rsp)
+}
+
+// UpdateAdKeywordWithBodyWithResponse Update keyword
+//
+// Pauses or resumes a keyword, or changes its bid. Fields you leave out stay as they are. To change the text or the match type, delete the keyword and add a new one. A negative keyword cannot be updated and answers 400. `google_ads` accounts only. No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/keywords/{keyword_id} (the `UpdateAdKeyword` operationId).
+func (c *ClientWithResponses) UpdateAdKeywordWithBodyWithResponse(ctx context.Context, accountId string, keywordId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAdKeywordResult, error) {
+	rsp, err := c.UpdateAdKeywordWithBody(ctx, accountId, keywordId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdKeywordResult(rsp)
+}
+
+// UpdateAdKeywordWithResponse Update keyword
+//
+// Pauses or resumes a keyword, or changes its bid. Fields you leave out stay as they are. To change the text or the match type, delete the keyword and add a new one. A negative keyword cannot be updated and answers 400. `google_ads` accounts only. No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /accounts/{account_id}/ads/keywords/{keyword_id} (the `UpdateAdKeyword` operationId).
+func (c *ClientWithResponses) UpdateAdKeywordWithResponse(ctx context.Context, accountId string, keywordId string, body UpdateAdKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAdKeywordResult, error) {
+	rsp, err := c.UpdateAdKeyword(ctx, accountId, keywordId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAdKeywordResult(rsp)
 }
 
 // ListAdLeadFormsWithResponse List lead forms
@@ -50276,6 +51563,74 @@ func ParseUpdateAdResult(rsp *http.Response) (*UpdateAdResult, error) {
 	return response, nil
 }
 
+// ParseListAdAssetsResult parses an HTTP response from a ListAdAssetsWithResponse call
+func ParseListAdAssetsResult(rsp *http.Response) (*ListAdAssetsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAdAssetsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdAssetsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListAdAudiencesResult parses an HTTP response from a ListAdAudiencesWithResponse call
 func ParseListAdAudiencesResult(rsp *http.Response) (*ListAdAudiencesResult, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -51504,6 +52859,274 @@ func ParseGetAdInsightsResult(rsp *http.Response) (*GetAdInsightsResult, error) 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest AdInsightsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAdKeywordsResult parses an HTTP response from a ListAdKeywordsWithResponse call
+func ParseListAdKeywordsResult(rsp *http.Response) (*ListAdKeywordsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAdKeywordsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdKeywordsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAdKeywordResult parses an HTTP response from a CreateAdKeywordWithResponse call
+func ParseCreateAdKeywordResult(rsp *http.Response) (*CreateAdKeywordResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAdKeywordResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdKeyword
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAdKeywordResult parses an HTTP response from a DeleteAdKeywordWithResponse call
+func ParseDeleteAdKeywordResult(rsp *http.Response) (*DeleteAdKeywordResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAdKeywordResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAdKeywordResult parses an HTTP response from a UpdateAdKeywordWithResponse call
+func ParseUpdateAdKeywordResult(rsp *http.Response) (*UpdateAdKeywordResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAdKeywordResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdKeyword
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
