@@ -291,6 +291,39 @@ func (e AutomationTrigger) Valid() bool {
 	}
 }
 
+// Defines values for CommentAttachmentSourceType.
+const (
+	CommentAttachmentSourceTypeMediaID CommentAttachmentSourceType = "media_id"
+	CommentAttachmentSourceTypeURL     CommentAttachmentSourceType = "url"
+)
+
+// Valid indicates whether the value is a known member of the CommentAttachmentSourceType enum.
+func (e CommentAttachmentSourceType) Valid() bool {
+	switch e {
+	case CommentAttachmentSourceTypeMediaID:
+		return true
+	case CommentAttachmentSourceTypeURL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CommentAttachmentType.
+const (
+	CommentAttachmentTypeImage CommentAttachmentType = "image"
+)
+
+// Valid indicates whether the value is a known member of the CommentAttachmentType enum.
+func (e CommentAttachmentType) Valid() bool {
+	switch e {
+	case CommentAttachmentTypeImage:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ConnectionType.
 const (
 	ConnectionTypeOrganization ConnectionType = "organization"
@@ -321,6 +354,24 @@ func (e ConversationStatus) Valid() bool {
 	case ConversationStatusActive:
 		return true
 	case ConversationStatusArchived:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DMTextFormat.
+const (
+	DMTextFormatMarkers DMTextFormat = "markers"
+	DMTextFormatPlain   DMTextFormat = "plain"
+)
+
+// Valid indicates whether the value is a known member of the DMTextFormat enum.
+func (e DMTextFormat) Valid() bool {
+	switch e {
+	case DMTextFormatMarkers:
+		return true
+	case DMTextFormatPlain:
 		return true
 	default:
 		return false
@@ -522,6 +573,33 @@ func (e MediaSourceType) Valid() bool {
 	case MediaSourceTypePlatformAttachmentID:
 		return true
 	case MediaSourceTypeURL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MessageAttachmentType.
+const (
+	MessageAttachmentTypeAudio   MessageAttachmentType = "audio"
+	MessageAttachmentTypeFile    MessageAttachmentType = "file"
+	MessageAttachmentTypeImage   MessageAttachmentType = "image"
+	MessageAttachmentTypeSticker MessageAttachmentType = "sticker"
+	MessageAttachmentTypeVideo   MessageAttachmentType = "video"
+)
+
+// Valid indicates whether the value is a known member of the MessageAttachmentType enum.
+func (e MessageAttachmentType) Valid() bool {
+	switch e {
+	case MessageAttachmentTypeAudio:
+		return true
+	case MessageAttachmentTypeFile:
+		return true
+	case MessageAttachmentTypeImage:
+		return true
+	case MessageAttachmentTypeSticker:
+		return true
+	case MessageAttachmentTypeVideo:
 		return true
 	default:
 		return false
@@ -846,6 +924,24 @@ func (e PostVisibility) Valid() bool {
 	}
 }
 
+// Defines values for ReactionActor.
+const (
+	ReactionActorAccount ReactionActor = "account"
+	ReactionActorContact ReactionActor = "contact"
+)
+
+// Valid indicates whether the value is a known member of the ReactionActor enum.
+func (e ReactionActor) Valid() bool {
+	switch e {
+	case ReactionActorAccount:
+		return true
+	case ReactionActorContact:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReviewAccountStatus.
 const (
 	ReviewAccountStatusError                ReviewAccountStatus = "error"
@@ -861,6 +957,30 @@ func (e ReviewAccountStatus) Valid() bool {
 	case ReviewAccountStatusOK:
 		return true
 	case ReviewAccountStatusReconnectionRequired:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SendAttachmentType.
+const (
+	SendAttachmentTypeAudio SendAttachmentType = "audio"
+	SendAttachmentTypeFile  SendAttachmentType = "file"
+	SendAttachmentTypeImage SendAttachmentType = "image"
+	SendAttachmentTypeVideo SendAttachmentType = "video"
+)
+
+// Valid indicates whether the value is a known member of the SendAttachmentType enum.
+func (e SendAttachmentType) Valid() bool {
+	switch e {
+	case SendAttachmentTypeAudio:
+		return true
+	case SendAttachmentTypeFile:
+		return true
+	case SendAttachmentTypeImage:
+		return true
+	case SendAttachmentTypeVideo:
 		return true
 	default:
 		return false
@@ -1505,7 +1625,7 @@ type Account struct {
 	// Bio [optional] Profile biography or description
 	Bio *string `json:"bio,omitempty"`
 
-	// BrandId [always] SocialAPI brand ID this account belongs to
+	// BrandId [always] SocialAPI.ai brand ID this account belongs to
 	BrandId string `json:"brand_id"`
 
 	// ConnectionType [optional] LinkedIn only: "profile" for a member profile, "organization" for a company Page. Absent for every other account
@@ -1884,12 +2004,12 @@ type AdBoostRequest struct {
 	Objective *string                 `json:"objective,omitempty"`
 	Options   *map[string]interface{} `json:"options,omitempty"`
 
-	// PlatformPostId The platform's own post id, for a post not published through SocialAPI.
+	// PlatformPostId The platform's own post id, for a post not published through SocialAPI.ai.
 	//
 	// Example: 1234567890_9876543210
 	PlatformPostId *string `json:"platform_post_id,omitempty"`
 
-	// PostId SocialAPI post id of a published post on a platform this ad account can promote (Facebook or Instagram for meta_ads, TikTok for tiktok_ads).
+	// PostId SocialAPI.ai post id of a published post on a platform this ad account can promote (Facebook or Instagram for meta_ads, TikTok for tiktok_ads).
 	//
 	// Example: 9b2f6c1e-4a3d-4c1b-8f0e-2d5a7b9c1e3f
 	PostId *string `json:"post_id,omitempty"`
@@ -2537,7 +2657,7 @@ type AnalyticsOverview struct {
 	// Example: 0
 	AccountsExcluded int `json:"accounts_excluded"`
 
-	// Activity Activity is the daily count of replies, DMs and moderation SocialAPI
+	// Activity Activity is the daily count of replies, DMs and moderation SocialAPI.ai
 	// performed for the accounts in scope, the same series shape as the
 	// history routes.
 	Activity []MetricSeries `json:"activity"`
@@ -2676,6 +2796,20 @@ type AssignPageResponse struct {
 	AccountId      string `json:"account_id"`
 	BrandId        string `json:"brand_id"`
 	PlatformPageId string `json:"platform_page_id"`
+}
+
+// AttachmentCapability defines model for AttachmentCapability.
+type AttachmentCapability struct {
+	// MaxBytes Example: 8388608
+	MaxBytes int `json:"max_bytes"`
+
+	// MimeTypes MimeTypes lists the accepted MIME types. An entry can be a wildcard, such as video/* or */*.
+	//
+	// Example: ["image/jpeg","image/png"]
+	MimeTypes []string `json:"mime_types"`
+
+	// Type Example: image
+	Type SendAttachmentType `json:"type"`
 }
 
 // Author defines model for Author.
@@ -2820,6 +2954,30 @@ type Collaborator struct {
 	Username *string `json:"username,omitempty"`
 }
 
+// CommentAttachmentInput defines model for CommentAttachmentInput.
+type CommentAttachmentInput struct {
+	// Source Source is the URL or the media id.
+	//
+	// Example: 550e8400-e29b-41d4-a716-446655440000
+	Source string `json:"source"`
+
+	// SourceType SourceType is url for a publicly reachable image URL, or media_id for a file in your SocialAPI media library.
+	//
+	// Example: media_id
+	SourceType CommentAttachmentSourceType `json:"source_type"`
+
+	// Type Type is always image: JPEG, PNG or GIF.
+	//
+	// Example: image
+	Type *CommentAttachmentType `json:"type,omitempty"`
+}
+
+// CommentAttachmentSourceType defines model for CommentAttachmentSourceType.
+type CommentAttachmentSourceType string
+
+// CommentAttachmentType defines model for CommentAttachmentType.
+type CommentAttachmentType string
+
 // CommentCapabilities defines model for CommentCapabilities.
 type CommentCapabilities struct {
 	// CanDelete Example: true
@@ -2836,6 +2994,11 @@ type CommentCapabilities struct {
 
 	// CanReply Example: true
 	CanReply bool `json:"can_reply"`
+
+	// CanReplyWithMedia CanReplyWithMedia is true when a reply to this comment can carry an image.
+	//
+	// Example: true
+	CanReplyWithMedia bool `json:"can_reply_with_media"`
 }
 
 // CommentWithCapabilities defines model for CommentWithCapabilities.
@@ -2850,7 +3013,7 @@ type CommentWithCapabilities struct {
 	CreatedAt        time.Time           `json:"created_at"`
 	HasReplies       bool                `json:"has_replies"`
 
-	// Id ID is the canonical SocialAPI interaction id (sapi_cmt_…). Prefer it over
+	// Id ID is the canonical SocialAPI.ai interaction id (sapi_cmt_…). Prefer it over
 	// platform_id, which is retained for backward compatibility.
 	//
 	// Example: sapi_cmt_TT974YVQH4RAHNN2HY2DJSNY9111D7LMTP1XXPCVQVL
@@ -2861,7 +3024,7 @@ type CommentWithCapabilities struct {
 
 	// LikedByViewer LikedByViewer is true when the connected account has liked this comment.
 	// LinkedIn reports it directly. Instagram and Facebook do not report it on
-	// the comment read, so there it means "liked through SocialAPI": a like made
+	// the comment read, so there it means "liked through SocialAPI.ai": a like made
 	// in the platform's own app is not reflected.
 	LikedByViewer bool `json:"liked_by_viewer"`
 
@@ -2986,6 +3149,52 @@ type Content struct {
 	Text string `json:"text"`
 }
 
+// ConversationCapabilities defines model for ConversationCapabilities.
+type ConversationCapabilities struct {
+	// Attachments Attachments is empty when the platform takes no attachments. A type can appear more than once, with a different size limit per MIME type.
+	Attachments []AttachmentCapability `json:"attachments"`
+
+	// MarkSeen MarkSeen is true when the mark_seen sender action is available.
+	MarkSeen bool `json:"mark_seen"`
+
+	// MaxAttachments MaxAttachments is how many attachments one send can carry. Each is delivered as its own message.
+	//
+	// Example: 10
+	MaxAttachments int `json:"max_attachments"`
+
+	// MaxTextLength Example: 1000
+	MaxTextLength int `json:"max_text_length"`
+
+	// ReactionEmojis ReactionEmojis lists the only emojis the platform accepts as a reaction. Null when any single emoji works.
+	ReactionEmojis *[]string `json:"reaction_emojis"`
+	Reactions      bool      `json:"reactions"`
+
+	// ReplyTo ReplyTo is true when a message can quote an earlier one with reply_to_message_id.
+	ReplyTo bool `json:"reply_to"`
+
+	// TextFormats TextFormats lists the values text_format accepts.
+	//
+	// Example: ["plain"]
+	TextFormats []DMTextFormat `json:"text_formats"`
+
+	// Typing Typing is true when the typing_on sender action is available.
+	Typing bool `json:"typing"`
+
+	// TypingMarksSeen TypingMarksSeen is true when showing the typing indicator also marks the contact's messages as seen.
+	TypingMarksSeen bool `json:"typing_marks_seen"`
+
+	// Unsend Unsend is true when a message you sent can be deleted for both sides.
+	Unsend bool `json:"unsend"`
+
+	// UnsendWindowSeconds UnsendWindowSeconds is how many seconds after sending a message can still be unsent. Null when the platform sets no limit, or when unsend is false.
+	//
+	// Example: 172800
+	UnsendWindowSeconds *int `json:"unsend_window_seconds"`
+
+	// Voice Voice is true when an audio attachment can be sent as a voice note.
+	Voice bool `json:"voice"`
+}
+
 // ConversationResponse defines model for ConversationResponse.
 type ConversationResponse struct {
 	Data InboxConversation `json:"data"`
@@ -3082,7 +3291,7 @@ type CreateInviteRequest struct {
 	// Example: jane@agency.example
 	ManagerEmail *openapi_types.Email `json:"manager_email,omitempty"`
 
-	// ManagerOnly Set to true to connect the profile through the Google login of manager_email instead of the login of the person who opens the link. That person only signs in to add manager_email as a manager. The profile is connected to the brand, and account.connected is sent, once manager_email has access to it. Requires manager_email to be the email of a Google login you already connected to SocialAPI, otherwise the request fails with validation.manager_login_required. Follow the result in manager_invite of GET /v1/invites.
+	// ManagerOnly Set to true to connect the profile through the Google login of manager_email instead of the login of the person who opens the link. That person only signs in to add manager_email as a manager. The profile is connected to the brand, and account.connected is sent, once manager_email has access to it. Requires manager_email to be the email of a Google login you already connected to SocialAPI.ai, otherwise the request fails with validation.manager_login_required. Follow the result in manager_invite of GET /v1/invites.
 	//
 	// Example: false
 	ManagerOnly *bool `json:"manager_only,omitempty"`
@@ -3231,6 +3440,19 @@ type CreateQueueParams struct {
 	Timezone string `json:"timezone"`
 }
 
+// CreateSavedReplyParams defines model for CreateSavedReplyParams.
+type CreateSavedReplyParams struct {
+	// Text The reply itself, 1 to 4096 characters. Line breaks are kept. Required.
+	//
+	// Example: We are open Monday to Friday, 9:00 to 18:00.
+	Text string `json:"text"`
+
+	// Title Name shown in the list, 1 to 100 characters. Required.
+	//
+	// Example: Opening hours
+	Title string `json:"title"`
+}
+
 // CreateWebhookRequest defines model for CreateWebhookRequest.
 type CreateWebhookRequest struct {
 	// Events Events is the list of event types to subscribe to.
@@ -3302,7 +3524,7 @@ type DMAttachmentInput struct {
 
 	// SourceType SourceType selects how Source is interpreted:
 	//   - "url": Source is a publicly reachable media URL the platform fetches directly.
-	//   - "media_id": Source is a file id in your SocialAPI media library
+	//   - "media_id": Source is a file id in your SocialAPI.ai media library
 	//     (GET /v1/media).
 	//   - "platform_attachment_id": Source is an id of media already uploaded to the
 	//     target platform (for example a Meta attachment_id) to reuse without re-upload.
@@ -3317,14 +3539,20 @@ type DMAttachmentInput struct {
 	// Example: image
 	Type *MediaFileType `json:"type,omitempty"`
 
-	// Voice Voice sends an audio attachment as a native voice note (waveform and
-	// playback-speed controls) instead of a file bubble. WhatsApp only, and only
-	// for audio whose file is Ogg encoded with the OPUS codec; WhatsApp rejects
-	// any other container or codec. Ignored on other platforms.
+	// Voice Voice sends an audio attachment as a voice note. With a media_id source, a
+	// recording of up to 5 minutes and 25 MB in WebM, MKV, Ogg, MP4, M4A, MOV, 3GP,
+	// 3G2, MP3, AAC, WAV, AMR or FLAC is converted for the platform: it arrives as a
+	// native voice note on WhatsApp and Telegram, and as audio on Instagram and
+	// Facebook. Any other recording answers 400 validation.voice_note_invalid. With
+	// a url source the file is sent as it is, so on WhatsApp and Telegram it must be
+	// Ogg encoded with the OPUS codec. Ignored on other platforms.
 	//
 	// Example: true
 	Voice *bool `json:"voice,omitempty"`
 }
+
+// DMTextFormat defines model for DMTextFormat.
+type DMTextFormat string
 
 // DailyInsight defines model for DailyInsight.
 type DailyInsight struct {
@@ -4484,32 +4712,47 @@ type ImportRowError struct {
 
 // InboxConversation defines model for InboxConversation.
 type InboxConversation struct {
-	AccountId          string     `json:"account_id"`
-	CreatedAt          time.Time  `json:"created_at"`
-	Id                 string     `json:"id"`
-	LastMessage        string     `json:"last_message"`
-	LastMessageAt      *time.Time `json:"last_message_at"`
-	PageId             *string    `json:"page_id,omitempty"`
-	ParticipantId      string     `json:"participant_id"`
-	ParticipantName    string     `json:"participant_name"`
-	ParticipantPicture string     `json:"participant_picture"`
-	Platform           Platform   `json:"platform"`
-	PlatformId         string     `json:"platform_id"`
-	Status             string     `json:"status"`
-	UnreadCount        int        `json:"unread_count"`
-	UpdatedAt          time.Time  `json:"updated_at"`
-	UserId             string     `json:"user_id"`
+	AccountId string `json:"account_id"`
+
+	// Capabilities Capabilities is what you can send and do in this conversation.
+	Capabilities  ConversationCapabilities `json:"capabilities"`
+	CreatedAt     time.Time                `json:"created_at"`
+	Id            string                   `json:"id"`
+	LastMessage   string                   `json:"last_message"`
+	LastMessageAt *time.Time               `json:"last_message_at"`
+
+	// LastMessageAttachment LastMessageAttachment is the first attachment of the latest message, or null when that message has none.
+	LastMessageAttachment *LastMessageAttachment `json:"last_message_attachment"`
+	PageId                *string                `json:"page_id,omitempty"`
+	ParticipantId         string                 `json:"participant_id"`
+	ParticipantName       string                 `json:"participant_name"`
+	ParticipantPicture    string                 `json:"participant_picture"`
+	Platform              Platform               `json:"platform"`
+	PlatformId            string                 `json:"platform_id"`
+	Status                string                 `json:"status"`
+	UnreadCount           int                    `json:"unread_count"`
+	UpdatedAt             time.Time              `json:"updated_at"`
+	UserId                string                 `json:"user_id"`
 }
 
 // InboxMessage defines model for InboxMessage.
 type InboxMessage struct {
-	AttachmentType *string   `json:"attachment_type"`
-	AttachmentUrl  *string   `json:"attachment_url"`
-	ConversationId string    `json:"conversation_id"`
-	CreatedAt      time.Time `json:"created_at"`
-	Direction      string    `json:"direction"`
-	Id             string    `json:"id"`
-	PlatformId     string    `json:"platform_id"`
+	// AttachmentType AttachmentType is the platform's own label for the first attachment, such as document or share. Use the type in attachments for a normalized value.
+	AttachmentType *string `json:"attachment_type"`
+
+	// AttachmentUrl AttachmentURL is the URL of the first attachment.
+	AttachmentUrl *string `json:"attachment_url"`
+
+	// Attachments Attachments lists every attachment of the message, empty when there is none.
+	Attachments    []MessageAttachment `json:"attachments"`
+	ConversationId string              `json:"conversation_id"`
+	CreatedAt      time.Time           `json:"created_at"`
+	Direction      string              `json:"direction"`
+	Id             string              `json:"id"`
+	PlatformId     string              `json:"platform_id"`
+
+	// Reactions Reactions lists the emojis on the message, at most one from each side.
+	Reactions []MessageReaction `json:"reactions"`
 
 	// ReplyTo ReplyTo is the message this one replies to, or null when it is not a reply.
 	ReplyTo         *MessageReply `json:"reply_to"`
@@ -4641,12 +4884,12 @@ type Interaction struct {
 	// Content [always] Text may be empty for attachment-only or referral interactions
 	Content Content `json:"content"`
 
-	// ConversationId [optional] SocialAPI conversation ID; set on Facebook, Instagram, WhatsApp and Telegram DMs that belong to a conversation
+	// ConversationId [optional] SocialAPI.ai conversation ID; set on Facebook, Instagram, WhatsApp and Telegram DMs that belong to a conversation
 	//
 	// Example: 550e8400-e29b-41d4-a716-446655440000
 	ConversationId *string `json:"conversation_id,omitempty"`
 
-	// Id [always] SocialAPI interaction ID (sapi_cmt_/sapi_rev_/sapi_dm_/sapi_mnt_ prefix)
+	// Id [always] SocialAPI.ai interaction ID (sapi_cmt_/sapi_rev_/sapi_dm_/sapi_mnt_ prefix)
 	//
 	// Example: sapi_cmt_TT974YVQH4RAHNN2HY2DJSNY9111D7LMTP1XXPCVQVL
 	Id string `json:"id"`
@@ -4654,7 +4897,7 @@ type Interaction struct {
 	// Metadata [optional] Platform-specific keys: google sets "star_rating"; facebook mentions set "permalink_url"; instagram sets "media_id" or "referral"
 	Metadata *map[string]interface{} `json:"metadata"`
 
-	// PageId [platform: facebook] SocialAPI page ID identifying which Page received the event. Set for Facebook Page-scoped events; empty for platforms without a multi-page account model (e.g. Instagram), where account_id already identifies the account.
+	// PageId [platform: facebook] SocialAPI.ai page ID identifying which Page received the event. Set for Facebook Page-scoped events; empty for platforms without a multi-page account model (e.g. Instagram), where account_id already identifies the account.
 	//
 	// Example: 550e8400-e29b-41d4-a716-446655440000
 	PageId *string `json:"page_id,omitempty"`
@@ -4669,7 +4912,7 @@ type Interaction struct {
 	// Example: instagram
 	Platform Platform `json:"platform"`
 
-	// PlatformId [optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook and WhatsApp dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
+	// PlatformId [optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook and WhatsApp dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI.ai interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
 	//
 	// Example: m_AbCdEf123
 	PlatformId *string `json:"platform_id,omitempty"`
@@ -4679,7 +4922,7 @@ type Interaction struct {
 	// Example: 17895695668004550
 	PlatformPostId *string `json:"platform_post_id,omitempty"`
 
-	// PostId [optional] SocialAPI post ID; empty when the interaction is not linked to a post
+	// PostId [optional] SocialAPI.ai post ID; empty when the interaction is not linked to a post
 	//
 	// Example: 01HZ9X3Q4R5M6N7P8V2K0W1J42
 	PostId *string `json:"post_id,omitempty"`
@@ -4867,6 +5110,17 @@ type KeywordFilter struct {
 
 // KeywordMatch defines model for KeywordMatch.
 type KeywordMatch string
+
+// LastMessageAttachment defines model for LastMessageAttachment.
+type LastMessageAttachment struct {
+	// Type Type is the normalized kind of the attachment, as in a message's attachments.
+	//
+	// Example: audio
+	Type MessageAttachmentType `json:"type"`
+
+	// Voice Voice is true for a recorded voice note.
+	Voice bool `json:"voice"`
+}
 
 // LinkedInInsightsResponse defines model for LinkedInInsightsResponse.
 type LinkedInInsightsResponse struct {
@@ -5073,6 +5327,34 @@ type MentionsListResponse struct {
 	NextCursor *string        `json:"next_cursor,omitempty"`
 }
 
+// MessageAttachment defines model for MessageAttachment.
+type MessageAttachment struct {
+	// MimeType MimeType is omitted when unknown.
+	//
+	// Example: image/jpeg
+	MimeType *string `json:"mime_type,omitempty"`
+
+	// Name Name is the file name, or the title of shared content. Omitted when unknown.
+	Name *string `json:"name,omitempty"`
+
+	// Size Size is in bytes. Omitted when unknown.
+	Size *int `json:"size,omitempty"`
+
+	// Type Type is the normalized kind of the attachment. Anything that is not an image, a video, an audio clip or a sticker is a file, shared posts and reels included.
+	//
+	// Example: image
+	Type MessageAttachmentType `json:"type"`
+
+	// Url URL is the attachment's URL, empty when there is none to open.
+	Url string `json:"url"`
+
+	// Voice Voice is true for a recorded voice note.
+	Voice bool `json:"voice"`
+}
+
+// MessageAttachmentType defines model for MessageAttachmentType.
+type MessageAttachmentType string
+
 // MessageButton defines model for MessageButton.
 type MessageButton struct {
 	// Payload Example: VIEW_ORDER
@@ -5134,6 +5416,18 @@ type MessageQuickReply struct {
 	Title string `json:"title"`
 }
 
+// MessageReaction defines model for MessageReaction.
+type MessageReaction struct {
+	// Actor Actor is contact for the other participant, account for your connected account.
+	//
+	// Example: contact
+	Actor     ReactionActor `json:"actor"`
+	CreatedAt time.Time     `json:"created_at"`
+
+	// Emoji Example: ❤️
+	Emoji string `json:"emoji"`
+}
+
 // MessageRef defines model for MessageRef.
 type MessageRef struct {
 	// PlatformId Platform-native id of the referenced message, as platform_id on GET /v1/inbox/conversations/{conversation_id}/messages
@@ -5190,7 +5484,7 @@ type MetricSeries struct {
 	// Points Points are ordered oldest first, and on a breakdown grouped by dimension.
 	Points []AnalyticsPoint `json:"points"`
 
-	// Source Source is reported (the platform's own figure for that day), sampled (the total as it stood that day), owned (counted by SocialAPI), or mixed when the sum combines more than one.
+	// Source Source is reported (the platform's own figure for that day), sampled (the total as it stood that day), owned (counted by SocialAPI.ai), or mixed when the sum combines more than one.
 	//
 	// Example: reported
 	Source string `json:"source"`
@@ -5221,7 +5515,7 @@ type MigrationAssessment struct {
 	// RecommendedPlan Cheapest plan that fits.
 	RecommendedPlan MigrationPlan `json:"recommended_plan"`
 
-	// ServableAccounts Accounts SocialAPI can serve.
+	// ServableAccounts Accounts SocialAPI.ai can serve.
 	ServableAccounts int `json:"servable_accounts"`
 
 	// StaysWithProvider Accounts that stay with your provider, by platform.
@@ -5261,7 +5555,7 @@ type MigrationResponse struct {
 	// AssessedAt When the accounts were last read, RFC 3339. Null until the first read succeeds.
 	AssessedAt *time.Time `json:"assessed_at"`
 
-	// Assessment Your accounts and how they map to SocialAPI. Null until started, or when your provider could not be read.
+	// Assessment Your accounts and how they map to SocialAPI.ai. Null until started, or when your provider could not be read.
 	Assessment *MigrationAssessment `json:"assessment"`
 
 	// AssessmentError Why `assessment` is null on a started migration: `migration.key_invalid`, `migration.key_restricted` or `migration.source_unavailable`.
@@ -5284,7 +5578,7 @@ type MigrationResponse struct {
 	// CreatedAt When the migration started, RFC 3339. Null until started.
 	CreatedAt *time.Time `json:"created_at"`
 
-	// CutOver Accounts already reconnected to SocialAPI.
+	// CutOver Accounts already reconnected to SocialAPI.ai.
 	CutOver int `json:"cut_over"`
 
 	// ForwardedCalls Requests sent through the base URL since the migration started.
@@ -5726,7 +6020,7 @@ type PlatformConstraints struct {
 	SupportsPlatformAttachmentId bool            `json:"supports_platform_attachment_id"`
 	Text                         TextConstraints `json:"text"`
 
-	// VideoCover Which video cover options SocialAPI sends to the platform on a video post.
+	// VideoCover Which video cover options SocialAPI.ai sends to the platform on a video post.
 	VideoCover VideoCoverConstraints `json:"video_cover"`
 }
 
@@ -6176,7 +6470,7 @@ type PrivateReplyAttachmentInput struct {
 
 	// SourceType SourceType selects how Source is interpreted:
 	//   - "url": Source is a publicly reachable media URL the platform fetches directly.
-	//   - "media_id": Source is a file id in your SocialAPI media library
+	//   - "media_id": Source is a file id in your SocialAPI.ai media library
 	//     (GET /v1/media).
 	//   - "platform_attachment_id": Source is an id of media already uploaded to the
 	//     target platform (for example a Meta attachment_id).
@@ -6279,6 +6573,28 @@ type ReactToMessageRequest struct {
 
 	// Reaction Example: 🎉
 	Reaction string `json:"reaction"`
+}
+
+// ReactionActor defines model for ReactionActor.
+type ReactionActor string
+
+// ReplyCommentRequest defines model for ReplyCommentRequest.
+type ReplyCommentRequest struct {
+	// AccountId Example: acc_01HZ9X3Q4R5M6N7P8V2K0W1J
+	AccountId string `json:"account_id"`
+
+	// Attachment Attachment sends one image with the reply. Available when the comment's capabilities.can_reply_with_media is true.
+	Attachment *CommentAttachmentInput `json:"attachment,omitempty"`
+
+	// CommentId CommentID is the comment to reply to. Leave it out to comment on the post itself.
+	//
+	// Example: 17858893269577012
+	CommentId *string `json:"comment_id,omitempty"`
+
+	// Text Text is required unless an attachment is sent.
+	//
+	// Example: Thank you!
+	Text *string `json:"text,omitempty"`
 }
 
 // ReplyReviewRequest defines model for ReplyReviewRequest.
@@ -6417,11 +6733,41 @@ type ReviewsListResponse struct {
 	Summary    ReviewSummaryResponse `json:"summary"`
 }
 
+// SavedReply defines model for SavedReply.
+type SavedReply struct {
+	// CreatedAt When the saved reply was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// Id Saved reply ID.
+	//
+	// Example: 3f0c9a52-6d1e-4f7b-9a53-0c2f1f6f7e11
+	Id string `json:"id"`
+
+	// Text The reply itself. Line breaks are kept.
+	//
+	// Example: We are open Monday to Friday, 9:00 to 18:00.
+	Text string `json:"text"`
+
+	// Title Name shown in the list.
+	//
+	// Example: Opening hours
+	Title string `json:"title"`
+
+	// UpdatedAt When the saved reply was last changed.
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// SavedReplyListResponse defines model for SavedReplyListResponse.
+type SavedReplyListResponse struct {
+	// Data Saved replies, sorted by title.
+	Data []SavedReply `json:"data"`
+}
+
 // SchedulingConstraints defines model for SchedulingConstraints.
 type SchedulingConstraints struct {
 	// Mode Mode reflects the platform's native scheduling support: "native" when the
 	// platform can schedule the post itself, "server_side" when the platform has
-	// no native scheduling and SocialAPI holds the post and publishes it at the
+	// no native scheduling and SocialAPI.ai holds the post and publishes it at the
 	// scheduled time. Regardless of mode, scheduled_at is accepted whenever
 	// Supported is true. Empty when Supported is false.
 	Mode *string `json:"mode,omitempty"`
@@ -6459,6 +6805,9 @@ type SelectProfileRequest struct {
 	// Example: accounts/123/locations/456
 	PlatformAccountId *string `json:"platform_account_id,omitempty"`
 }
+
+// SendAttachmentType defines model for SendAttachmentType.
+type SendAttachmentType string
 
 // SendMessageRequest defines model for SendMessageRequest.
 type SendMessageRequest struct {
@@ -6504,14 +6853,18 @@ type SendMessageRequest struct {
 	// QuickReplies QuickReplies renders up to 13 tappable chips above the keyboard; requires text.
 	QuickReplies *[]MessageQuickReply `json:"quick_replies,omitempty"`
 
-	// ReplyToMessageId ReplyToMessageID makes the first sent bubble a reply to a specific prior
-	// message (Meta reply_to.mid). Instagram/Facebook only.
+	// ReplyToMessageId ReplyToMessageID makes the first sent message a reply to an earlier one. Set it to that message's platform_id. Available when the conversation's capabilities.reply_to is true.
 	//
 	// Example: m_1234567890
 	ReplyToMessageId *string `json:"reply_to_message_id,omitempty"`
 
 	// Text Example: Thanks for your message!
 	Text *string `json:"text,omitempty"`
+
+	// TextFormat TextFormat is plain by default: the text and captions are sent exactly as written. With markers, *bold*, _italic_, ~strike~ and ```mono``` at word boundaries are shown as formatted text. Use a format listed in the conversation's capabilities.text_formats.
+	//
+	// Example: plain
+	TextFormat *DMTextFormat `json:"text_format,omitempty"`
 }
 
 // SendMessageResponse defines model for SendMessageResponse.
@@ -6966,7 +7319,7 @@ type UnpublishRequest struct {
 
 // UpdateAccountPermissionsRequest defines model for UpdateAccountPermissionsRequest.
 type UpdateAccountPermissionsRequest struct {
-	// Permissions Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers; posts published through SocialAPI are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
+	// Permissions Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers; posts published through SocialAPI.ai are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
 	//
 	// Example: ["comments.read","comments.write"]
 	Permissions *[]string `json:"permissions,omitempty"`
@@ -7245,6 +7598,19 @@ type UpdateQueueResponse struct {
 
 	// UpdatedAt When the Queue was last changed.
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// UpdateSavedReplyParams defines model for UpdateSavedReplyParams.
+type UpdateSavedReplyParams struct {
+	// Text New text, 1 to 4096 characters. Line breaks are kept.
+	//
+	// Example: We are open Monday to Friday, 9:00 to 18:00.
+	Text *string `json:"text,omitempty"`
+
+	// Title New title, 1 to 100 characters.
+	//
+	// Example: Opening hours
+	Title *string `json:"title,omitempty"`
 }
 
 // UpdateWebhookRequest defines model for UpdateWebhookRequest.
@@ -7707,7 +8073,7 @@ type WhatsAppSendTemplateResponse struct {
 	// Contacts Contacts maps the input phone number to its canonical WhatsApp ID.
 	Contacts []WhatsAppContact `json:"contacts"`
 
-	// MessageId MessageID is the SocialAPI message ID for the send, matching the "id"
+	// MessageId MessageID is the SocialAPI.ai message ID for the send, matching the "id"
 	// field on the dm.status.* webhooks for this message. Empty when WhatsApp
 	// returned no wamid or no canonical wa_id, since an ID built from half the
 	// pair would collide across conversations.
@@ -8370,13 +8736,6 @@ type ListCommentsParams struct {
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 }
 
-// ReplyToCommentJSONBody defines parameters for ReplyToComment.
-type ReplyToCommentJSONBody struct {
-	AccountId *string `json:"account_id,omitempty"`
-	CommentId *string `json:"comment_id,omitempty"`
-	Text      *string `json:"text,omitempty"`
-}
-
 // DeleteCommentParams defines parameters for DeleteComment.
 type DeleteCommentParams struct {
 	// AccountId Connected account ID
@@ -8512,7 +8871,7 @@ type UploadMediaMultipartBody struct {
 
 // GetMediaUploadUrlParams defines parameters for GetMediaUploadUrl.
 type GetMediaUploadUrlParams struct {
-	// MediaType MIME type (e.g. image/jpeg, video/mp4, or application/pdf for a LinkedIn document post)
+	// MediaType MIME type of the file, such as image/jpeg, video/mp4, audio/ogg or application/pdf
 	MediaType string `form:"media_type" json:"media_type"`
 
 	// Filename Original filename
@@ -8731,7 +9090,7 @@ type ImportPostsParamsDryRun string
 
 // GetBatchPostMetricsParams defines parameters for GetBatchPostMetrics.
 type GetBatchPostMetricsParams struct {
-	// PostIds Comma-separated post IDs (SocialAPI or platform), at most 20
+	// PostIds Comma-separated post IDs (SocialAPI.ai or platform), at most 20
 	PostIds string `form:"post_ids" json:"post_ids"`
 }
 
@@ -8874,7 +9233,7 @@ type CreateBrandJSONRequestBody = CreateBrandRequest
 type UpdateBrandJSONRequestBody = UpdateBrandRequest
 
 // ReplyToCommentJSONRequestBody defines body for ReplyToComment for application/json ContentType.
-type ReplyToCommentJSONRequestBody ReplyToCommentJSONBody
+type ReplyToCommentJSONRequestBody = ReplyCommentRequest
 
 // HideCommentJSONRequestBody defines body for HideComment for application/json ContentType.
 type HideCommentJSONRequestBody HideCommentJSONBody
@@ -8899,6 +9258,12 @@ type SendSenderActionJSONRequestBody = SenderActionRequest
 
 // ReplyToReviewJSONRequestBody defines body for ReplyToReview for application/json ContentType.
 type ReplyToReviewJSONRequestBody = ReplyReviewRequest
+
+// CreateSavedReplyJSONRequestBody defines body for CreateSavedReply for application/json ContentType.
+type CreateSavedReplyJSONRequestBody = CreateSavedReplyParams
+
+// UpdateSavedReplyJSONRequestBody defines body for UpdateSavedReply for application/json ContentType.
+type UpdateSavedReplyJSONRequestBody = UpdateSavedReplyParams
 
 // StartInboxSyncJSONRequestBody defines body for StartInboxSync for application/json ContentType.
 type StartInboxSyncJSONRequestBody = InboxSyncRequest
@@ -9157,7 +9522,7 @@ type ClientInterface interface {
 
 	// UpdateAccountPermissionsWithBody Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 	//
 	// Takes any type of body and a specified content type.
@@ -9167,7 +9532,7 @@ type ClientInterface interface {
 
 	// UpdateAccountPermissions Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 	//
 	// Takes a body of the `application/json` content type.
@@ -9398,7 +9763,7 @@ type ClientInterface interface {
 
 	// BoostPostWithBody Boost post
 	//
-	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI.ai, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -9407,7 +9772,7 @@ type ClientInterface interface {
 
 	// BoostPost Boost post
 	//
-	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI.ai, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -9656,7 +10021,7 @@ type ClientInterface interface {
 
 	// GetAccountAnalytics Get account analytics history
 	//
-	// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
+	// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI.ai performed. An account with none of these in the range returns an empty series.
 	// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. A day without a reading has no point: days_spanned on the next point says how many days its change covers.
 	// Daily insights keep each platform's metric names, for example instagram_reach, instagram_views, page_media_view, page_post_engagements, threads_views, linkedin_page_views, youtube_views, tiktok_video_views, and CALL_CLICKS on Google Business Profile. An insight the account's permissions or its platform do not provide has no series: reconnect the account to grant a missing permission.
 	// Audience demographics have one reading per week, for example instagram_follower_demographics_country (also _city, _age and _gender), threads_follower_demographics_country, page_follows_country, linkedin_follower_counts_by_industry, youtube_viewer_percentage_age_group and tiktok_audience_countries.
@@ -9756,7 +10121,7 @@ type ClientInterface interface {
 	//
 	// Returns a connected account's limits as a map of counts.
 	//
-	// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI account, which these keys do not show.
+	// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI.ai accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI.ai account, which these keys do not show.
 	//
 	// On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
 	//
@@ -9831,7 +10196,7 @@ type ClientInterface interface {
 
 	// GetAnalyticsOverview Get analytics overview
 	//
-	// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI performed. Covers every account the key can read, or one account, brand, or platform.
+	// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI.ai performed. Covers every account the key can read, or one account, brand, or platform.
 	// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are as of each post's metrics_synced_at, and this route costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded. coverage says how many accounts in scope published in the range and on how many days, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Corresponds with GET /analytics/overview (the `GetAnalyticsOverview` operationId).
@@ -9953,7 +10318,7 @@ type ClientInterface interface {
 
 	// GetBrandAnalytics Get brand analytics history
 	//
-	// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
+	// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI.ai performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
 	// Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
 	// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single account or page in the brand holds it: values from several audiences do not add up, so read those per account. The same holds for a median or an average, such as first_response_median_seconds. coverage says how many accounts, pages and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
@@ -10013,6 +10378,8 @@ type ClientInterface interface {
 	//
 	// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 	//
+	// On Facebook a reply can carry one image in attachment, with or without text.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /inbox/comments/{post_id} (the `ReplyToComment` operationId).
@@ -10021,6 +10388,8 @@ type ClientInterface interface {
 	// ReplyToComment Reply to a comment
 	//
 	// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
+	//
+	// On Facebook a reply can carry one image in attachment, with or without text.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10166,6 +10535,15 @@ type ClientInterface interface {
 	// Corresponds with POST /inbox/conversations/{conversation_id}/messages (the `SendMessage` operationId).
 	SendMessage(ctx context.Context, conversationId string, body SendMessageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// UnsendMessage Unsend a message
+	//
+	// Deletes a message you sent, for you and for the other participant. Free: no interaction credit is used.
+	//
+	// Available when the conversation's capabilities.unsend is true, within capabilities.unsend_window_seconds of sending. Telegram allows 48 hours.
+	//
+	// Corresponds with DELETE /inbox/conversations/{conversation_id}/messages/{message_id} (the `UnsendMessage` operationId).
+	UnsendMessage(ctx context.Context, conversationId string, messageId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RemoveMessageReaction Remove a reaction from a message
 	//
 	// Removes the account's emoji reaction from a message.
@@ -10175,7 +10553,7 @@ type ClientInterface interface {
 
 	// AddMessageReactionWithBody React to a message
 	//
-	// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Supported on Instagram and Facebook Messenger.
+	// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Available when the conversation's capabilities.reactions is true. When capabilities.reaction_emojis is a list, use one of its emojis.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10184,7 +10562,7 @@ type ClientInterface interface {
 
 	// AddMessageReaction React to a message
 	//
-	// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Supported on Instagram and Facebook Messenger.
+	// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Available when the conversation's capabilities.reactions is true. When capabilities.reaction_emojis is a list, use one of its emojis.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10202,7 +10580,7 @@ type ClientInterface interface {
 	//
 	// Shows the other participant a typing indicator, or marks their messages as seen, without sending a message. Free: no interaction credit is used.
 	//
-	// Supported on Instagram, Facebook Messenger and WhatsApp. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. WhatsApp has no typing_off and returns 400. Marking a message seen on WhatsApp also marks every earlier message in the chat as read.
+	// Available when the conversation's capabilities.typing or capabilities.mark_seen is true. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. On WhatsApp, mark_seen also marks every earlier message in the chat as read. On Telegram, typing_on clears after about 5 seconds and mark_seen is not supported. On WhatsApp and Telegram, typing_off is accepted and does nothing. Bluesky supports mark_seen, not typing. An action the platform does not offer returns 400 validation.sender_action_unsupported.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10213,7 +10591,7 @@ type ClientInterface interface {
 	//
 	// Shows the other participant a typing indicator, or marks their messages as seen, without sending a message. Free: no interaction credit is used.
 	//
-	// Supported on Instagram, Facebook Messenger and WhatsApp. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. WhatsApp has no typing_off and returns 400. Marking a message seen on WhatsApp also marks every earlier message in the chat as read.
+	// Available when the conversation's capabilities.typing or capabilities.mark_seen is true. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. On WhatsApp, mark_seen also marks every earlier message in the chat as read. On Telegram, typing_on clears after about 5 seconds and mark_seen is not supported. On WhatsApp and Telegram, typing_off is accepted and does nothing. Bluesky supports mark_seen, not typing. An action the platform does not offer returns 400 validation.sender_action_unsupported.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10258,6 +10636,56 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /inbox/reviews/{review_id}/reply (the `ReplyToReview` operationId).
 	ReplyToReview(ctx context.Context, reviewId string, body ReplyToReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSavedReplies List saved replies
+	//
+	// Lists your saved replies, sorted by title. A saved reply is a titled text you keep to answer faster. Every API key and every team member sees the same list. To send one, pass its text to the send message or comment reply endpoint. Free: no interaction credit is used.
+	//
+	// Corresponds with GET /inbox/saved-replies (the `ListSavedReplies` operationId).
+	ListSavedReplies(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSavedReplyWithBody Create a saved reply
+	//
+	// Creates a saved reply from a title and a text. You can keep up to 500. Free: no interaction credit is used.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /inbox/saved-replies (the `CreateSavedReply` operationId).
+	CreateSavedReplyWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSavedReply Create a saved reply
+	//
+	// Creates a saved reply from a title and a text. You can keep up to 500. Free: no interaction credit is used.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /inbox/saved-replies (the `CreateSavedReply` operationId).
+	CreateSavedReply(ctx context.Context, body CreateSavedReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteSavedReply Delete a saved reply
+	//
+	// Deletes a saved reply. Messages you already sent with its text are not affected. Free: no interaction credit is used.
+	//
+	// Corresponds with DELETE /inbox/saved-replies/{saved_reply_id} (the `DeleteSavedReply` operationId).
+	DeleteSavedReply(ctx context.Context, savedReplyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSavedReplyWithBody Update a saved reply
+	//
+	// Updates the fields you send and keeps the rest. Free: no interaction credit is used.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /inbox/saved-replies/{saved_reply_id} (the `UpdateSavedReply` operationId).
+	UpdateSavedReplyWithBody(ctx context.Context, savedReplyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSavedReply Update a saved reply
+	//
+	// Updates the fields you send and keeps the rest. Free: no interaction credit is used.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /inbox/saved-replies/{saved_reply_id} (the `UpdateSavedReply` operationId).
+	UpdateSavedReply(ctx context.Context, savedReplyId string, body UpdateSavedReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetInboxSyncStatus Get inbox sync status
 	//
@@ -10810,7 +11238,7 @@ type ClientInterface interface {
 
 	// GetLinkedinInsights Get LinkedIn insights
 	//
-	// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
+	// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI.ai, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
 	//
 	// Corresponds with GET /platforms/linkedin/insights (the `GetLinkedinInsights` operationId).
 	GetLinkedinInsights(ctx context.Context, params *GetLinkedinInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -10896,7 +11324,7 @@ type ClientInterface interface {
 
 	// SendWhatsappTemplateWithBody Send a template message
 	//
-	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10905,7 +11333,7 @@ type ClientInterface interface {
 
 	// SendWhatsappTemplate Send a template message
 	//
-	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10946,7 +11374,7 @@ type ClientInterface interface {
 
 	// DeregisterWhatsappPhoneNumber Deregister a phone number from WhatsApp Business
 	//
-	// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI; the account remains until it is disconnected explicitly.
+	// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI.ai; the account remains until it is disconnected explicitly.
 	//
 	// Corresponds with POST /platforms/whatsapp/phone-numbers/{account_id}/deregister (the `DeregisterWhatsappPhoneNumber` operationId).
 	DeregisterWhatsappPhoneNumber(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -11200,7 +11628,7 @@ type ClientInterface interface {
 
 	// GetBatchPostMetrics Get metrics for several posts
 	//
-	// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI post ID or a platform post ID. Duplicate IDs are returned once.
+	// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
 	// Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
 	//
 	// Corresponds with GET /posts/metrics (the `GetBatchPostMetrics` operationId).
@@ -11209,7 +11637,7 @@ type ClientInterface interface {
 	// GetPlatformConstraints Get platform constraints
 	//
 	// Returns media and text constraints for all supported platforms. Cacheable.
-	// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
+	// `video_cover` says whether a video post on the platform takes, through SocialAPI.ai, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
 	//
 	// Corresponds with GET /posts/validate (the `GetPlatformConstraints` operationId).
 	GetPlatformConstraints(ctx context.Context, params *GetPlatformConstraintsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -11243,7 +11671,7 @@ type ClientInterface interface {
 
 	// GetPost Get a single post
 	//
-	// Fetch a post with all platform delivery details. Accepts the SocialAPI post ID or a platform post ID (the platform's native ID for a published target).
+	// Fetch a post with all platform delivery details. Accepts the SocialAPI.ai post ID or a platform post ID (the platform's native ID for a published target).
 	//
 	// Corresponds with GET /posts/{post_id} (the `GetPost` operationId).
 	GetPost(ctx context.Context, postId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -11292,7 +11720,7 @@ type ClientInterface interface {
 
 	// GetPostMetrics Get post metrics
 	//
-	// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI post ID or a platform post ID.
+	// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
 	// Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
 	//
 	// Corresponds with GET /posts/{post_id}/metrics (the `GetPostMetrics` operationId).
@@ -11673,7 +12101,7 @@ func (c *Client) DisconnectAccount(ctx context.Context, accountId string, reqEdi
 
 // UpdateAccountPermissionsWithBody Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 // post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 //
 // Takes any type of body and a specified content type.
@@ -11693,7 +12121,7 @@ func (c *Client) UpdateAccountPermissionsWithBody(ctx context.Context, accountId
 
 // UpdateAccountPermissions Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 // post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 //
 // Takes a body of the `application/json` content type.
@@ -12204,7 +12632,7 @@ func (c *Client) RemoveAdAudienceMembers(ctx context.Context, accountId string, 
 
 // BoostPostWithBody Boost post
 //
-// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI.ai, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
 //
 // Takes any type of body and a specified content type.
 //
@@ -12223,7 +12651,7 @@ func (c *Client) BoostPostWithBody(ctx context.Context, accountId string, conten
 
 // BoostPost Boost post
 //
-// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI.ai, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -12782,7 +13210,7 @@ func (c *Client) SearchAdTargeting(ctx context.Context, accountId string, params
 
 // GetAccountAnalytics Get account analytics history
 //
-// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
+// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI.ai performed. An account with none of these in the range returns an empty series.
 // Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. A day without a reading has no point: days_spanned on the next point says how many days its change covers.
 // Daily insights keep each platform's metric names, for example instagram_reach, instagram_views, page_media_view, page_post_engagements, threads_views, linkedin_page_views, youtube_views, tiktok_video_views, and CALL_CLICKS on Google Business Profile. An insight the account's permissions or its platform do not provide has no series: reconnect the account to grant a missing permission.
 // Audience demographics have one reading per week, for example instagram_follower_demographics_country (also _city, _age and _gender), threads_follower_demographics_country, page_follows_country, linkedin_follower_counts_by_industry, youtube_viewer_percentage_age_group and tiktok_audience_countries.
@@ -12992,7 +13420,7 @@ func (c *Client) CreateExport(ctx context.Context, accountId string, body Create
 //
 // Returns a connected account's limits as a map of counts.
 //
-// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI account, which these keys do not show.
+// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI.ai accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI.ai account, which these keys do not show.
 //
 // On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
 //
@@ -13157,7 +13585,7 @@ func (c *Client) SyncAccountPosts(ctx context.Context, accountId string, reqEdit
 
 // GetAnalyticsOverview Get analytics overview
 //
-// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI performed. Covers every account the key can read, or one account, brand, or platform.
+// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI.ai performed. Covers every account the key can read, or one account, brand, or platform.
 // Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are as of each post's metrics_synced_at, and this route costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded. coverage says how many accounts in scope published in the range and on how many days, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Corresponds with GET /analytics/overview (the `GetAnalyticsOverview` operationId).
@@ -13429,7 +13857,7 @@ func (c *Client) UpdateBrand(ctx context.Context, brandId string, body UpdateBra
 
 // GetBrandAnalytics Get brand analytics history
 //
-// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
+// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI.ai performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
 // Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
 // Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single account or page in the brand holds it: values from several audiences do not add up, so read those per account. The same holds for a median or an average, such as first_response_median_seconds. coverage says how many accounts, pages and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
@@ -13569,6 +13997,8 @@ func (c *Client) ListComments(ctx context.Context, postId string, params *ListCo
 //
 // Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 //
+// On Facebook a reply can carry one image in attachment, with or without text.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /inbox/comments/{post_id} (the `ReplyToComment` operationId).
@@ -13587,6 +14017,8 @@ func (c *Client) ReplyToCommentWithBody(ctx context.Context, postId string, cont
 // ReplyToComment Reply to a comment
 //
 // Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
+//
+// On Facebook a reply can carry one image in attachment, with or without text.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13912,6 +14344,25 @@ func (c *Client) SendMessage(ctx context.Context, conversationId string, body Se
 	return c.Client.Do(req)
 }
 
+// UnsendMessage Unsend a message
+//
+// Deletes a message you sent, for you and for the other participant. Free: no interaction credit is used.
+//
+// Available when the conversation's capabilities.unsend is true, within capabilities.unsend_window_seconds of sending. Telegram allows 48 hours.
+//
+// Corresponds with DELETE /inbox/conversations/{conversation_id}/messages/{message_id} (the `UnsendMessage` operationId).
+func (c *Client) UnsendMessage(ctx context.Context, conversationId string, messageId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnsendMessageRequest(c.Server, conversationId, messageId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RemoveMessageReaction Remove a reaction from a message
 //
 // Removes the account's emoji reaction from a message.
@@ -13931,7 +14382,7 @@ func (c *Client) RemoveMessageReaction(ctx context.Context, conversationId strin
 
 // AddMessageReactionWithBody React to a message
 //
-// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Supported on Instagram and Facebook Messenger.
+// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Available when the conversation's capabilities.reactions is true. When capabilities.reaction_emojis is a list, use one of its emojis.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13950,7 +14401,7 @@ func (c *Client) AddMessageReactionWithBody(ctx context.Context, conversationId 
 
 // AddMessageReaction React to a message
 //
-// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Supported on Instagram and Facebook Messenger.
+// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Available when the conversation's capabilities.reactions is true. When capabilities.reaction_emojis is a list, use one of its emojis.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13988,7 +14439,7 @@ func (c *Client) MarkConversationRead(ctx context.Context, conversationId string
 //
 // Shows the other participant a typing indicator, or marks their messages as seen, without sending a message. Free: no interaction credit is used.
 //
-// Supported on Instagram, Facebook Messenger and WhatsApp. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. WhatsApp has no typing_off and returns 400. Marking a message seen on WhatsApp also marks every earlier message in the chat as read.
+// Available when the conversation's capabilities.typing or capabilities.mark_seen is true. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. On WhatsApp, mark_seen also marks every earlier message in the chat as read. On Telegram, typing_on clears after about 5 seconds and mark_seen is not supported. On WhatsApp and Telegram, typing_off is accepted and does nothing. Bluesky supports mark_seen, not typing. An action the platform does not offer returns 400 validation.sender_action_unsupported.
 //
 // Takes any type of body and a specified content type.
 //
@@ -14009,7 +14460,7 @@ func (c *Client) SendSenderActionWithBody(ctx context.Context, conversationId st
 //
 // Shows the other participant a typing indicator, or marks their messages as seen, without sending a message. Free: no interaction credit is used.
 //
-// Supported on Instagram, Facebook Messenger and WhatsApp. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. WhatsApp has no typing_off and returns 400. Marking a message seen on WhatsApp also marks every earlier message in the chat as read.
+// Available when the conversation's capabilities.typing or capabilities.mark_seen is true. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. On WhatsApp, mark_seen also marks every earlier message in the chat as read. On Telegram, typing_on clears after about 5 seconds and mark_seen is not supported. On WhatsApp and Telegram, typing_off is accepted and does nothing. Bluesky supports mark_seen, not typing. An action the platform does not offer returns 400 validation.sender_action_unsupported.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -14105,6 +14556,116 @@ func (c *Client) ReplyToReviewWithBody(ctx context.Context, reviewId string, con
 // Corresponds with POST /inbox/reviews/{review_id}/reply (the `ReplyToReview` operationId).
 func (c *Client) ReplyToReview(ctx context.Context, reviewId string, body ReplyToReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewReplyToReviewRequest(c.Server, reviewId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListSavedReplies List saved replies
+//
+// Lists your saved replies, sorted by title. A saved reply is a titled text you keep to answer faster. Every API key and every team member sees the same list. To send one, pass its text to the send message or comment reply endpoint. Free: no interaction credit is used.
+//
+// Corresponds with GET /inbox/saved-replies (the `ListSavedReplies` operationId).
+func (c *Client) ListSavedReplies(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSavedRepliesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSavedReplyWithBody Create a saved reply
+//
+// Creates a saved reply from a title and a text. You can keep up to 500. Free: no interaction credit is used.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /inbox/saved-replies (the `CreateSavedReply` operationId).
+func (c *Client) CreateSavedReplyWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSavedReplyRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSavedReply Create a saved reply
+//
+// Creates a saved reply from a title and a text. You can keep up to 500. Free: no interaction credit is used.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /inbox/saved-replies (the `CreateSavedReply` operationId).
+func (c *Client) CreateSavedReply(ctx context.Context, body CreateSavedReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSavedReplyRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteSavedReply Delete a saved reply
+//
+// Deletes a saved reply. Messages you already sent with its text are not affected. Free: no interaction credit is used.
+//
+// Corresponds with DELETE /inbox/saved-replies/{saved_reply_id} (the `DeleteSavedReply` operationId).
+func (c *Client) DeleteSavedReply(ctx context.Context, savedReplyId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteSavedReplyRequest(c.Server, savedReplyId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSavedReplyWithBody Update a saved reply
+//
+// Updates the fields you send and keeps the rest. Free: no interaction credit is used.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /inbox/saved-replies/{saved_reply_id} (the `UpdateSavedReply` operationId).
+func (c *Client) UpdateSavedReplyWithBody(ctx context.Context, savedReplyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSavedReplyRequestWithBody(c.Server, savedReplyId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSavedReply Update a saved reply
+//
+// Updates the fields you send and keeps the rest. Free: no interaction credit is used.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /inbox/saved-replies/{saved_reply_id} (the `UpdateSavedReply` operationId).
+func (c *Client) UpdateSavedReply(ctx context.Context, savedReplyId string, body UpdateSavedReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSavedReplyRequest(c.Server, savedReplyId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -15346,7 +15907,7 @@ func (c *Client) GetInstagramAccountSummary(ctx context.Context, accountId strin
 
 // GetLinkedinInsights Get LinkedIn insights
 //
-// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
+// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI.ai, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
 //
 // Corresponds with GET /platforms/linkedin/insights (the `GetLinkedinInsights` operationId).
 func (c *Client) GetLinkedinInsights(ctx context.Context, params *GetLinkedinInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15552,7 +16113,7 @@ func (c *Client) ListTiktokSoundGenres(ctx context.Context, reqEditors ...Reques
 
 // SendWhatsappTemplateWithBody Send a template message
 //
-// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 //
 // Takes any type of body and a specified content type.
 //
@@ -15571,7 +16132,7 @@ func (c *Client) SendWhatsappTemplateWithBody(ctx context.Context, accountId str
 
 // SendWhatsappTemplate Send a template message
 //
-// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -15662,7 +16223,7 @@ func (c *Client) CreateWhatsappTemplate(ctx context.Context, accountId string, b
 
 // DeregisterWhatsappPhoneNumber Deregister a phone number from WhatsApp Business
 //
-// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI; the account remains until it is disconnected explicitly.
+// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI.ai; the account remains until it is disconnected explicitly.
 //
 // Corresponds with POST /platforms/whatsapp/phone-numbers/{account_id}/deregister (the `DeregisterWhatsappPhoneNumber` operationId).
 func (c *Client) DeregisterWhatsappPhoneNumber(ctx context.Context, accountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -16196,7 +16757,7 @@ func (c *Client) ImportPostsWithBody(ctx context.Context, params *ImportPostsPar
 
 // GetBatchPostMetrics Get metrics for several posts
 //
-// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI post ID or a platform post ID. Duplicate IDs are returned once.
+// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
 // Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
 //
 // Corresponds with GET /posts/metrics (the `GetBatchPostMetrics` operationId).
@@ -16215,7 +16776,7 @@ func (c *Client) GetBatchPostMetrics(ctx context.Context, params *GetBatchPostMe
 // GetPlatformConstraints Get platform constraints
 //
 // Returns media and text constraints for all supported platforms. Cacheable.
-// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
+// `video_cover` says whether a video post on the platform takes, through SocialAPI.ai, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
 //
 // Corresponds with GET /posts/validate (the `GetPlatformConstraints` operationId).
 func (c *Client) GetPlatformConstraints(ctx context.Context, params *GetPlatformConstraintsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -16289,7 +16850,7 @@ func (c *Client) DeletePost(ctx context.Context, postId string, reqEditors ...Re
 
 // GetPost Get a single post
 //
-// Fetch a post with all platform delivery details. Accepts the SocialAPI post ID or a platform post ID (the platform's native ID for a published target).
+// Fetch a post with all platform delivery details. Accepts the SocialAPI.ai post ID or a platform post ID (the platform's native ID for a published target).
 //
 // Corresponds with GET /posts/{post_id} (the `GetPost` operationId).
 func (c *Client) GetPost(ctx context.Context, postId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -16378,7 +16939,7 @@ func (c *Client) GetPostAnalytics(ctx context.Context, postId string, params *Ge
 
 // GetPostMetrics Get post metrics
 //
-// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI post ID or a platform post ID.
+// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
 // Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
 //
 // Corresponds with GET /posts/{post_id}/metrics (the `GetPostMetrics` operationId).
@@ -22433,6 +22994,47 @@ func NewSendMessageRequestWithBody(server string, conversationId string, content
 	return req, nil
 }
 
+// NewUnsendMessageRequest constructs an http.Request for the UnsendMessage method
+func NewUnsendMessageRequest(server string, conversationId string, messageId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "conversation_id", conversationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "message_id", messageId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/inbox/conversations/%s/messages/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRemoveMessageReactionRequest constructs an http.Request for the RemoveMessageReaction method
 func NewRemoveMessageReactionRequest(server string, conversationId string, messageId string, params *RemoveMessageReactionParams) (*http.Request, error) {
 	var err error
@@ -22843,6 +23445,154 @@ func NewReplyToReviewRequestWithBody(server string, reviewId string, contentType
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListSavedRepliesRequest constructs an http.Request for the ListSavedReplies method
+func NewListSavedRepliesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/inbox/saved-replies")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateSavedReplyRequest calls the generic CreateSavedReply builder with application/json body
+func NewCreateSavedReplyRequest(server string, body CreateSavedReplyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateSavedReplyRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateSavedReplyRequestWithBody constructs an http.Request for the CreateSavedReply method, with any body, and a specified content type
+func NewCreateSavedReplyRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/inbox/saved-replies")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteSavedReplyRequest constructs an http.Request for the DeleteSavedReply method
+func NewDeleteSavedReplyRequest(server string, savedReplyId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "saved_reply_id", savedReplyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/inbox/saved-replies/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateSavedReplyRequest calls the generic UpdateSavedReply builder with application/json body
+func NewUpdateSavedReplyRequest(server string, savedReplyId string, body UpdateSavedReplyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateSavedReplyRequestWithBody(server, savedReplyId, "application/json", bodyReader)
+}
+
+// NewUpdateSavedReplyRequestWithBody constructs an http.Request for the UpdateSavedReply method, with any body, and a specified content type
+func NewUpdateSavedReplyRequestWithBody(server string, savedReplyId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "saved_reply_id", savedReplyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/inbox/saved-replies/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -28454,7 +29204,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAccountPermissionsWithBodyWithResponse Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -28464,7 +29214,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAccountPermissionsWithResponse Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -28717,7 +29467,7 @@ type ClientWithResponsesInterface interface {
 
 	// BoostPostWithBodyWithResponse Boost post
 	//
-	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI.ai, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -28726,7 +29476,7 @@ type ClientWithResponsesInterface interface {
 
 	// BoostPostWithResponse Boost post
 	//
-	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+	// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI.ai, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29005,7 +29755,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAccountAnalyticsWithResponse Get account analytics history
 	//
-	// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
+	// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI.ai performed. An account with none of these in the range returns an empty series.
 	// Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. A day without a reading has no point: days_spanned on the next point says how many days its change covers.
 	// Daily insights keep each platform's metric names, for example instagram_reach, instagram_views, page_media_view, page_post_engagements, threads_views, linkedin_page_views, youtube_views, tiktok_video_views, and CALL_CLICKS on Google Business Profile. An insight the account's permissions or its platform do not provide has no series: reconnect the account to grant a missing permission.
 	// Audience demographics have one reading per week, for example instagram_follower_demographics_country (also _city, _age and _gender), threads_follower_demographics_country, page_follows_country, linkedin_follower_counts_by_industry, youtube_viewer_percentage_age_group and tiktok_audience_countries.
@@ -29115,7 +29865,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns a connected account's limits as a map of counts.
 	//
-	// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI account, which these keys do not show.
+	// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI.ai accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI.ai account, which these keys do not show.
 	//
 	// On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
 	//
@@ -29200,7 +29950,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAnalyticsOverviewWithResponse Get analytics overview
 	//
-	// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI performed. Covers every account the key can read, or one account, brand, or platform.
+	// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI.ai performed. Covers every account the key can read, or one account, brand, or platform.
 	// Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are as of each post's metrics_synced_at, and this route costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded. coverage says how many accounts in scope published in the range and on how many days, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -29336,7 +30086,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetBrandAnalyticsWithResponse Get brand analytics history
 	//
-	// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
+	// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI.ai performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
 	// Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
 	// Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single account or page in the brand holds it: values from several audiences do not add up, so read those per account. The same holds for a median or an average, such as first_response_median_seconds. coverage says how many accounts, pages and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 	//
@@ -29412,6 +30162,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 	//
+	// On Facebook a reply can carry one image in attachment, with or without text.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /inbox/comments/{post_id} (the `ReplyToComment` operationId).
@@ -29420,6 +30172,8 @@ type ClientWithResponsesInterface interface {
 	// ReplyToCommentWithResponse Reply to a comment
 	//
 	// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
+	//
+	// On Facebook a reply can carry one image in attachment, with or without text.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29579,6 +30333,17 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /inbox/conversations/{conversation_id}/messages (the `SendMessage` operationId).
 	SendMessageWithResponse(ctx context.Context, conversationId string, body SendMessageJSONRequestBody, reqEditors ...RequestEditorFn) (*SendMessageResult, error)
 
+	// UnsendMessageWithResponse Unsend a message
+	//
+	// Deletes a message you sent, for you and for the other participant. Free: no interaction credit is used.
+	//
+	// Available when the conversation's capabilities.unsend is true, within capabilities.unsend_window_seconds of sending. Telegram allows 48 hours.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /inbox/conversations/{conversation_id}/messages/{message_id} (the `UnsendMessage` operationId).
+	UnsendMessageWithResponse(ctx context.Context, conversationId string, messageId string, reqEditors ...RequestEditorFn) (*UnsendMessageResult, error)
+
 	// RemoveMessageReactionWithResponse Remove a reaction from a message
 	//
 	// Removes the account's emoji reaction from a message.
@@ -29590,7 +30355,7 @@ type ClientWithResponsesInterface interface {
 
 	// AddMessageReactionWithBodyWithResponse React to a message
 	//
-	// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Supported on Instagram and Facebook Messenger.
+	// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Available when the conversation's capabilities.reactions is true. When capabilities.reaction_emojis is a list, use one of its emojis.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29599,7 +30364,7 @@ type ClientWithResponsesInterface interface {
 
 	// AddMessageReactionWithResponse React to a message
 	//
-	// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Supported on Instagram and Facebook Messenger.
+	// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Available when the conversation's capabilities.reactions is true. When capabilities.reaction_emojis is a list, use one of its emojis.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29619,7 +30384,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Shows the other participant a typing indicator, or marks their messages as seen, without sending a message. Free: no interaction credit is used.
 	//
-	// Supported on Instagram, Facebook Messenger and WhatsApp. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. WhatsApp has no typing_off and returns 400. Marking a message seen on WhatsApp also marks every earlier message in the chat as read.
+	// Available when the conversation's capabilities.typing or capabilities.mark_seen is true. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. On WhatsApp, mark_seen also marks every earlier message in the chat as read. On Telegram, typing_on clears after about 5 seconds and mark_seen is not supported. On WhatsApp and Telegram, typing_off is accepted and does nothing. Bluesky supports mark_seen, not typing. An action the platform does not offer returns 400 validation.sender_action_unsupported.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29630,7 +30395,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Shows the other participant a typing indicator, or marks their messages as seen, without sending a message. Free: no interaction credit is used.
 	//
-	// Supported on Instagram, Facebook Messenger and WhatsApp. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. WhatsApp has no typing_off and returns 400. Marking a message seen on WhatsApp also marks every earlier message in the chat as read.
+	// Available when the conversation's capabilities.typing or capabilities.mark_seen is true. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. On WhatsApp, mark_seen also marks every earlier message in the chat as read. On Telegram, typing_on clears after about 5 seconds and mark_seen is not supported. On WhatsApp and Telegram, typing_off is accepted and does nothing. Bluesky supports mark_seen, not typing. An action the platform does not offer returns 400 validation.sender_action_unsupported.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29681,6 +30446,60 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /inbox/reviews/{review_id}/reply (the `ReplyToReview` operationId).
 	ReplyToReviewWithResponse(ctx context.Context, reviewId string, body ReplyToReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*ReplyToReviewResult, error)
+
+	// ListSavedRepliesWithResponse List saved replies
+	//
+	// Lists your saved replies, sorted by title. A saved reply is a titled text you keep to answer faster. Every API key and every team member sees the same list. To send one, pass its text to the send message or comment reply endpoint. Free: no interaction credit is used.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /inbox/saved-replies (the `ListSavedReplies` operationId).
+	ListSavedRepliesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListSavedRepliesResult, error)
+
+	// CreateSavedReplyWithBodyWithResponse Create a saved reply
+	//
+	// Creates a saved reply from a title and a text. You can keep up to 500. Free: no interaction credit is used.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /inbox/saved-replies (the `CreateSavedReply` operationId).
+	CreateSavedReplyWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSavedReplyResult, error)
+
+	// CreateSavedReplyWithResponse Create a saved reply
+	//
+	// Creates a saved reply from a title and a text. You can keep up to 500. Free: no interaction credit is used.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /inbox/saved-replies (the `CreateSavedReply` operationId).
+	CreateSavedReplyWithResponse(ctx context.Context, body CreateSavedReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSavedReplyResult, error)
+
+	// DeleteSavedReplyWithResponse Delete a saved reply
+	//
+	// Deletes a saved reply. Messages you already sent with its text are not affected. Free: no interaction credit is used.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /inbox/saved-replies/{saved_reply_id} (the `DeleteSavedReply` operationId).
+	DeleteSavedReplyWithResponse(ctx context.Context, savedReplyId string, reqEditors ...RequestEditorFn) (*DeleteSavedReplyResult, error)
+
+	// UpdateSavedReplyWithBodyWithResponse Update a saved reply
+	//
+	// Updates the fields you send and keeps the rest. Free: no interaction credit is used.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /inbox/saved-replies/{saved_reply_id} (the `UpdateSavedReply` operationId).
+	UpdateSavedReplyWithBodyWithResponse(ctx context.Context, savedReplyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSavedReplyResult, error)
+
+	// UpdateSavedReplyWithResponse Update a saved reply
+	//
+	// Updates the fields you send and keeps the rest. Free: no interaction credit is used.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /inbox/saved-replies/{saved_reply_id} (the `UpdateSavedReply` operationId).
+	UpdateSavedReplyWithResponse(ctx context.Context, savedReplyId string, body UpdateSavedReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSavedReplyResult, error)
 
 	// GetInboxSyncStatusWithResponse Get inbox sync status
 	//
@@ -30307,7 +31126,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetLinkedinInsightsWithResponse Get LinkedIn insights
 	//
-	// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
+	// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI.ai, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -30413,7 +31232,7 @@ type ClientWithResponsesInterface interface {
 
 	// SendWhatsappTemplateWithBodyWithResponse Send a template message
 	//
-	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30422,7 +31241,7 @@ type ClientWithResponsesInterface interface {
 
 	// SendWhatsappTemplateWithResponse Send a template message
 	//
-	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30467,7 +31286,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeregisterWhatsappPhoneNumberWithResponse Deregister a phone number from WhatsApp Business
 	//
-	// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI; the account remains until it is disconnected explicitly.
+	// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI.ai; the account remains until it is disconnected explicitly.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -30735,7 +31554,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetBatchPostMetricsWithResponse Get metrics for several posts
 	//
-	// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI post ID or a platform post ID. Duplicate IDs are returned once.
+	// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
 	// Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -30746,7 +31565,7 @@ type ClientWithResponsesInterface interface {
 	// GetPlatformConstraintsWithResponse Get platform constraints
 	//
 	// Returns media and text constraints for all supported platforms. Cacheable.
-	// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
+	// `video_cover` says whether a video post on the platform takes, through SocialAPI.ai, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -30784,7 +31603,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetPostWithResponse Get a single post
 	//
-	// Fetch a post with all platform delivery details. Accepts the SocialAPI post ID or a platform post ID (the platform's native ID for a published target).
+	// Fetch a post with all platform delivery details. Accepts the SocialAPI.ai post ID or a platform post ID (the platform's native ID for a published target).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -30837,7 +31656,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetPostMetricsWithResponse Get post metrics
 	//
-	// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI post ID or a platform post ID.
+	// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
 	// Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -38081,6 +38900,82 @@ func (r SendMessageResult) ContentType() string {
 	return ""
 }
 
+type UnsendMessageResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UnsendMessageResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UnsendMessageResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UnsendMessageResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UnsendMessageResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UnsendMessageResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UnsendMessageResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UnsendMessageResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UnsendMessageResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UnsendMessageResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UnsendMessageResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type RemoveMessageReactionResult struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -38322,8 +39217,6 @@ type SendSenderActionResult struct {
 	JSON404 *ErrorResponse
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *ErrorResponse
-	// JSON501 the response for an HTTP 501 `application/json` response
-	JSON501 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *ErrorResponse
 }
@@ -38351,11 +39244,6 @@ func (r SendSenderActionResult) GetJSON404() *ErrorResponse {
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
 func (r SendSenderActionResult) GetJSON429() *ErrorResponse {
 	return r.JSON429
-}
-
-// GetJSON501 returns the response for an HTTP 501 `application/json` response
-func (r SendSenderActionResult) GetJSON501() *ErrorResponse {
-	return r.JSON501
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
@@ -38620,6 +39508,254 @@ func (r ReplyToReviewResult) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ReplyToReviewResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListSavedRepliesResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SavedReplyListResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListSavedRepliesResult) GetJSON200() *SavedReplyListResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListSavedRepliesResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListSavedRepliesResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetBody returns the raw response body bytes
+func (r ListSavedRepliesResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListSavedRepliesResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListSavedRepliesResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListSavedRepliesResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateSavedReplyResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *SavedReply
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateSavedReplyResult) GetJSON201() *SavedReply {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateSavedReplyResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateSavedReplyResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateSavedReplyResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateSavedReplyResult) GetJSON409() *ErrorResponse {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateSavedReplyResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateSavedReplyResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateSavedReplyResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateSavedReplyResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteSavedReplyResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteSavedReplyResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteSavedReplyResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteSavedReplyResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteSavedReplyResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteSavedReplyResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteSavedReplyResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteSavedReplyResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateSavedReplyResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SavedReply
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateSavedReplyResult) GetJSON200() *SavedReply {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateSavedReplyResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateSavedReplyResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateSavedReplyResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateSavedReplyResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateSavedReplyResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateSavedReplyResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateSavedReplyResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateSavedReplyResult) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -46185,7 +47321,7 @@ func (c *ClientWithResponses) DisconnectAccountWithResponse(ctx context.Context,
 
 // UpdateAccountPermissionsWithBodyWithResponse Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 // post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -46201,7 +47337,7 @@ func (c *ClientWithResponses) UpdateAccountPermissionsWithBodyWithResponse(ctx c
 
 // UpdateAccountPermissionsWithResponse Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI that it covers, and adding the permission back does not restore them. Posts published through SocialAPI are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 // post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
@@ -46622,7 +47758,7 @@ func (c *ClientWithResponses) RemoveAdAudienceMembersWithResponse(ctx context.Co
 
 // BoostPostWithBodyWithResponse Boost post
 //
-// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI.ai, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -46637,7 +47773,7 @@ func (c *ClientWithResponses) BoostPostWithBodyWithResponse(ctx context.Context,
 
 // BoostPostWithResponse Boost post
 //
-// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
+// Promotes an existing post: creates its campaign, ad set and ad and returns their ids. Boosts Facebook and Instagram posts through a meta_ads account and TikTok posts through a tiktok_ads account. Send post_id for a post published through SocialAPI.ai, or platform_post_id. A budget is required. The boost is created paused unless status is active. No credit cost.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -47102,7 +48238,7 @@ func (c *ClientWithResponses) SearchAdTargetingWithResponse(ctx context.Context,
 
 // GetAccountAnalyticsWithResponse Get account analytics history
 //
-// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI performed. An account with none of these in the range returns an empty series.
+// Returns daily history for a connected account: followers, the platform's own insights, audience demographics, inbox metrics, and the daily counts of the replies, private replies, DMs, review and mention replies, and comment moderation SocialAPI.ai performed. An account with none of these in the range returns an empty series.
 // Follower history covers Instagram, Facebook Pages, Threads, TikTok, YouTube, LinkedIn, Bluesky and Zalo, one point per day, under followers_count (TikTok, Bluesky, Zalo), instagram_followers_count, threads_followers_count, linkedin_follower_count, subscriber_count (YouTube) and page_follows (Facebook Pages). following_count is the number of accounts the account follows, on Instagram, TikTok and Bluesky. A day without a reading has no point: days_spanned on the next point says how many days its change covers.
 // Daily insights keep each platform's metric names, for example instagram_reach, instagram_views, page_media_view, page_post_engagements, threads_views, linkedin_page_views, youtube_views, tiktok_video_views, and CALL_CLICKS on Google Business Profile. An insight the account's permissions or its platform do not provide has no series: reconnect the account to grant a missing permission.
 // Audience demographics have one reading per week, for example instagram_follower_demographics_country (also _city, _age and _gender), threads_follower_demographics_country, page_follows_country, linkedin_follower_counts_by_industry, youtube_viewer_percentage_age_group and tiktok_audience_countries.
@@ -47278,7 +48414,7 @@ func (c *ClientWithResponses) CreateExportWithResponse(ctx context.Context, acco
 //
 // Returns a connected account's limits as a map of counts.
 //
-// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI account, which these keys do not show.
+// On every platform you can publish to, `posts_remaining` is how many more posts SocialAPI.ai accepts for the account in the rolling 24 hours and `posts_total` is its 24-hour cap. `posts_hourly_remaining` and `posts_hourly_total` are the same for the rolling hour, and are absent on Pinterest, which has no hourly cap. A slot frees when the post that used it is 24 hours (or 1 hour) old. Past a cap, a publish returns `429 publishing.velocity_limit` and a scheduled post waits for a free slot. YouTube uploads also count against a daily upload allowance per SocialAPI.ai account, which these keys do not show.
 //
 // On Facebook and Pinterest the posting caps apply to each Page or board: set `page_id` to choose one. Without it, Facebook reports the default Page and Pinterest returns no `posts_*` keys.
 //
@@ -47417,7 +48553,7 @@ func (c *ClientWithResponses) SyncAccountPostsWithResponse(ctx context.Context, 
 
 // GetAnalyticsOverviewWithResponse Get analytics overview
 //
-// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI performed. Covers every account the key can read, or one account, brand, or platform.
+// Summarises how the posts published in a range performed: totals against the previous range of equal length, engagement per publish day, breakdowns by platform and media type, the top posts, the hours your posts did best in, and the daily replies, DMs and moderation SocialAPI.ai performed. Covers every account the key can read, or one account, brand, or platform.
 // Engagements are likes + comments + shares + saves. Views are reported apart, by the platforms that publish them. Counters are as of each post's metrics_synced_at, and this route costs no credits. Accounts without the analytics.read permission are left out and counted in accounts_excluded. coverage says how many accounts in scope published in the range and on how many days, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -47643,7 +48779,7 @@ func (c *ClientWithResponses) UpdateBrandWithResponse(ctx context.Context, brand
 
 // GetBrandAnalyticsWithResponse Get brand analytics history
 //
-// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
+// Returns daily history for every account and page in a brand, summed per metric per day: followers, the platforms' daily insights, inbox metrics, and the daily counts of the replies, DMs and moderation SocialAPI.ai performed. The metric names and units are those of GET /v1/accounts/{account_id}/analytics. Each platform keeps its own names, so a brand on several platforms returns one follower series per platform. A brand total always reflects the accounts the brand holds right now.
 // Read subjects_counted before drawing a chart. A brand whose accounts did not all report on a given day produces a lower sum for that day, and without the count that reads as a decline instead of a gap.
 // Breakdown metrics, such as an audience by country, carry a dimension on each point; filter one value with dimension. Where a breakdown has partition true its values add up, and each day also has one point without a dimension holding their total; never add up the values of a breakdown with partition false. A breakdown with partition false appears only when a single account or page in the brand holds it: values from several audiences do not add up, so read those per account. The same holds for a median or an average, such as first_response_median_seconds. coverage says how many accounts, pages and days the response covers, and history_cut_before is set when your plan's history depth moved the start of the range.
 //
@@ -47767,6 +48903,8 @@ func (c *ClientWithResponses) ListCommentsWithResponse(ctx context.Context, post
 //
 // Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 //
+// On Facebook a reply can carry one image in attachment, with or without text.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /inbox/comments/{post_id} (the `ReplyToComment` operationId).
@@ -47781,6 +48919,8 @@ func (c *ClientWithResponses) ReplyToCommentWithBodyWithResponse(ctx context.Con
 // ReplyToCommentWithResponse Reply to a comment
 //
 // Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
+//
+// On Facebook a reply can carry one image in attachment, with or without text.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48048,6 +49188,23 @@ func (c *ClientWithResponses) SendMessageWithResponse(ctx context.Context, conve
 	return ParseSendMessageResult(rsp)
 }
 
+// UnsendMessageWithResponse Unsend a message
+//
+// Deletes a message you sent, for you and for the other participant. Free: no interaction credit is used.
+//
+// Available when the conversation's capabilities.unsend is true, within capabilities.unsend_window_seconds of sending. Telegram allows 48 hours.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /inbox/conversations/{conversation_id}/messages/{message_id} (the `UnsendMessage` operationId).
+func (c *ClientWithResponses) UnsendMessageWithResponse(ctx context.Context, conversationId string, messageId string, reqEditors ...RequestEditorFn) (*UnsendMessageResult, error) {
+	rsp, err := c.UnsendMessage(ctx, conversationId, messageId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnsendMessageResult(rsp)
+}
+
 // RemoveMessageReactionWithResponse Remove a reaction from a message
 //
 // Removes the account's emoji reaction from a message.
@@ -48065,7 +49222,7 @@ func (c *ClientWithResponses) RemoveMessageReactionWithResponse(ctx context.Cont
 
 // AddMessageReactionWithBodyWithResponse React to a message
 //
-// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Supported on Instagram and Facebook Messenger.
+// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Available when the conversation's capabilities.reactions is true. When capabilities.reaction_emojis is a list, use one of its emojis.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48080,7 +49237,7 @@ func (c *ClientWithResponses) AddMessageReactionWithBodyWithResponse(ctx context
 
 // AddMessageReactionWithResponse React to a message
 //
-// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Supported on Instagram and Facebook Messenger.
+// Adds or replaces the account's emoji reaction on a message. Send the emoji character itself. Available when the conversation's capabilities.reactions is true. When capabilities.reaction_emojis is a list, use one of its emojis.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48112,7 +49269,7 @@ func (c *ClientWithResponses) MarkConversationReadWithResponse(ctx context.Conte
 //
 // Shows the other participant a typing indicator, or marks their messages as seen, without sending a message. Free: no interaction credit is used.
 //
-// Supported on Instagram, Facebook Messenger and WhatsApp. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. WhatsApp has no typing_off and returns 400. Marking a message seen on WhatsApp also marks every earlier message in the chat as read.
+// Available when the conversation's capabilities.typing or capabilities.mark_seen is true. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. On WhatsApp, mark_seen also marks every earlier message in the chat as read. On Telegram, typing_on clears after about 5 seconds and mark_seen is not supported. On WhatsApp and Telegram, typing_off is accepted and does nothing. Bluesky supports mark_seen, not typing. An action the platform does not offer returns 400 validation.sender_action_unsupported.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48129,7 +49286,7 @@ func (c *ClientWithResponses) SendSenderActionWithBodyWithResponse(ctx context.C
 //
 // Shows the other participant a typing indicator, or marks their messages as seen, without sending a message. Free: no interaction credit is used.
 //
-// Supported on Instagram, Facebook Messenger and WhatsApp. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. WhatsApp has no typing_off and returns 400. Marking a message seen on WhatsApp also marks every earlier message in the chat as read.
+// Available when the conversation's capabilities.typing or capabilities.mark_seen is true. On Instagram and Messenger the typing indicator clears after 20 seconds or when you send a message. On WhatsApp, typing_on also marks the contact's latest message as read, clears after 25 seconds or when you reply, and needs at least one message from the contact. On WhatsApp, mark_seen also marks every earlier message in the chat as read. On Telegram, typing_on clears after about 5 seconds and mark_seen is not supported. On WhatsApp and Telegram, typing_off is accepted and does nothing. Bluesky supports mark_seen, not typing. An action the platform does not offer returns 400 validation.sender_action_unsupported.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48215,6 +49372,96 @@ func (c *ClientWithResponses) ReplyToReviewWithResponse(ctx context.Context, rev
 		return nil, err
 	}
 	return ParseReplyToReviewResult(rsp)
+}
+
+// ListSavedRepliesWithResponse List saved replies
+//
+// Lists your saved replies, sorted by title. A saved reply is a titled text you keep to answer faster. Every API key and every team member sees the same list. To send one, pass its text to the send message or comment reply endpoint. Free: no interaction credit is used.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /inbox/saved-replies (the `ListSavedReplies` operationId).
+func (c *ClientWithResponses) ListSavedRepliesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListSavedRepliesResult, error) {
+	rsp, err := c.ListSavedReplies(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListSavedRepliesResult(rsp)
+}
+
+// CreateSavedReplyWithBodyWithResponse Create a saved reply
+//
+// Creates a saved reply from a title and a text. You can keep up to 500. Free: no interaction credit is used.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /inbox/saved-replies (the `CreateSavedReply` operationId).
+func (c *ClientWithResponses) CreateSavedReplyWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSavedReplyResult, error) {
+	rsp, err := c.CreateSavedReplyWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSavedReplyResult(rsp)
+}
+
+// CreateSavedReplyWithResponse Create a saved reply
+//
+// Creates a saved reply from a title and a text. You can keep up to 500. Free: no interaction credit is used.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /inbox/saved-replies (the `CreateSavedReply` operationId).
+func (c *ClientWithResponses) CreateSavedReplyWithResponse(ctx context.Context, body CreateSavedReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSavedReplyResult, error) {
+	rsp, err := c.CreateSavedReply(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSavedReplyResult(rsp)
+}
+
+// DeleteSavedReplyWithResponse Delete a saved reply
+//
+// Deletes a saved reply. Messages you already sent with its text are not affected. Free: no interaction credit is used.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /inbox/saved-replies/{saved_reply_id} (the `DeleteSavedReply` operationId).
+func (c *ClientWithResponses) DeleteSavedReplyWithResponse(ctx context.Context, savedReplyId string, reqEditors ...RequestEditorFn) (*DeleteSavedReplyResult, error) {
+	rsp, err := c.DeleteSavedReply(ctx, savedReplyId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteSavedReplyResult(rsp)
+}
+
+// UpdateSavedReplyWithBodyWithResponse Update a saved reply
+//
+// Updates the fields you send and keeps the rest. Free: no interaction credit is used.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /inbox/saved-replies/{saved_reply_id} (the `UpdateSavedReply` operationId).
+func (c *ClientWithResponses) UpdateSavedReplyWithBodyWithResponse(ctx context.Context, savedReplyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSavedReplyResult, error) {
+	rsp, err := c.UpdateSavedReplyWithBody(ctx, savedReplyId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSavedReplyResult(rsp)
+}
+
+// UpdateSavedReplyWithResponse Update a saved reply
+//
+// Updates the fields you send and keeps the rest. Free: no interaction credit is used.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /inbox/saved-replies/{saved_reply_id} (the `UpdateSavedReply` operationId).
+func (c *ClientWithResponses) UpdateSavedReplyWithResponse(ctx context.Context, savedReplyId string, body UpdateSavedReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSavedReplyResult, error) {
+	rsp, err := c.UpdateSavedReply(ctx, savedReplyId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSavedReplyResult(rsp)
 }
 
 // GetInboxSyncStatusWithResponse Get inbox sync status
@@ -49250,7 +50497,7 @@ func (c *ClientWithResponses) GetInstagramAccountSummaryWithResponse(ctx context
 
 // GetLinkedinInsightsWithResponse Get LinkedIn insights
 //
-// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
+// Returns the follower count plus per-post performance for a connected LinkedIn account. For a company Page, `posts` covers the Page's recent posts. For a personal profile, `posts` covers the 5 most recent posts published to it through SocialAPI.ai, and `clicks` and `engagement_rate` are always 0. `kind` is `organization` for a Page and `member` for a profile.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -49428,7 +50675,7 @@ func (c *ClientWithResponses) ListTiktokSoundGenresWithResponse(ctx context.Cont
 
 // SendWhatsappTemplateWithBodyWithResponse Send a template message
 //
-// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -49443,7 +50690,7 @@ func (c *ClientWithResponses) SendWhatsappTemplateWithBodyWithResponse(ctx conte
 
 // SendWhatsappTemplateWithResponse Send a template message
 //
-// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
+// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -49518,7 +50765,7 @@ func (c *ClientWithResponses) CreateWhatsappTemplateWithResponse(ctx context.Con
 
 // DeregisterWhatsappPhoneNumberWithResponse Deregister a phone number from WhatsApp Business
 //
-// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI; the account remains until it is disconnected explicitly.
+// Releases the phone number from WhatsApp Business, freeing it for use with another Business Solution Provider (BSP). This does not delete the connected account on SocialAPI.ai; the account remains until it is disconnected explicitly.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -49954,7 +51201,7 @@ func (c *ClientWithResponses) ImportPostsWithBodyWithResponse(ctx context.Contex
 
 // GetBatchPostMetricsWithResponse Get metrics for several posts
 //
-// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI post ID or a platform post ID. Duplicate IDs are returned once.
+// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
 // Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -49971,7 +51218,7 @@ func (c *ClientWithResponses) GetBatchPostMetricsWithResponse(ctx context.Contex
 // GetPlatformConstraintsWithResponse Get platform constraints
 //
 // Returns media and text constraints for all supported platforms. Cacheable.
-// `video_cover` says whether a video post on the platform takes, through SocialAPI, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
+// `video_cover` says whether a video post on the platform takes, through SocialAPI.ai, a cover image (`cover_url`) and a cover frame (`video_cover_timestamp_ms`). TikTok accounts on the Creator path take a frame only, and TikTok drafts take neither.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -50033,7 +51280,7 @@ func (c *ClientWithResponses) DeletePostWithResponse(ctx context.Context, postId
 
 // GetPostWithResponse Get a single post
 //
-// Fetch a post with all platform delivery details. Accepts the SocialAPI post ID or a platform post ID (the platform's native ID for a published target).
+// Fetch a post with all platform delivery details. Accepts the SocialAPI.ai post ID or a platform post ID (the platform's native ID for a published target).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -50110,7 +51357,7 @@ func (c *ClientWithResponses) GetPostAnalyticsWithResponse(ctx context.Context, 
 
 // GetPostMetricsWithResponse Get post metrics
 //
-// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI post ID or a platform post ID.
+// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
 // Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -56120,6 +57367,70 @@ func ParseSendMessageResult(rsp *http.Response) (*SendMessageResult, error) {
 	return response, nil
 }
 
+// ParseUnsendMessageResult parses an HTTP response from a UnsendMessageWithResponse call
+func ParseUnsendMessageResult(rsp *http.Response) (*UnsendMessageResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UnsendMessageResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseRemoveMessageReactionResult parses an HTTP response from a RemoveMessageReactionWithResponse call
 func ParseRemoveMessageReactionResult(rsp *http.Response) (*RemoveMessageReactionResult, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -56352,13 +57663,6 @@ func ParseSendSenderActionResult(rsp *http.Response) (*SendSenderActionResult, e
 		}
 		response.JSON429 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
-		var dest ErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON501 = &dest
-
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -56536,6 +57840,197 @@ func ParseReplyToReviewResult(rsp *http.Response) (*ReplyToReviewResult, error) 
 			return nil, err
 		}
 		response.JSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListSavedRepliesResult parses an HTTP response from a ListSavedRepliesWithResponse call
+func ParseListSavedRepliesResult(rsp *http.Response) (*ListSavedRepliesResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListSavedRepliesResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SavedReplyListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateSavedReplyResult parses an HTTP response from a CreateSavedReplyWithResponse call
+func ParseCreateSavedReplyResult(rsp *http.Response) (*CreateSavedReplyResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateSavedReplyResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest SavedReply
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteSavedReplyResult parses an HTTP response from a DeleteSavedReplyWithResponse call
+func ParseDeleteSavedReplyResult(rsp *http.Response) (*DeleteSavedReplyResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteSavedReplyResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateSavedReplyResult parses an HTTP response from a UpdateSavedReplyWithResponse call
+func ParseUpdateSavedReplyResult(rsp *http.Response) (*UpdateSavedReplyResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateSavedReplyResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SavedReply
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
