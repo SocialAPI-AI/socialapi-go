@@ -11870,7 +11870,7 @@ type ClientInterface interface {
 
 	// CreateWebhookWithBody Create webhook endpoint
 	//
-	// Registers a new webhook endpoint and performs a live reachability ping. If the endpoint is unreachable or returns an unexpected response, the request fails with 400 (webhook_verification_failed). The generated secret is returned once - store it securely.
+	// Registers a new webhook endpoint. The URL must use https and point to a public address: localhost and IP addresses that are not public are refused with 400 (validation.field_invalid). The generated secret is returned only once, so store it securely.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -11879,7 +11879,7 @@ type ClientInterface interface {
 
 	// CreateWebhook Create webhook endpoint
 	//
-	// Registers a new webhook endpoint and performs a live reachability ping. If the endpoint is unreachable or returns an unexpected response, the request fails with 400 (webhook_verification_failed). The generated secret is returned once - store it securely.
+	// Registers a new webhook endpoint. The URL must use https and point to a public address: localhost and IP addresses that are not public are refused with 400 (validation.field_invalid). The generated secret is returned only once, so store it securely.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -17269,7 +17269,7 @@ func (c *Client) ListWebhooks(ctx context.Context, reqEditors ...RequestEditorFn
 
 // CreateWebhookWithBody Create webhook endpoint
 //
-// Registers a new webhook endpoint and performs a live reachability ping. If the endpoint is unreachable or returns an unexpected response, the request fails with 400 (webhook_verification_failed). The generated secret is returned once - store it securely.
+// Registers a new webhook endpoint. The URL must use https and point to a public address: localhost and IP addresses that are not public are refused with 400 (validation.field_invalid). The generated secret is returned only once, so store it securely.
 //
 // Takes any type of body and a specified content type.
 //
@@ -17288,7 +17288,7 @@ func (c *Client) CreateWebhookWithBody(ctx context.Context, contentType string, 
 
 // CreateWebhook Create webhook endpoint
 //
-// Registers a new webhook endpoint and performs a live reachability ping. If the endpoint is unreachable or returns an unexpected response, the request fails with 400 (webhook_verification_failed). The generated secret is returned once - store it securely.
+// Registers a new webhook endpoint. The URL must use https and point to a public address: localhost and IP addresses that are not public are refused with 400 (validation.field_invalid). The generated secret is returned only once, so store it securely.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -31826,7 +31826,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWebhookWithBodyWithResponse Create webhook endpoint
 	//
-	// Registers a new webhook endpoint and performs a live reachability ping. If the endpoint is unreachable or returns an unexpected response, the request fails with 400 (webhook_verification_failed). The generated secret is returned once - store it securely.
+	// Registers a new webhook endpoint. The URL must use https and point to a public address: localhost and IP addresses that are not public are refused with 400 (validation.field_invalid). The generated secret is returned only once, so store it securely.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -31835,7 +31835,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWebhookWithResponse Create webhook endpoint
 	//
-	// Registers a new webhook endpoint and performs a live reachability ping. If the endpoint is unreachable or returns an unexpected response, the request fails with 400 (webhook_verification_failed). The generated secret is returned once - store it securely.
+	// Registers a new webhook endpoint. The URL must use https and point to a public address: localhost and IP addresses that are not public are refused with 400 (validation.field_invalid). The generated secret is returned only once, so store it securely.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -40449,6 +40449,8 @@ type GetMediaStorageResult struct {
 	JSON200 *StorageUsageResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *ErrorResponse
 	// Headers200 the parsed response headers for an HTTP 200 response
@@ -40463,6 +40465,11 @@ func (r GetMediaStorageResult) GetJSON200() *StorageUsageResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetMediaStorageResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetMediaStorageResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -40628,6 +40635,8 @@ type DeleteMediaResult struct {
 	HTTPResponse *http.Response
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -40637,6 +40646,11 @@ type DeleteMediaResult struct {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r DeleteMediaResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteMediaResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -43996,6 +44010,8 @@ type DeleteWhatsappTemplateResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44010,6 +44026,11 @@ func (r DeleteWhatsappTemplateResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r DeleteWhatsappTemplateResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteWhatsappTemplateResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44058,6 +44079,8 @@ type ListWhatsappTemplatesResult struct {
 	JSON200 *WhatsAppTemplateListResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44072,6 +44095,11 @@ func (r ListWhatsappTemplatesResult) GetJSON200() *WhatsAppTemplateListResponse 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListWhatsappTemplatesResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListWhatsappTemplatesResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44122,6 +44150,8 @@ type CreateWhatsappTemplateResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -44143,6 +44173,11 @@ func (r CreateWhatsappTemplateResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r CreateWhatsappTemplateResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateWhatsappTemplateResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44194,6 +44229,8 @@ type DeregisterWhatsappPhoneNumberResult struct {
 	HTTPResponse *http.Response
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44203,6 +44240,11 @@ type DeregisterWhatsappPhoneNumberResult struct {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r DeregisterWhatsappPhoneNumberResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeregisterWhatsappPhoneNumberResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44251,6 +44293,8 @@ type RegisterWhatsappPhoneNumberResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -44267,6 +44311,11 @@ func (r RegisterWhatsappPhoneNumberResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r RegisterWhatsappPhoneNumberResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RegisterWhatsappPhoneNumberResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44320,6 +44369,8 @@ type RequestWhatsappVerificationCodeResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -44336,6 +44387,11 @@ func (r RequestWhatsappVerificationCodeResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r RequestWhatsappVerificationCodeResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RequestWhatsappVerificationCodeResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44389,6 +44445,8 @@ type GetWhatsappPhoneNumberStatusResult struct {
 	JSON200 *PhoneNumberStatusResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44403,6 +44461,11 @@ func (r GetWhatsappPhoneNumberStatusResult) GetJSON200() *PhoneNumberStatusRespo
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetWhatsappPhoneNumberStatusResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetWhatsappPhoneNumberStatusResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44451,6 +44514,8 @@ type VerifyWhatsappPhoneNumberResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -44467,6 +44532,11 @@ func (r VerifyWhatsappPhoneNumberResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r VerifyWhatsappPhoneNumberResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r VerifyWhatsappPhoneNumberResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44520,6 +44590,8 @@ type GetWhatsappBusinessProfileResult struct {
 	JSON200 *WhatsAppBusinessProfile
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44534,6 +44606,11 @@ func (r GetWhatsappBusinessProfileResult) GetJSON200() *WhatsAppBusinessProfile 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetWhatsappBusinessProfileResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetWhatsappBusinessProfileResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44582,6 +44659,8 @@ type UpdateWhatsappBusinessProfileResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44596,6 +44675,11 @@ func (r UpdateWhatsappBusinessProfileResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r UpdateWhatsappBusinessProfileResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateWhatsappBusinessProfileResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44699,6 +44783,8 @@ type GetWhatsappTemplateResult struct {
 	JSON200 *WhatsAppTemplateInfo
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44713,6 +44799,11 @@ func (r GetWhatsappTemplateResult) GetJSON200() *WhatsAppTemplateInfo {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetWhatsappTemplateResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetWhatsappTemplateResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -44761,6 +44852,8 @@ type UpdateWhatsappTemplateResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44775,6 +44868,11 @@ func (r UpdateWhatsappTemplateResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r UpdateWhatsappTemplateResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateWhatsappTemplateResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -51635,7 +51733,7 @@ func (c *ClientWithResponses) ListWebhooksWithResponse(ctx context.Context, reqE
 
 // CreateWebhookWithBodyWithResponse Create webhook endpoint
 //
-// Registers a new webhook endpoint and performs a live reachability ping. If the endpoint is unreachable or returns an unexpected response, the request fails with 400 (webhook_verification_failed). The generated secret is returned once - store it securely.
+// Registers a new webhook endpoint. The URL must use https and point to a public address: localhost and IP addresses that are not public are refused with 400 (validation.field_invalid). The generated secret is returned only once, so store it securely.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -51650,7 +51748,7 @@ func (c *ClientWithResponses) CreateWebhookWithBodyWithResponse(ctx context.Cont
 
 // CreateWebhookWithResponse Create webhook endpoint
 //
-// Registers a new webhook endpoint and performs a live reachability ping. If the endpoint is unreachable or returns an unexpected response, the request fails with 400 (webhook_verification_failed). The generated secret is returned once - store it securely.
+// Registers a new webhook endpoint. The URL must use https and point to a public address: localhost and IP addresses that are not public are refused with 400 (validation.field_invalid). The generated secret is returned only once, so store it securely.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -58562,6 +58660,13 @@ func ParseGetMediaStorageResult(rsp *http.Response) (*GetMediaStorageResult, err
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -58711,6 +58816,13 @@ func ParseDeleteMediaResult(rsp *http.Response) (*DeleteMediaResult, error) {
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -61350,6 +61462,13 @@ func ParseDeleteWhatsappTemplateResult(rsp *http.Response) (*DeleteWhatsappTempl
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -61396,6 +61515,13 @@ func ParseListWhatsappTemplatesResult(rsp *http.Response) (*ListWhatsappTemplate
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -61451,6 +61577,13 @@ func ParseCreateWhatsappTemplateResult(rsp *http.Response) (*CreateWhatsappTempl
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -61501,6 +61634,13 @@ func ParseDeregisterWhatsappPhoneNumberResult(rsp *http.Response) (*DeregisterWh
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -61550,6 +61690,13 @@ func ParseRegisterWhatsappPhoneNumberResult(rsp *http.Response) (*RegisterWhatsa
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -61608,6 +61755,13 @@ func ParseRequestWhatsappVerificationCodeResult(rsp *http.Response) (*RequestWha
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -61662,6 +61816,13 @@ func ParseGetWhatsappPhoneNumberStatusResult(rsp *http.Response) (*GetWhatsappPh
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -61711,6 +61872,13 @@ func ParseVerifyWhatsappPhoneNumberResult(rsp *http.Response) (*VerifyWhatsappPh
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -61766,6 +61934,13 @@ func ParseGetWhatsappBusinessProfileResult(rsp *http.Response) (*GetWhatsappBusi
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -61815,6 +61990,13 @@ func ParseUpdateWhatsappBusinessProfileResult(rsp *http.Response) (*UpdateWhatsa
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
@@ -61903,6 +62085,13 @@ func ParseGetWhatsappTemplateResult(rsp *http.Response) (*GetWhatsappTemplateRes
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -61952,6 +62141,13 @@ func ParseUpdateWhatsappTemplateResult(rsp *http.Response) (*UpdateWhatsappTempl
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
