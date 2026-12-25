@@ -20,8 +20,10 @@ import (
 
 // Defines values for ActionOutcomeStatus.
 const (
-	ActionOutcomeStatusFailed ActionOutcomeStatus = "failed"
-	ActionOutcomeStatusSent   ActionOutcomeStatus = "sent"
+	ActionOutcomeStatusFailed  ActionOutcomeStatus = "failed"
+	ActionOutcomeStatusSent    ActionOutcomeStatus = "sent"
+	ActionOutcomeStatusSkipped ActionOutcomeStatus = "skipped"
+	ActionOutcomeStatusWaiting ActionOutcomeStatus = "waiting"
 )
 
 // Valid indicates whether the value is a known member of the ActionOutcomeStatus enum.
@@ -30,6 +32,40 @@ func (e ActionOutcomeStatus) Valid() bool {
 	case ActionOutcomeStatusFailed:
 		return true
 	case ActionOutcomeStatusSent:
+		return true
+	case ActionOutcomeStatusSkipped:
+		return true
+	case ActionOutcomeStatusWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActionSkipReason.
+const (
+	ActionSkipReasonAccountHeld       ActionSkipReason = "account_held"
+	ActionSkipReasonAlreadyReplied    ActionSkipReason = "already_replied"
+	ActionSkipReasonAutomationChanged ActionSkipReason = "automation_changed"
+	ActionSkipReasonExpired           ActionSkipReason = "expired"
+	ActionSkipReasonRateLimit         ActionSkipReason = "rate_limit"
+	ActionSkipReasonRepeatedText      ActionSkipReason = "repeated_text"
+)
+
+// Valid indicates whether the value is a known member of the ActionSkipReason enum.
+func (e ActionSkipReason) Valid() bool {
+	switch e {
+	case ActionSkipReasonAccountHeld:
+		return true
+	case ActionSkipReasonAlreadyReplied:
+		return true
+	case ActionSkipReasonAutomationChanged:
+		return true
+	case ActionSkipReasonExpired:
+		return true
+	case ActionSkipReasonRateLimit:
+		return true
+	case ActionSkipReasonRepeatedText:
 		return true
 	default:
 		return false
@@ -249,6 +285,54 @@ func (e AdTargetingType) Valid() bool {
 	case AdTargetingLocation:
 		return true
 	case AdTargetingTopic:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AutomationSendingReason.
+const (
+	AutomationSendingReasonMessagingRestricted AutomationSendingReason = "messaging_restricted"
+	AutomationSendingReasonPlatformBlock       AutomationSendingReason = "platform_block"
+	AutomationSendingReasonPlatformLimit       AutomationSendingReason = "platform_limit"
+	AutomationSendingReasonRecentBlock         AutomationSendingReason = "recent_block"
+	AutomationSendingReasonVolume              AutomationSendingReason = "volume"
+)
+
+// Valid indicates whether the value is a known member of the AutomationSendingReason enum.
+func (e AutomationSendingReason) Valid() bool {
+	switch e {
+	case AutomationSendingReasonMessagingRestricted:
+		return true
+	case AutomationSendingReasonPlatformBlock:
+		return true
+	case AutomationSendingReasonPlatformLimit:
+		return true
+	case AutomationSendingReasonRecentBlock:
+		return true
+	case AutomationSendingReasonVolume:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AutomationSendingStatus.
+const (
+	AutomationSendingStatusHeld   AutomationSendingStatus = "held"
+	AutomationSendingStatusNormal AutomationSendingStatus = "normal"
+	AutomationSendingStatusSlowed AutomationSendingStatus = "slowed"
+)
+
+// Valid indicates whether the value is a known member of the AutomationSendingStatus enum.
+func (e AutomationSendingStatus) Valid() bool {
+	switch e {
+	case AutomationSendingStatusHeld:
+		return true
+	case AutomationSendingStatusNormal:
+		return true
+	case AutomationSendingStatusSlowed:
 		return true
 	default:
 		return false
@@ -1809,17 +1893,27 @@ type ActionOutcome struct {
 	// Action Example: private_reply
 	Action string `json:"action"`
 
-	// ErrorCode The error code the same API call would have returned
+	// ErrorCode Only with failed. The error code the same API call would have returned
 	//
 	// Example: platform.instagram.private_reply_ineligible
 	ErrorCode *string `json:"error_code,omitempty"`
 
-	// Status Example: sent
+	// SkipReason Only with skipped. rate_limit: many comments arrived in a short time and there was no room for this public reply. repeated_text: every text of the public reply was used too often in a short time, so add more texts. already_replied: another automation already replied to this comment in public. account_held: the platform had stopped sending from the account. expired: a private reply or DM could not be sent in the time it may wait. automation_changed: the automation was paused, or the step or action removed, while it waited
+	//
+	// Example: rate_limit
+	SkipReason *ActionSkipReason `json:"skip_reason,omitempty"`
+
+	// Status sent: carried out. failed: refused with an error, see error_code. waiting: will be sent later, then changes to sent, failed or skipped. A public reply waits up to 15 minutes, a private reply up to 24 hours, a DM up to 23. skipped: will not be sent, because of a limit or a change to the automation, see skip_reason
+	//
+	// Example: sent
 	Status ActionOutcomeStatus `json:"status"`
 }
 
 // ActionOutcomeStatus defines model for ActionOutcomeStatus.
 type ActionOutcomeStatus string
+
+// ActionSkipReason defines model for ActionSkipReason.
+type ActionSkipReason string
 
 // ActionType defines model for ActionType.
 type ActionType string
@@ -2845,14 +2939,20 @@ type Automation struct {
 	// Name Example: Send the link
 	Name string `json:"name"`
 
-	// OncePerPerson Reach each person at most once. A run in which every action failed does not count
+	// OncePerPerson Reach each person at most once. A run in which nothing was sent and nothing is waiting does not count
 	OncePerPerson bool `json:"once_per_person"`
 
 	// PostIds Up to 100 platform post ids, each 1 to 100 characters, a comment must be on. Omitted means every post. Comment trigger only
 	PostIds *[]string `json:"post_ids,omitempty"`
 
+	// Sending Whether the account can send at its normal pace right now
+	Sending AutomationSending `json:"sending"`
+
 	// SentCount Actions carried out successfully
 	SentCount int `json:"sent_count"`
+
+	// SkippedCount Actions not sent because of a limit or a change to the automation
+	SkippedCount int `json:"skipped_count"`
 
 	// Status Example: active
 	Status AutomationStatus `json:"status"`
@@ -2865,6 +2965,9 @@ type Automation struct {
 	// Example: comment
 	Trigger   AutomationTrigger `json:"trigger"`
 	UpdatedAt time.Time         `json:"updated_at"`
+
+	// WaitingCount Actions waiting right now. Each will be sent, fail or be skipped later
+	WaitingCount int `json:"waiting_count"`
 }
 
 // AutomationListResponse defines model for AutomationListResponse.
@@ -2872,6 +2975,30 @@ type AutomationListResponse struct {
 	Count int          `json:"count"`
 	Data  []Automation `json:"data"`
 }
+
+// AutomationSending defines model for AutomationSending.
+type AutomationSending struct {
+	// Reason Omitted when status is normal. For held, platform_block: Meta blocked the account for a time and nothing is sent. platform_limit: Meta's own rate limit was reached and nothing is sent. messaging_restricted: Meta stopped private replies and DMs, which can last weeks, while public replies go on. For slowed, recent_block: Meta blocked the account a short time ago, so public replies are accepted at a slower pace. volume: many comments or messages arrived in a short time
+	//
+	// Example: platform_block
+	Reason *AutomationSendingReason `json:"reason,omitempty"`
+
+	// Status normal: actions are sent as usual. slowed: some public replies are spread out or skipped, and other actions may wait. held: the platform stopped sending from the account, reason says what is stopped
+	//
+	// Example: held
+	Status AutomationSendingStatus `json:"status"`
+
+	// Until When the state named by reason ends. For messaging_restricted it is the date Meta named, or when sending is tried next if Meta named none, and it can move later. Omitted for volume and when status is normal
+	//
+	// Example: 2026-12-24T18:00:00Z
+	Until *time.Time `json:"until,omitempty"`
+}
+
+// AutomationSendingReason defines model for AutomationSendingReason.
+type AutomationSendingReason string
+
+// AutomationSendingStatus defines model for AutomationSendingStatus.
+type AutomationSendingStatus string
 
 // AutomationStatus defines model for AutomationStatus.
 type AutomationStatus string
@@ -3230,7 +3357,7 @@ type CreateAutomationParams struct {
 	// Example: Send the link
 	Name string `json:"name"`
 
-	// OncePerPerson Reach each person at most once. A run in which every action failed does not count. Defaults to false
+	// OncePerPerson Reach each person at most once. A run in which nothing was sent and nothing is waiting does not count. Defaults to false
 	OncePerPerson *bool `json:"once_per_person,omitempty"`
 
 	// PostIds Up to 100 platform post ids, each 1 to 100 characters, a comment must be on. Omitted means every post. Comment trigger only
@@ -7123,7 +7250,7 @@ type TestWebhookRequest struct {
 
 // TextAction defines model for TextAction.
 type TextAction struct {
-	// Texts 1 to 10 variants, each 1 to 1000 characters, or at most 640 for a private_reply or send_dm whose step has buttons; one is picked at random each time
+	// Texts 1 to 10 variants, each 1 to 1000 characters, or at most 640 for a private_reply or send_dm whose step has buttons. A public reply uses the text that has gone unused the longest, a private reply or DM picks one at random. Give each public reply at least 5 different texts, because one text goes out only so often in a short time
 	//
 	// Example: ["Here is the link: https://example.com"]
 	Texts []string `json:"texts"`
@@ -10204,14 +10331,14 @@ type ClientInterface interface {
 
 	// ListAutomations List Automations
 	//
-	// Lists your Automations, newest first. Filter to one account with account_id.
+	// Lists your Automations, newest first, with their counts and the state of the account each one sends from. Filter to one account with account_id.
 	//
 	// Corresponds with GET /automations (the `ListAutomations` operationId).
 	ListAutomations(ctx context.Context, params *ListAutomationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateAutomationWithBody Create an Automation
 	//
-	// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out within seconds, with no code on your side. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
+	// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out with no code on your side, usually within seconds. When many comments or messages arrive in a short time, public replies are spread out and those without room are skipped, while private replies and DMs wait until there is room. Give each reply_comment at least 5 different texts, because one text goes out only so often in a short time. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10220,7 +10347,7 @@ type ClientInterface interface {
 
 	// CreateAutomation Create an Automation
 	//
-	// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out within seconds, with no code on your side. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
+	// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out with no code on your side, usually within seconds. When many comments or messages arrive in a short time, public replies are spread out and those without room are skipped, while private replies and DMs wait until there is room. Give each reply_comment at least 5 different texts, because one text goes out only so often in a short time. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10229,21 +10356,21 @@ type ClientInterface interface {
 
 	// DeleteAutomation Delete an Automation
 	//
-	// Deletes an Automation and its run history. Buttons it already sent stop doing anything.
+	// Deletes an Automation and its run history. Actions that are waiting are not sent, and buttons it already sent stop doing anything.
 	//
 	// Corresponds with DELETE /automations/{automation_id} (the `DeleteAutomation` operationId).
 	DeleteAutomation(ctx context.Context, automationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetAutomation Get an Automation
 	//
-	// Returns one Automation with its fired, sent and failed counts.
+	// Returns one Automation with its counts of runs and of actions sent, failed, skipped and waiting. sending says whether its account can send at its normal pace right now.
 	//
 	// Corresponds with GET /automations/{automation_id} (the `GetAutomation` operationId).
 	GetAutomation(ctx context.Context, automationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateAutomationWithBody Update an Automation
 	//
-	// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
+	// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. Pausing skips the actions that are waiting, and removing a step or an action skips the ones waiting for it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10252,7 +10379,7 @@ type ClientInterface interface {
 
 	// UpdateAutomation Update an Automation
 	//
-	// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
+	// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. Pausing skips the actions that are waiting, and removing a step or an action skips the ones waiting for it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10261,7 +10388,7 @@ type ClientInterface interface {
 
 	// ListAutomationFirings List an Automation's runs
 	//
-	// Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action. A failed action carries the error code the same API call would have returned.
+	// Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action: sent, failed, waiting or skipped. A failed action carries the error code the same API call would have returned, a skipped one its skip_reason. A waiting action is sent later, and its entry then changes to sent, failed or skipped.
 	//
 	// Corresponds with GET /automations/{automation_id}/firings (the `ListAutomationFirings` operationId).
 	ListAutomationFirings(ctx context.Context, automationId string, params *ListAutomationFiringsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -13603,7 +13730,7 @@ func (c *Client) GetAnalyticsOverview(ctx context.Context, params *GetAnalyticsO
 
 // ListAutomations List Automations
 //
-// Lists your Automations, newest first. Filter to one account with account_id.
+// Lists your Automations, newest first, with their counts and the state of the account each one sends from. Filter to one account with account_id.
 //
 // Corresponds with GET /automations (the `ListAutomations` operationId).
 func (c *Client) ListAutomations(ctx context.Context, params *ListAutomationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13620,7 +13747,7 @@ func (c *Client) ListAutomations(ctx context.Context, params *ListAutomationsPar
 
 // CreateAutomationWithBody Create an Automation
 //
-// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out within seconds, with no code on your side. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
+// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out with no code on your side, usually within seconds. When many comments or messages arrive in a short time, public replies are spread out and those without room are skipped, while private replies and DMs wait until there is room. Give each reply_comment at least 5 different texts, because one text goes out only so often in a short time. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13639,7 +13766,7 @@ func (c *Client) CreateAutomationWithBody(ctx context.Context, contentType strin
 
 // CreateAutomation Create an Automation
 //
-// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out within seconds, with no code on your side. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
+// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out with no code on your side, usually within seconds. When many comments or messages arrive in a short time, public replies are spread out and those without room are skipped, while private replies and DMs wait until there is room. Give each reply_comment at least 5 different texts, because one text goes out only so often in a short time. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13658,7 +13785,7 @@ func (c *Client) CreateAutomation(ctx context.Context, body CreateAutomationJSON
 
 // DeleteAutomation Delete an Automation
 //
-// Deletes an Automation and its run history. Buttons it already sent stop doing anything.
+// Deletes an Automation and its run history. Actions that are waiting are not sent, and buttons it already sent stop doing anything.
 //
 // Corresponds with DELETE /automations/{automation_id} (the `DeleteAutomation` operationId).
 func (c *Client) DeleteAutomation(ctx context.Context, automationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13675,7 +13802,7 @@ func (c *Client) DeleteAutomation(ctx context.Context, automationId string, reqE
 
 // GetAutomation Get an Automation
 //
-// Returns one Automation with its fired, sent and failed counts.
+// Returns one Automation with its counts of runs and of actions sent, failed, skipped and waiting. sending says whether its account can send at its normal pace right now.
 //
 // Corresponds with GET /automations/{automation_id} (the `GetAutomation` operationId).
 func (c *Client) GetAutomation(ctx context.Context, automationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13692,7 +13819,7 @@ func (c *Client) GetAutomation(ctx context.Context, automationId string, reqEdit
 
 // UpdateAutomationWithBody Update an Automation
 //
-// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
+// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. Pausing skips the actions that are waiting, and removing a step or an action skips the ones waiting for it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13711,7 +13838,7 @@ func (c *Client) UpdateAutomationWithBody(ctx context.Context, automationId stri
 
 // UpdateAutomation Update an Automation
 //
-// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
+// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. Pausing skips the actions that are waiting, and removing a step or an action skips the ones waiting for it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13730,7 +13857,7 @@ func (c *Client) UpdateAutomation(ctx context.Context, automationId string, body
 
 // ListAutomationFirings List an Automation's runs
 //
-// Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action. A failed action carries the error code the same API call would have returned.
+// Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action: sent, failed, waiting or skipped. A failed action carries the error code the same API call would have returned, a skipped one its skip_reason. A waiting action is sent later, and its entry then changes to sent, failed or skipped.
 //
 // Corresponds with GET /automations/{automation_id}/firings (the `ListAutomationFirings` operationId).
 func (c *Client) ListAutomationFirings(ctx context.Context, automationId string, params *ListAutomationFiringsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -29960,7 +30087,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListAutomationsWithResponse List Automations
 	//
-	// Lists your Automations, newest first. Filter to one account with account_id.
+	// Lists your Automations, newest first, with their counts and the state of the account each one sends from. Filter to one account with account_id.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -29969,7 +30096,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateAutomationWithBodyWithResponse Create an Automation
 	//
-	// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out within seconds, with no code on your side. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
+	// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out with no code on your side, usually within seconds. When many comments or messages arrive in a short time, public replies are spread out and those without room are skipped, while private replies and DMs wait until there is room. Give each reply_comment at least 5 different texts, because one text goes out only so often in a short time. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29978,7 +30105,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateAutomationWithResponse Create an Automation
 	//
-	// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out within seconds, with no code on your side. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
+	// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out with no code on your side, usually within seconds. When many comments or messages arrive in a short time, public replies are spread out and those without room are skipped, while private replies and DMs wait until there is room. Give each reply_comment at least 5 different texts, because one text goes out only so often in a short time. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29987,7 +30114,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteAutomationWithResponse Delete an Automation
 	//
-	// Deletes an Automation and its run history. Buttons it already sent stop doing anything.
+	// Deletes an Automation and its run history. Actions that are waiting are not sent, and buttons it already sent stop doing anything.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -29996,7 +30123,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAutomationWithResponse Get an Automation
 	//
-	// Returns one Automation with its fired, sent and failed counts.
+	// Returns one Automation with its counts of runs and of actions sent, failed, skipped and waiting. sending says whether its account can send at its normal pace right now.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -30005,7 +30132,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAutomationWithBodyWithResponse Update an Automation
 	//
-	// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
+	// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. Pausing skips the actions that are waiting, and removing a step or an action skips the ones waiting for it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30014,7 +30141,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAutomationWithResponse Update an Automation
 	//
-	// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
+	// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. Pausing skips the actions that are waiting, and removing a step or an action skips the ones waiting for it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30023,7 +30150,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListAutomationFiringsWithResponse List an Automation's runs
 	//
-	// Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action. A failed action carries the error code the same API call would have returned.
+	// Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action: sent, failed, waiting or skipped. A failed action carries the error code the same API call would have returned, a skipped one its skip_reason. A waiting action is sent later, and its entry then changes to sent, failed or skipped.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -48667,7 +48794,7 @@ func (c *ClientWithResponses) GetAnalyticsOverviewWithResponse(ctx context.Conte
 
 // ListAutomationsWithResponse List Automations
 //
-// Lists your Automations, newest first. Filter to one account with account_id.
+// Lists your Automations, newest first, with their counts and the state of the account each one sends from. Filter to one account with account_id.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -48682,7 +48809,7 @@ func (c *ClientWithResponses) ListAutomationsWithResponse(ctx context.Context, p
 
 // CreateAutomationWithBodyWithResponse Create an Automation
 //
-// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out within seconds, with no code on your side. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
+// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out with no code on your side, usually within seconds. When many comments or messages arrive in a short time, public replies are spread out and those without room are skipped, while private replies and DMs wait until there is room. Give each reply_comment at least 5 different texts, because one text goes out only so often in a short time. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48697,7 +48824,7 @@ func (c *ClientWithResponses) CreateAutomationWithBodyWithResponse(ctx context.C
 
 // CreateAutomationWithResponse Create an Automation
 //
-// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out within seconds, with no code on your side. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
+// Creates an Automation on an Instagram or Facebook account. When a comment or DM on the account matches its filters, its actions are carried out with no code on your side, usually within seconds. When many comments or messages arrive in a short time, public replies are spread out and those without room are skipped, while private replies and DMs wait until there is room. Give each reply_comment at least 5 different texts, because one text goes out only so often in a short time. Each action costs what the same API call costs: reply_comment and send_dm cost 1 credit, private_reply and hide_comment are free. The first step's actions depend on the trigger: a comment trigger allows hide_comment, reply_comment and private_reply; a dm trigger allows send_dm. Steps after start run when the person taps one of your postback buttons, and may only send DMs. An account holds at most 50 Automations. Comments and messages sent by the account itself never trigger it; on Facebook that is the Page, so a Page admin commenting from their personal profile does trigger it. A dm Automation answers the same person at most 5 times an hour. Besides automations:write, a scoped key needs the scope each action's own API call needs: inbox:write for hide_comment, reply_comment and private_reply, dms:send for send_dm. Send follow_gate instead of steps to build a Follow gate: the commenter gets a private reply with a button, and a tap sends the link if they follow the account, otherwise a follow-first message with a button to try again. Instagram only.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48712,7 +48839,7 @@ func (c *ClientWithResponses) CreateAutomationWithResponse(ctx context.Context, 
 
 // DeleteAutomationWithResponse Delete an Automation
 //
-// Deletes an Automation and its run history. Buttons it already sent stop doing anything.
+// Deletes an Automation and its run history. Actions that are waiting are not sent, and buttons it already sent stop doing anything.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -48727,7 +48854,7 @@ func (c *ClientWithResponses) DeleteAutomationWithResponse(ctx context.Context, 
 
 // GetAutomationWithResponse Get an Automation
 //
-// Returns one Automation with its fired, sent and failed counts.
+// Returns one Automation with its counts of runs and of actions sent, failed, skipped and waiting. sending says whether its account can send at its normal pace right now.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -48742,7 +48869,7 @@ func (c *ClientWithResponses) GetAutomationWithResponse(ctx context.Context, aut
 
 // UpdateAutomationWithBodyWithResponse Update an Automation
 //
-// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
+// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. Pausing skips the actions that are waiting, and removing a step or an action skips the ones waiting for it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48757,7 +48884,7 @@ func (c *ClientWithResponses) UpdateAutomationWithBodyWithResponse(ctx context.C
 
 // UpdateAutomationWithResponse Update an Automation
 //
-// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
+// Updates the fields you send and keeps the rest. Set status to paused to stop the Automation and to active to resume it. Pausing skips the actions that are waiting, and removing a step or an action skips the ones waiting for it. steps replaces the whole list. Changed steps or post_ids must meet the same rules as creation. Renaming or pausing needs only automations:write; resuming, or changing steps, post_ids or once_per_person, also needs each action's own scope.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48772,7 +48899,7 @@ func (c *ClientWithResponses) UpdateAutomationWithResponse(ctx context.Context, 
 
 // ListAutomationFiringsWithResponse List an Automation's runs
 //
-// Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action. A failed action carries the error code the same API call would have returned.
+// Lists the Automation's runs from the last 30 days, newest first, with the outcome of each action: sent, failed, waiting or skipped. A failed action carries the error code the same API call would have returned, a skipped one its skip_reason. A waiting action is sent later, and its entry then changes to sent, failed or skipped.
 //
 // Returns a wrapper object for the known response body format(s).
 //
