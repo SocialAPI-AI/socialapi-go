@@ -1155,6 +1155,60 @@ func (e TargetDeleteOutcome) Valid() bool {
 	}
 }
 
+// Defines values for TwitterArticleBlockType.
+const (
+	ArticleAtomic        TwitterArticleBlockType = "atomic"
+	ArticleBlockquote    TwitterArticleBlockType = "blockquote"
+	ArticleHeaderOne     TwitterArticleBlockType = "header-one"
+	ArticleHeaderTwo     TwitterArticleBlockType = "header-two"
+	ArticleOrderedItem   TwitterArticleBlockType = "ordered-list-item"
+	ArticleParagraph     TwitterArticleBlockType = "unstyled"
+	ArticleUnorderedItem TwitterArticleBlockType = "unordered-list-item"
+)
+
+// Valid indicates whether the value is a known member of the TwitterArticleBlockType enum.
+func (e TwitterArticleBlockType) Valid() bool {
+	switch e {
+	case ArticleAtomic:
+		return true
+	case ArticleBlockquote:
+		return true
+	case ArticleHeaderOne:
+		return true
+	case ArticleHeaderTwo:
+		return true
+	case ArticleOrderedItem:
+		return true
+	case ArticleParagraph:
+		return true
+	case ArticleUnorderedItem:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TwitterArticleStyle.
+const (
+	ArticleBold          TwitterArticleStyle = "bold"
+	ArticleItalic        TwitterArticleStyle = "italic"
+	ArticleStrikethrough TwitterArticleStyle = "strikethrough"
+)
+
+// Valid indicates whether the value is a known member of the TwitterArticleStyle enum.
+func (e TwitterArticleStyle) Valid() bool {
+	switch e {
+	case ArticleBold:
+		return true
+	case ArticleItalic:
+		return true
+	case ArticleStrikethrough:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WebhookEventType.
 const (
 	WebhookEventAccountConnected    WebhookEventType = "account.connected"
@@ -1182,6 +1236,7 @@ const (
 	WebhookEventPostScheduled       WebhookEventType = "post.scheduled"
 	WebhookEventPostUnpublished     WebhookEventType = "post.unpublished"
 	WebhookEventPostUpdated         WebhookEventType = "post.updated"
+	WebhookEventRepostReceived      WebhookEventType = "repost.received"
 	WebhookEventReviewReceived      WebhookEventType = "review.received"
 	WebhookEventReviewUpdated       WebhookEventType = "review.updated"
 )
@@ -1238,6 +1293,8 @@ func (e WebhookEventType) Valid() bool {
 	case WebhookEventPostUnpublished:
 		return true
 	case WebhookEventPostUpdated:
+		return true
+	case WebhookEventRepostReceived:
 		return true
 	case WebhookEventReviewReceived:
 		return true
@@ -1577,16 +1634,16 @@ func (e GetAdInsightsParamsLevel) Valid() bool {
 
 // Defines values for GetAdInsightsParamsGranularity.
 const (
-	Day   GetAdInsightsParamsGranularity = "day"
-	Total GetAdInsightsParamsGranularity = "total"
+	GetAdInsightsParamsGranularityDay   GetAdInsightsParamsGranularity = "day"
+	GetAdInsightsParamsGranularityTotal GetAdInsightsParamsGranularity = "total"
 )
 
 // Valid indicates whether the value is a known member of the GetAdInsightsParamsGranularity enum.
 func (e GetAdInsightsParamsGranularity) Valid() bool {
 	switch e {
-	case Day:
+	case GetAdInsightsParamsGranularityDay:
 		return true
-	case Total:
+	case GetAdInsightsParamsGranularityTotal:
 		return true
 	default:
 		return false
@@ -1686,6 +1743,27 @@ func (e ListTiktokSoundsParamsDateRange) Valid() bool {
 	}
 }
 
+// Defines values for CountTwitterPostsParamsGranularity.
+const (
+	CountTwitterPostsParamsGranularityDay    CountTwitterPostsParamsGranularity = "day"
+	CountTwitterPostsParamsGranularityHour   CountTwitterPostsParamsGranularity = "hour"
+	CountTwitterPostsParamsGranularityMinute CountTwitterPostsParamsGranularity = "minute"
+)
+
+// Valid indicates whether the value is a known member of the CountTwitterPostsParamsGranularity enum.
+func (e CountTwitterPostsParamsGranularity) Valid() bool {
+	switch e {
+	case CountTwitterPostsParamsGranularityDay:
+		return true
+	case CountTwitterPostsParamsGranularityHour:
+		return true
+	case CountTwitterPostsParamsGranularityMinute:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ImportPostsParamsDryRun.
 const (
 	False ImportPostsParamsDryRun = "false"
@@ -1719,6 +1797,11 @@ type Account struct {
 
 	// EffectivePermissions [always] The permissions this account can use right now: the requested permissions the platform supports, minus any the platform did not grant or has since refused. Uses the same names as permissions. An empty list when none apply
 	EffectivePermissions *[]string `json:"effective_permissions"`
+
+	// ExtraPermissions ExtraPermissions is present on X accounts only: the extra permissions this account holds, out of bookmarks, followers, likes, lists, mutes and spaces. An empty list when it holds none. To add one, connect the account again and name it in extra_permissions.
+	//
+	// Example: ["bookmarks"]
+	ExtraPermissions *[]string `json:"extra_permissions,omitempty"`
 
 	// Id [always]
 	//
@@ -1762,6 +1845,11 @@ type Account struct {
 
 	// ProfilePictureUrl [optional] Profile picture URL
 	ProfilePictureUrl *string `json:"profile_picture_url,omitempty"`
+
+	// RealtimeEventsEnabled RealtimeEventsEnabled is present on X accounts only: whether replies, mentions, quotes, reposts and messages reach you as they happen. Off by default. X bills your own X app $0.005 per reply, mention, quote or repost and $0.010 per message received, so turn it on with PATCH /v1/accounts/{account_id} only if you accept that cost.
+	//
+	// Example: false
+	RealtimeEventsEnabled *bool `json:"realtime_events_enabled,omitempty"`
 
 	// ReconnectReason [optional] Human-readable reason; only set when Status == "reconnect_required"
 	ReconnectReason *string `json:"reconnect_reason,omitempty"`
@@ -2709,6 +2797,17 @@ type AddGoogleManagerRequest struct {
 	Email string `json:"email"`
 }
 
+// AddTwitterBookmarkRequest defines model for AddTwitterBookmarkRequest.
+type AddTwitterBookmarkRequest struct {
+	// FolderId Bookmark folder to add the post to.
+	//
+	// Example: 1868123456789012345
+	FolderId *string `json:"folder_id,omitempty"`
+
+	// PostId Example: 1901234567890123456
+	PostId string `json:"post_id"`
+}
+
 // AdsResponse defines model for AdsResponse.
 type AdsResponse struct {
 	Data       []Ad           `json:"data"`
@@ -3224,6 +3323,11 @@ type ConnectRequest struct {
 	// Example: b_01HZ9X3Q4R5M6N7P8V2K0W1J
 	BrandId *string `json:"brand_id,omitempty"`
 
+	// ExtraPermissions ExtraPermissions are X permissions to request on top of permissions. Platform twitter only. They are requested only when you name them here, and a reconnect keeps the ones the account already holds. Valid values: bookmarks, lists, mutes, followers, likes, spaces.
+	//
+	// Example: ["bookmarks","lists"]
+	ExtraPermissions *[]string `json:"extra_permissions,omitempty"`
+
 	// ManagerEmail Email address of a person to invite as a manager of the Google Business Profile once it is connected. Platform google only. The Google login that connects must be an owner of the profile. A refused invitation does not fail the connection: read the result in manager_invite.
 	//
 	// Example: jane@agency.example
@@ -3289,7 +3393,9 @@ type ConversationCapabilities struct {
 	// Example: 10
 	MaxAttachments int `json:"max_attachments"`
 
-	// MaxTextLength Example: 1000
+	// MaxTextLength MaxTextLength is 0 when the platform encrypts the conversation, so it cannot be answered here.
+	//
+	// Example: 1000
 	MaxTextLength int `json:"max_text_length"`
 
 	// ReactionEmojis ReactionEmojis lists the only emojis the platform accepts as a reaction. Null when any single emoji works.
@@ -3469,7 +3575,7 @@ type CreateKeyResponse struct {
 
 // CreatePostRequest defines model for CreatePostRequest.
 type CreatePostRequest struct {
-	// FirstComment FirstComment is auto-posted as the first comment after publishing (Instagram, Facebook, YouTube). Ignored by every other platform, and by Facebook Page Stories.
+	// FirstComment FirstComment is auto-posted as the first comment after publishing (Instagram, Facebook, YouTube, X). Ignored by every other platform, and by Facebook Page Stories. On X it is a reply to the post, at most 280 characters, and X bills it to your X app as a second post.
 	//
 	// Example: Follow us for more updates!
 	FirstComment *string `json:"first_comment,omitempty"`
@@ -3580,6 +3686,24 @@ type CreateSavedReplyParams struct {
 	Title string `json:"title"`
 }
 
+// CreateTwitterListRequest defines model for CreateTwitterListRequest.
+type CreateTwitterListRequest struct {
+	// Description At most 100 characters.
+	//
+	// Example: Reporters who cover our launches
+	Description *string `json:"description,omitempty"`
+
+	// Name 1 to 25 characters.
+	//
+	// Example: Tech reporters
+	Name string `json:"name"`
+
+	// Private True to hide the List from everyone but its owner.
+	//
+	// Example: false
+	Private *bool `json:"private,omitempty"`
+}
+
 // CreateWebhookRequest defines model for CreateWebhookRequest.
 type CreateWebhookRequest struct {
 	// Events Events is the list of event types to subscribe to.
@@ -3638,7 +3762,7 @@ type CreatorInfoResponse struct {
 // DMAttachmentInput defines model for DMAttachmentInput.
 type DMAttachmentInput struct {
 	// Caption Caption is text shown with this attachment instead of as a separate message.
-	// Supported on WhatsApp (not on audio) and Telegram; ignored on platforms whose
+	// Supported on WhatsApp (not on audio), Telegram and X; ignored on platforms whose
 	// Send API has no caption, where an attachment is always a bare bubble.
 	//
 	// Example: The damaged panel
@@ -4842,11 +4966,14 @@ type InboxConversation struct {
 	AccountId string `json:"account_id"`
 
 	// Capabilities Capabilities is what you can send and do in this conversation.
-	Capabilities  ConversationCapabilities `json:"capabilities"`
-	CreatedAt     time.Time                `json:"created_at"`
-	Id            string                   `json:"id"`
-	LastMessage   string                   `json:"last_message"`
-	LastMessageAt *time.Time               `json:"last_message_at"`
+	Capabilities ConversationCapabilities `json:"capabilities"`
+	CreatedAt    time.Time                `json:"created_at"`
+
+	// Encrypted Encrypted is true for an X conversation that X encrypts: read and answer it in X. It is false for every other conversation.
+	Encrypted     bool       `json:"encrypted"`
+	Id            string     `json:"id"`
+	LastMessage   string     `json:"last_message"`
+	LastMessageAt *time.Time `json:"last_message_at"`
 
 	// LastMessageAttachment LastMessageAttachment is the first attachment of the latest message, or null when that message has none.
 	LastMessageAttachment *LastMessageAttachment `json:"last_message_attachment"`
@@ -5011,7 +5138,7 @@ type Interaction struct {
 	// Content [always] Text may be empty for attachment-only or referral interactions
 	Content Content `json:"content"`
 
-	// ConversationId [optional] SocialAPI.ai conversation ID; set on Facebook, Instagram, WhatsApp and Telegram DMs that belong to a conversation
+	// ConversationId [optional] SocialAPI.ai conversation ID; set on Facebook, Instagram, WhatsApp, Telegram and X DMs that belong to a conversation
 	//
 	// Example: 550e8400-e29b-41d4-a716-446655440000
 	ConversationId *string `json:"conversation_id,omitempty"`
@@ -5039,7 +5166,7 @@ type Interaction struct {
 	// Example: instagram
 	Platform Platform `json:"platform"`
 
-	// PlatformId [optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook and WhatsApp dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI.ai interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
+	// PlatformId [optional] Platform-native message id, byte-identical to the platform_id of the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Set on Instagram, Facebook, WhatsApp and X dm.received and dm.sent, on Telegram dm.received, and on Instagram and Facebook dm.postback, so a delivered event can be joined to a message from that endpoint: id is a SocialAPI.ai interaction id, which the messages endpoint does not return, so without this the two carry no field in common. Empty for dm.referral, which has no platform message id.
 	//
 	// Example: m_AbCdEf123
 	PlatformId *string `json:"platform_id,omitempty"`
@@ -5059,7 +5186,7 @@ type Interaction struct {
 	// Example: 2026-02-15T14:30:00Z
 	ReceivedAt time.Time `json:"received_at"`
 
-	// Recipient [platform: instagram, facebook, whatsapp] Non-nil for echo/sent DM events; nil for all other interaction types
+	// Recipient [platform: instagram, facebook, whatsapp, twitter] The person or account a sent DM went to. Set on dm.sent events, absent on the other interactions
 	Recipient *Author `json:"recipient,omitempty"`
 
 	// ReplyTo [platform: telegram, instagram, facebook] The earlier message this DM replies to; same value as reply_to on the matching row from GET /v1/inbox/conversations/{conversation_id}/messages. Absent when the DM is not a reply
@@ -5347,6 +5474,9 @@ type MediaConstraints struct {
 
 	// MaxDocumentSizeBytes Largest document the platform accepts, in bytes.
 	MaxDocumentSizeBytes *int `json:"max_document_size_bytes,omitempty"`
+
+	// MaxGifSizeBytes Largest animated GIF the platform accepts, in bytes. Present when it differs from max_image_size_bytes.
+	MaxGifSizeBytes *int `json:"max_gif_size_bytes,omitempty"`
 
 	// MaxImageSizeBytes 0 = not supported
 	MaxImageSizeBytes *int `json:"max_image_size_bytes,omitempty"`
@@ -6185,25 +6315,25 @@ type Post struct {
 	// Caption [always] Post text body; may be empty for media-only posts
 	Caption string `json:"caption"`
 
-	// CommentsCount [platform: instagram, facebook, tiktok, linkedin] Zero on other platforms
+	// CommentsCount [platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
 	CommentsCount int `json:"comments_count"`
 
 	// Id [always] Platform-native post/video/media ID
 	Id string `json:"id"`
 
-	// LikeCount [platform: instagram, facebook, tiktok, linkedin] Zero on other platforms
+	// LikeCount [platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
 	LikeCount int `json:"like_count"`
 
-	// MediaType [platform: instagram, facebook, threads, tiktok, youtube] Empty on linkedin and google
+	// MediaType [platform: instagram, facebook, threads, tiktok, youtube, twitter] Empty on linkedin and google
 	MediaType *string `json:"media_type,omitempty"`
 
-	// MediaUrl [platform: instagram, tiktok, youtube] Cover image or media URL; empty on facebook, threads, linkedin, google
+	// MediaUrl [platform: instagram, tiktok, youtube, twitter] Cover image or media URL; empty on facebook, threads, linkedin, google
 	MediaUrl *string `json:"media_url,omitempty"`
 
 	// Metadata [optional] Platform-specific keys; facebook sets "page_id" and "page_name"
 	Metadata *map[string]interface{} `json:"metadata,omitempty"`
 
-	// Permalink [platform: instagram, facebook, threads, tiktok, youtube, google, linkedin]
+	// Permalink [platform: instagram, facebook, threads, tiktok, youtube, google, linkedin, twitter]
 	Permalink string `json:"permalink"`
 
 	// Platform [always]
@@ -6215,7 +6345,7 @@ type Post struct {
 	// Settings [platform: instagram, facebook] Settings the platform reports for the post
 	Settings *PostSettings `json:"settings,omitempty"`
 
-	// SharesCount [platform: facebook, linkedin] Zero on other platforms
+	// SharesCount [platform: facebook, linkedin, twitter] Zero on other platforms. On X this counts the reposts
 	SharesCount int `json:"shares_count"`
 
 	// Timestamp [always]
@@ -6292,6 +6422,9 @@ type PostResponse struct {
 
 	// ScheduledAt Example: 2026-04-01T10:00:00Z
 	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
+
+	// Segments The posts that follow this one in its thread, in order. Absent when the post has no thread. Send the list back in segments to keep the thread as it is.
+	Segments *[]SegmentResponse `json:"segments,omitempty"`
 
 	// Status Example: published
 	Status  PostStatus            `json:"status"`
@@ -6444,6 +6577,11 @@ type PostTargetMetricsResponse struct {
 	// Likes Example: 142
 	Likes int `json:"likes"`
 
+	// LinkClicks Clicks on links in the post.
+	//
+	// Example: 21
+	LinkClicks *int `json:"link_clicks,omitempty"`
+
 	// ProfileActions Actions taken on the account's profile after visiting it from the post. website_clicks, calls, directions, emails and texts break it down.
 	//
 	// Example: 15
@@ -6484,6 +6622,11 @@ type PostTargetMetricsResponse struct {
 	//
 	// Example: 37888000
 	TotalWatchTimeMs *int `json:"total_watch_time_ms,omitempty"`
+
+	// VideoViews Views of the video in the post. X counts the views of every post that contains the video.
+	//
+	// Example: 1500
+	VideoViews *int `json:"video_views,omitempty"`
 
 	// Views Times the post was shown or played.
 	//
@@ -6561,6 +6704,57 @@ type PostTargetStatus string
 
 // PostVisibility defines model for PostVisibility.
 type PostVisibility string
+
+// PostWithAuthor defines model for PostWithAuthor.
+type PostWithAuthor struct {
+	// AccountId [always]
+	AccountId string `json:"account_id"`
+
+	// Author Who wrote the post. When X does not send the author's profile, only id is set.
+	Author Author `json:"author"`
+
+	// Caption [always] Post text body; may be empty for media-only posts
+	Caption string `json:"caption"`
+
+	// CommentsCount [platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
+	CommentsCount int `json:"comments_count"`
+
+	// Id [always] Platform-native post/video/media ID
+	Id string `json:"id"`
+
+	// LikeCount [platform: instagram, facebook, tiktok, linkedin, twitter] Zero on other platforms
+	LikeCount int `json:"like_count"`
+
+	// MediaType [platform: instagram, facebook, threads, tiktok, youtube, twitter] Empty on linkedin and google
+	MediaType *string `json:"media_type,omitempty"`
+
+	// MediaUrl [platform: instagram, tiktok, youtube, twitter] Cover image or media URL; empty on facebook, threads, linkedin, google
+	MediaUrl *string `json:"media_url,omitempty"`
+
+	// Metadata [optional] Platform-specific keys; facebook sets "page_id" and "page_name"
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Permalink [platform: instagram, facebook, threads, tiktok, youtube, google, linkedin, twitter]
+	Permalink string `json:"permalink"`
+
+	// Platform [always]
+	Platform Platform `json:"platform"`
+
+	// PlatformMedia [platform: instagram, facebook] Every image and video on the post, carousel slides or album photos in order
+	PlatformMedia *[]PlatformMediaItem `json:"platform_media,omitempty"`
+
+	// Settings [platform: instagram, facebook] Settings the platform reports for the post
+	Settings *PostSettings `json:"settings,omitempty"`
+
+	// SharesCount [platform: facebook, linkedin, twitter] Zero on other platforms. On X this counts the reposts
+	SharesCount int `json:"shares_count"`
+
+	// Timestamp [always]
+	Timestamp time.Time `json:"timestamp"`
+
+	// ViewCount [platform: youtube, tiktok, twitter] Zero on other platforms. On X this is the post's impressions
+	ViewCount int `json:"view_count"`
+}
 
 // PostsListResponse defines model for PostsListResponse.
 type PostsListResponse struct {
@@ -6907,7 +7101,7 @@ type SchedulingConstraints struct {
 type SegmentRequest struct {
 	// Media Media is the ordered, agnostic media list. Each item is a url, a media_id,
 	// or a platform_attachment_id; order and mixing are preserved. Supersedes media_ids.
-	// Currently ignored: X drops segment media, and Threads chaining is temporarily unavailable.
+	// Each post of an X thread takes the same media as a single X post: up to 20 photos, or one GIF or video.
 	Media *[]MediaInput `json:"media,omitempty"`
 
 	// MediaIds MediaIDs attach media to this segment.
@@ -6918,6 +7112,17 @@ type SegmentRequest struct {
 	// Text Text is the post body for this segment. Required.
 	//
 	// Example: And here's the second post in the thread.
+	Text string `json:"text"`
+}
+
+// SegmentResponse defines model for SegmentResponse.
+type SegmentResponse struct {
+	Media *[]MediaInput `json:"media,omitempty"`
+
+	// MediaIds Deprecated: use media.
+	MediaIds *[]string `json:"media_ids,omitempty"`
+
+	// Text Example: And here's the second post in the thread.
 	Text string `json:"text"`
 }
 
@@ -7192,7 +7397,7 @@ type TargetRequest struct {
 	// Example: 8828
 	BoardId *string `json:"board_id,omitempty"`
 
-	// FirstComment FirstComment overrides the post-level first comment for this target.
+	// FirstComment FirstComment overrides the post-level first comment for this target. On X it is a reply to the post, and X bills it to your X app as a second post.
 	FirstComment *string `json:"first_comment,omitempty"`
 
 	// Media Media is the ordered, agnostic media list. Each item is a url, a media_id,
@@ -7436,6 +7641,414 @@ type TikTokSoundsResponse struct {
 	Genre string `json:"genre"`
 }
 
+// TwitterArticle defines model for TwitterArticle.
+type TwitterArticle struct {
+	// Id Send it to the publish endpoint.
+	//
+	// Example: 1899900000000000001
+	Id string `json:"id"`
+
+	// Title Example: What changed in our July release
+	Title string `json:"title"`
+}
+
+// TwitterArticleBlock defines model for TwitterArticleBlock.
+type TwitterArticleBlock struct {
+	// Data Extra block data, as X documents it: https://docs.x.com/x-api/articles/introduction
+	Data *map[string]interface{} `json:"data,omitempty"`
+
+	// EntityRanges The parts of the text that refer to an entry of entities.
+	EntityRanges *[]TwitterArticleEntityRange `json:"entity_ranges,omitempty"`
+
+	// InlineStyleRanges The parts of the text shown in bold, italic or strikethrough.
+	InlineStyleRanges *[]TwitterArticleStyleRange `json:"inline_style_ranges,omitempty"`
+	Key               *string                     `json:"key,omitempty"`
+
+	// Text The text of the block.
+	//
+	// Example: We shipped three things this month.
+	Text string `json:"text"`
+
+	// Type atomic is a block that holds an entity, such as an image or a divider, instead of text.
+	//
+	// Example: unstyled
+	Type TwitterArticleBlockType `json:"type"`
+}
+
+// TwitterArticleBlockType defines model for TwitterArticleBlockType.
+type TwitterArticleBlockType string
+
+// TwitterArticleContent defines model for TwitterArticleContent.
+type TwitterArticleContent struct {
+	// Blocks The paragraphs, headings, lists and quotes, in order. At least one.
+	Blocks []TwitterArticleBlock `json:"blocks"`
+
+	// Entities What the text refers to: links, embedded posts, images, dividers, code. A block points at one with entity_ranges. Omit it for plain text.
+	Entities *[]TwitterArticleEntity `json:"entities,omitempty"`
+}
+
+// TwitterArticleCover defines model for TwitterArticleCover.
+type TwitterArticleCover struct {
+	// MediaCategory The category the image was uploaded with.
+	//
+	// Example: tweet_image
+	MediaCategory *string `json:"media_category,omitempty"`
+
+	// MediaId The ID of the image at X.
+	//
+	// Example: 1880028106020515840
+	MediaId string `json:"media_id"`
+}
+
+// TwitterArticleDraft defines model for TwitterArticleDraft.
+type TwitterArticleDraft struct {
+	// ContentState The body of the Article.
+	ContentState TwitterArticleContent `json:"content_state"`
+
+	// CoverMedia The cover image, already uploaded to X.
+	CoverMedia *TwitterArticleCover `json:"cover_media,omitempty"`
+
+	// Title The title of the Article.
+	//
+	// Example: What changed in our July release
+	Title string `json:"title"`
+}
+
+// TwitterArticleEntity defines model for TwitterArticleEntity.
+type TwitterArticleEntity struct {
+	// Key The key the blocks refer to.
+	Key interface{} `json:"key"`
+
+	// Value The entity, as X documents it: https://docs.x.com/x-api/articles/introduction
+	Value map[string]interface{} `json:"value"`
+}
+
+// TwitterArticleEntityRange defines model for TwitterArticleEntityRange.
+type TwitterArticleEntityRange struct {
+	// Key The key of the entry in entities.
+	Key interface{} `json:"key"`
+
+	// Length Example: 5
+	Length int `json:"length"`
+
+	// Offset Where the part starts, counted from 0.
+	//
+	// Example: 0
+	Offset int `json:"offset"`
+}
+
+// TwitterArticleResponse defines model for TwitterArticleResponse.
+type TwitterArticleResponse struct {
+	Data TwitterArticle `json:"data"`
+}
+
+// TwitterArticleStyle defines model for TwitterArticleStyle.
+type TwitterArticleStyle string
+
+// TwitterArticleStyleRange defines model for TwitterArticleStyleRange.
+type TwitterArticleStyleRange struct {
+	// Length Example: 5
+	Length int `json:"length"`
+
+	// Offset Where the part starts, counted from 0.
+	//
+	// Example: 0
+	Offset int `json:"offset"`
+
+	// Style Example: bold
+	Style TwitterArticleStyle `json:"style"`
+}
+
+// TwitterBookmarkFolder defines model for TwitterBookmarkFolder.
+type TwitterBookmarkFolder struct {
+	// Id Example: 1868123456789012345
+	Id string `json:"id"`
+
+	// Name Example: Campaign ideas
+	Name string `json:"name"`
+}
+
+// TwitterBookmarkFolderListResponse defines model for TwitterBookmarkFolderListResponse.
+type TwitterBookmarkFolderListResponse struct {
+	Data       []TwitterBookmarkFolder `json:"data"`
+	Pagination PaginationInfo          `json:"pagination"`
+}
+
+// TwitterCommunity defines model for TwitterCommunity.
+type TwitterCommunity struct {
+	// Access Who can read the Community, in X's words.
+	//
+	// Example: Public
+	Access *string `json:"access,omitempty"`
+
+	// CreatedAt Example: 2026-01-02T03:04:05.000Z
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Description Example: Everything about Go
+	Description *string `json:"description,omitempty"`
+
+	// Id Example: 1501234567890123456
+	Id string `json:"id"`
+
+	// JoinPolicy Who can join it, in X's words.
+	//
+	// Example: Open
+	JoinPolicy *string `json:"join_policy,omitempty"`
+
+	// MemberCount Example: 321
+	MemberCount int `json:"member_count"`
+
+	// Name Example: Go developers
+	Name string `json:"name"`
+}
+
+// TwitterCommunityListResponse defines model for TwitterCommunityListResponse.
+type TwitterCommunityListResponse struct {
+	Data       []TwitterCommunity `json:"data"`
+	Pagination PaginationInfo     `json:"pagination"`
+}
+
+// TwitterCommunityResponse defines model for TwitterCommunityResponse.
+type TwitterCommunityResponse struct {
+	Data TwitterCommunity `json:"data"`
+}
+
+// TwitterList defines model for TwitterList.
+type TwitterList struct {
+	// CreatedAt Example: 2026-12-01T09:00:00.000Z
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Description Example: Reporters who cover our launches
+	Description string `json:"description"`
+
+	// FollowerCount Example: 12
+	FollowerCount int `json:"follower_count"`
+
+	// Id Example: 1845123456789012345
+	Id string `json:"id"`
+
+	// MemberCount Example: 48
+	MemberCount int `json:"member_count"`
+
+	// Name Example: Tech reporters
+	Name string `json:"name"`
+
+	// Owner The X user who owns the List. When X does not send the owner's profile, only id is set.
+	Owner Author `json:"owner"`
+
+	// Private True when only the owner can see the List.
+	//
+	// Example: false
+	Private bool `json:"private"`
+}
+
+// TwitterListsResponse defines model for TwitterListsResponse.
+type TwitterListsResponse struct {
+	Data       []TwitterList  `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// TwitterNewsListResponse defines model for TwitterNewsListResponse.
+type TwitterNewsListResponse struct {
+	Data       []TwitterNewsStory `json:"data"`
+	Pagination PaginationInfo     `json:"pagination"`
+}
+
+// TwitterNewsStory defines model for TwitterNewsStory.
+type TwitterNewsStory struct {
+	// Category Example: News
+	Category *string `json:"category,omitempty"`
+
+	// Disclaimer X's notice about how the story was written. Show it with the story.
+	//
+	// Example: This story is a summary of posts on X and may evolve over time.
+	Disclaimer *string `json:"disclaimer,omitempty"`
+
+	// Hook One sentence that introduces the story.
+	//
+	// Example: The tram is back after 60 years.
+	Hook *string `json:"hook,omitempty"`
+
+	// Id Example: 1989418137272422538
+	Id string `json:"id"`
+
+	// PostIds The posts the story is about.
+	//
+	// Example: ["1989409257394245835"]
+	PostIds []string `json:"post_ids"`
+
+	// Summary Example: The first tram left at 6 this morning.
+	Summary *string `json:"summary,omitempty"`
+
+	// Title Example: City opens its first tram line
+	Title string `json:"title"`
+
+	// UpdatedAt Example: 2026-12-17T16:21:41.000Z
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// TwitterPostCount defines model for TwitterPostCount.
+type TwitterPostCount struct {
+	// End Example: 2026-12-21T00:00:00.000Z
+	End time.Time `json:"end"`
+
+	// PostCount Example: 128
+	PostCount int `json:"post_count"`
+
+	// Start Example: 2026-12-20T00:00:00.000Z
+	Start time.Time `json:"start"`
+}
+
+// TwitterPostCountsResponse defines model for TwitterPostCountsResponse.
+type TwitterPostCountsResponse struct {
+	// Data One entry per minute, hour or day.
+	Data []TwitterPostCount `json:"data"`
+
+	// NextCursor Send it as cursor for the next page. Missing on the last page.
+	NextCursor *string `json:"next_cursor,omitempty"`
+
+	// TotalPostCount The posts counted on this page.
+	//
+	// Example: 128
+	TotalPostCount int `json:"total_post_count"`
+}
+
+// TwitterPostID defines model for TwitterPostID.
+type TwitterPostID struct {
+	// Id Example: 1901234567890123456
+	Id string `json:"id"`
+}
+
+// TwitterPostIDListResponse defines model for TwitterPostIDListResponse.
+type TwitterPostIDListResponse struct {
+	Data       []TwitterPostID `json:"data"`
+	Pagination PaginationInfo  `json:"pagination"`
+}
+
+// TwitterPostListResponse defines model for TwitterPostListResponse.
+type TwitterPostListResponse struct {
+	Data       []PostWithAuthor `json:"data"`
+	Pagination PaginationInfo   `json:"pagination"`
+}
+
+// TwitterPostResponse defines model for TwitterPostResponse.
+type TwitterPostResponse struct {
+	Data PostWithAuthor `json:"data"`
+}
+
+// TwitterPublishedArticle defines model for TwitterPublishedArticle.
+type TwitterPublishedArticle struct {
+	// Permalink Example: https://x.com/i/status/1899900000000000002
+	Permalink string `json:"permalink"`
+
+	// PostId Example: 1899900000000000002
+	PostId string `json:"post_id"`
+}
+
+// TwitterPublishedArticleResponse defines model for TwitterPublishedArticleResponse.
+type TwitterPublishedArticleResponse struct {
+	Data TwitterPublishedArticle `json:"data"`
+}
+
+// TwitterRepostRequest defines model for TwitterRepostRequest.
+type TwitterRepostRequest struct {
+	// PostId The ID of the post on X.
+	//
+	// Example: 1901234567890123456
+	PostId string `json:"post_id"`
+}
+
+// TwitterSpace defines model for TwitterSpace.
+type TwitterSpace struct {
+	// CreatedAt Example: 2026-12-20T09:00:00.000Z
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Creator The X user who created the Space. When X does not send the creator's profile, only id is set.
+	Creator Author `json:"creator"`
+
+	// EndedAt Example: 2026-12-24T19:00:00.000Z
+	EndedAt *time.Time `json:"ended_at,omitempty"`
+
+	// Id Example: 1DXxyRYNejbKM
+	Id string `json:"id"`
+
+	// IsTicketed Example: false
+	IsTicketed bool `json:"is_ticketed"`
+
+	// Lang Language code of the Space. Absent when X sends none.
+	//
+	// Example: en
+	Lang *string `json:"lang,omitempty"`
+
+	// ParticipantCount Example: 240
+	ParticipantCount int `json:"participant_count"`
+
+	// ScheduledStart Example: 2026-12-24T18:00:00.000Z
+	ScheduledStart *time.Time `json:"scheduled_start,omitempty"`
+
+	// StartedAt Example: 2026-12-24T18:01:00.000Z
+	StartedAt *time.Time `json:"started_at,omitempty"`
+
+	// State live or scheduled.
+	//
+	// Example: live
+	State string `json:"state"`
+
+	// SubscriberCount Example: 35
+	SubscriberCount int `json:"subscriber_count"`
+
+	// Title Example: Launch party
+	Title string `json:"title"`
+
+	// UpdatedAt Example: 2026-12-24T18:01:00.000Z
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// TwitterSpaceListResponse defines model for TwitterSpaceListResponse.
+type TwitterSpaceListResponse struct {
+	Data       []TwitterSpace `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// TwitterTrend defines model for TwitterTrend.
+type TwitterTrend struct {
+	// Name Example: #GoLang
+	Name string `json:"name"`
+
+	// PostCount Posts in the last 24 hours. X gives it from 1,000 posts.
+	//
+	// Example: 4200
+	PostCount *int `json:"post_count,omitempty"`
+}
+
+// TwitterTrendListResponse defines model for TwitterTrendListResponse.
+type TwitterTrendListResponse struct {
+	Data       []TwitterTrend `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// TwitterUserIDRequest defines model for TwitterUserIDRequest.
+type TwitterUserIDRequest struct {
+	// UserId Example: 2244994945
+	UserId string `json:"user_id"`
+}
+
+// TwitterUserListResponse defines model for TwitterUserListResponse.
+type TwitterUserListResponse struct {
+	Data       []Author       `json:"data"`
+	Pagination PaginationInfo `json:"pagination"`
+}
+
+// TwitterUserLookupResponse defines model for TwitterUserLookupResponse.
+type TwitterUserLookupResponse struct {
+	Data []Author `json:"data"`
+
+	// NotFound The IDs or usernames X returned no user for.
+	//
+	// Example: ["some_old_name"]
+	NotFound []string `json:"not_found"`
+}
+
 // UnpublishRequest defines model for UnpublishRequest.
 type UnpublishRequest struct {
 	// AccountId AccountID optionally scopes the unpublish to a single platform target.
@@ -7446,7 +8059,7 @@ type UnpublishRequest struct {
 
 // UpdateAccountPermissionsRequest defines model for UpdateAccountPermissionsRequest.
 type UpdateAccountPermissionsRequest struct {
-	// Permissions Permissions replaces the account's permissions. Required unless post_series_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers; posts published through SocialAPI.ai are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
+	// Permissions Permissions replaces the account's permissions. Required unless post_series_enabled or realtime_events_enabled is sent. Send null to give the account every permission, including ones added later. An empty list is rejected. Removing a permission immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers; posts published through SocialAPI.ai are kept. Valid values: posts.read, posts.write, comments.read, comments.write, messages.read, messages.write, reviews.read, reviews.write, analytics.read.
 	//
 	// Example: ["comments.read","comments.write"]
 	Permissions *[]string `json:"permissions,omitempty"`
@@ -7455,6 +8068,11 @@ type UpdateAccountPermissionsRequest struct {
 	//
 	// Example: true
 	PostSeriesEnabled *bool `json:"post_series_enabled,omitempty"`
+
+	// RealtimeEventsEnabled RealtimeEventsEnabled turns real-time events on or off for an X account. Off by default. X bills your own X app $0.005 per reply, mention, quote or repost and $0.010 per direct message received. Turning it on needs the Bearer Token of that app saved in your X credentials. X accounts only.
+	//
+	// Example: true
+	RealtimeEventsEnabled *bool `json:"realtime_events_enabled,omitempty"`
 }
 
 // UpdateAutomationParams defines model for UpdateAutomationParams.
@@ -7584,7 +8202,7 @@ type UpdatePostRequest struct {
 	// Targets Targets replaces or updates per-platform target configuration.
 	Targets *[]TargetRequest `json:"targets,omitempty"`
 
-	// Text Text replaces the post body. Only for draft/scheduled/failed posts.
+	// Text Text replaces the post body. On a published post it changes the live text where the platform allows it: Google Business Profile, Facebook Page posts and X.
 	//
 	// Example: Updated post content
 	Text *string `json:"text,omitempty"`
@@ -7615,7 +8233,7 @@ type UpdatePostResponse struct {
 	// MediaIds Deprecated: use media.
 	MediaIds *[]string `json:"media_ids,omitempty"`
 
-	// NotUpdatedAccountIds Accounts whose live post kept its published text because the platform does not allow editing it, for example Instagram captions or Facebook Reels. Absent when every live target was edited.
+	// NotUpdatedAccountIds Accounts whose live post kept its published text because the platform does not allow editing it, for example Instagram captions, Facebook Reels, or an X post published more than 30 minutes ago. Absent when every live target was edited.
 	//
 	// Example: ["acc_01HZ9X3Q4R5M6N7P8V2K0W1J"]
 	NotUpdatedAccountIds *[]string `json:"not_updated_account_ids,omitempty"`
@@ -7633,6 +8251,9 @@ type UpdatePostResponse struct {
 
 	// ScheduledAt Example: 2026-04-01T10:00:00Z
 	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
+
+	// Segments The posts that follow this one in its thread, in order. Absent when the post has no thread. Send the list back in segments to keep the thread as it is.
+	Segments *[]SegmentResponse `json:"segments,omitempty"`
 
 	// Status Example: published
 	Status  PostStatus            `json:"status"`
@@ -7738,6 +8359,24 @@ type UpdateSavedReplyParams struct {
 	//
 	// Example: Opening hours
 	Title *string `json:"title,omitempty"`
+}
+
+// UpdateTwitterListRequest defines model for UpdateTwitterListRequest.
+type UpdateTwitterListRequest struct {
+	// Description At most 100 characters.
+	//
+	// Example: Reporters who cover our launches
+	Description *string `json:"description,omitempty"`
+
+	// Name 1 to 25 characters.
+	//
+	// Example: Tech reporters
+	Name *string `json:"name,omitempty"`
+
+	// Private True to hide the List from everyone but its owner.
+	//
+	// Example: true
+	Private *bool `json:"private,omitempty"`
 }
 
 // UpdateWebhookRequest defines model for UpdateWebhookRequest.
@@ -8693,6 +9332,9 @@ type ListMentionsParams struct {
 	// Since Return only items created after this timestamp (RFC3339)
 	Since *string `form:"since,omitempty" json:"since,omitempty"`
 
+	// SinceId X only. Returns only mentions newer than this one. Takes a mention id (sapi_mnt_) or an X post id, and overrides since
+	SinceId *string `form:"since_id,omitempty" json:"since_id,omitempty"`
+
 	// Limit Maximum number of results to return (1-100, default 20)
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
@@ -9146,6 +9788,246 @@ type ListTiktokSoundsParams struct {
 // ListTiktokSoundsParamsDateRange defines parameters for ListTiktokSounds.
 type ListTiktokSoundsParamsDateRange string
 
+// ListTwitterBookmarkFoldersParams defines parameters for ListTwitterBookmarkFolders.
+type ListTwitterBookmarkFoldersParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterBookmarkFolderPostsParams defines parameters for ListTwitterBookmarkFolderPosts.
+type ListTwitterBookmarkFolderPostsParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterBookmarksParams defines parameters for ListTwitterBookmarks.
+type ListTwitterBookmarksParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterFollowersParams defines parameters for ListTwitterFollowers.
+type ListTwitterFollowersParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterFollowingParams defines parameters for ListTwitterFollowing.
+type ListTwitterFollowingParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterLikedPostsParams defines parameters for ListTwitterLikedPosts.
+type ListTwitterLikedPostsParams struct {
+	// Limit Page size, 5 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterListsParams defines parameters for ListTwitterLists.
+type ListTwitterListsParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterListMembersParams defines parameters for ListTwitterListMembers.
+type ListTwitterListMembersParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterListPostsParams defines parameters for ListTwitterListPosts.
+type ListTwitterListPostsParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterMutesParams defines parameters for ListTwitterMutes.
+type ListTwitterMutesParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterLikingUsersParams defines parameters for ListTwitterLikingUsers.
+type ListTwitterLikingUsersParams struct {
+	// Limit Page size, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor from the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterPostQuotesParams defines parameters for ListTwitterPostQuotes.
+type ListTwitterPostQuotesParams struct {
+	// Limit Page size. X returns at least 10 per page here, so a lower value is a 400
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor of the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterPostRepostedByParams defines parameters for ListTwitterPostRepostedBy.
+type ListTwitterPostRepostedByParams struct {
+	// Limit Page size
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor of the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterPostRepostsParams defines parameters for ListTwitterPostReposts.
+type ListTwitterPostRepostsParams struct {
+	// Limit Page size
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor of the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// SearchTwitterCommunitiesParams defines parameters for SearchTwitterCommunities.
+type SearchTwitterCommunitiesParams struct {
+	// Query Words to look for, up to 4096 characters
+	Query string `form:"query" json:"query"`
+
+	// Limit Page size. X returns at least 10 per page here, so a lower value is a 400
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor of the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// SearchTwitterNewsParams defines parameters for SearchTwitterNews.
+type SearchTwitterNewsParams struct {
+	// Query Words to look for, up to 2048 characters
+	Query string `form:"query" json:"query"`
+
+	// MaxAgeHours How many hours back to look
+	MaxAgeHours *int `form:"max_age_hours,omitempty" json:"max_age_hours,omitempty"`
+
+	// Limit Number of stories
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// SearchTwitterPostsParams defines parameters for SearchTwitterPosts.
+type SearchTwitterPostsParams struct {
+	// Query The search, in X's query language, for example from:jane launch -is:retweet. Up to 512 characters, 1024 with archive=true
+	Query string `form:"query" json:"query"`
+
+	// Archive Search every post since March 2006 instead of the last 7 days
+	Archive *bool `form:"archive,omitempty" json:"archive,omitempty"`
+
+	// StartTime Only posts from this time on, ISO 8601 with a time zone, for example 2026-12-20T00:00:00Z
+	StartTime *time.Time `form:"start_time,omitempty" json:"start_time,omitempty"`
+
+	// EndTime Only posts before this time, ISO 8601 with a time zone
+	EndTime *time.Time `form:"end_time,omitempty" json:"end_time,omitempty"`
+
+	// Limit Page size. X returns at least 10 per page here, so a lower value is a 400
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor of the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// CountTwitterPostsParams defines parameters for CountTwitterPosts.
+type CountTwitterPostsParams struct {
+	// Query The search, in X's query language, for example from:jane launch -is:retweet. Up to 512 characters, 1024 with archive=true
+	Query string `form:"query" json:"query"`
+
+	// Archive Count since March 2006 instead of the last 7 days
+	Archive *bool `form:"archive,omitempty" json:"archive,omitempty"`
+
+	// StartTime Only posts from this time on, ISO 8601 with a time zone, for example 2026-12-20T00:00:00Z
+	StartTime *time.Time `form:"start_time,omitempty" json:"start_time,omitempty"`
+
+	// EndTime Only posts before this time, ISO 8601 with a time zone
+	EndTime *time.Time `form:"end_time,omitempty" json:"end_time,omitempty"`
+
+	// Granularity The span of time each count covers
+	Granularity *CountTwitterPostsParamsGranularity `form:"granularity,omitempty" json:"granularity,omitempty"`
+
+	// Cursor next_cursor of the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// CountTwitterPostsParamsGranularity defines parameters for CountTwitterPosts.
+type CountTwitterPostsParamsGranularity string
+
+// SearchTwitterUsersParams defines parameters for SearchTwitterUsers.
+type SearchTwitterUsersParams struct {
+	// Query A name or username, up to 50 characters
+	Query string `form:"query" json:"query"`
+
+	// Limit Page size
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor next_cursor of the previous page
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTwitterSpacesParams defines parameters for ListTwitterSpaces.
+type ListTwitterSpacesParams struct {
+	// Ids Comma-separated Space IDs, at most 100
+	Ids *string `form:"ids,omitempty" json:"ids,omitempty"`
+
+	// CreatorIds Comma-separated X user IDs, at most 100: Spaces these users created
+	CreatorIds *string `form:"creator_ids,omitempty" json:"creator_ids,omitempty"`
+
+	// Query Words to search in Space titles, at most 2048 characters
+	Query *string `form:"query,omitempty" json:"query,omitempty"`
+
+	// Limit With query: how many Spaces to return, 1 to 100, default 10
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ListTwitterTrendsParams defines parameters for ListTwitterTrends.
+type ListTwitterTrendsParams struct {
+	// Woeid The WOEID of the place
+	Woeid int `form:"woeid" json:"woeid"`
+
+	// Limit Number of trends
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// LookupTwitterUsersParams defines parameters for LookupTwitterUsers.
+type LookupTwitterUsersParams struct {
+	// Ids Comma-separated X user IDs, up to 100
+	Ids *string `form:"ids,omitempty" json:"ids,omitempty"`
+
+	// Usernames Comma-separated usernames without @, up to 100
+	Usernames *string `form:"usernames,omitempty" json:"usernames,omitempty"`
+}
+
 // DeleteWhatsappTemplateParams defines parameters for DeleteWhatsappTemplate.
 type DeleteWhatsappTemplateParams struct {
 	// Name Template name to delete
@@ -9243,6 +10125,12 @@ type GetPostAnalyticsParams struct {
 
 	// Dimension Only this breakdown value, such as FR for an audience country. Plain series are left out when it is set.
 	Dimension *string `form:"dimension,omitempty" json:"dimension,omitempty"`
+}
+
+// GetPostMetricsParams defines parameters for GetPostMetrics.
+type GetPostMetricsParams struct {
+	// PrivateMetrics X only, for posts of the last 29 days: also return the metrics X gives only to the author of the post. X bills one more post read ($0.005) to your X app. Default false.
+	PrivateMetrics *bool `form:"private_metrics,omitempty" json:"private_metrics,omitempty"`
 }
 
 // ListQueuesParams defines parameters for ListQueues.
@@ -9442,6 +10330,27 @@ type AssignGoogleLocationJSONRequestBody = AssignLocationRequest
 
 // AssignLinkedinProfileJSONRequestBody defines body for AssignLinkedinProfile for application/json ContentType.
 type AssignLinkedinProfileJSONRequestBody = AssignLinkedInProfileRequest
+
+// CreateTwitterArticleJSONRequestBody defines body for CreateTwitterArticle for application/json ContentType.
+type CreateTwitterArticleJSONRequestBody = TwitterArticleDraft
+
+// AddTwitterBookmarkJSONRequestBody defines body for AddTwitterBookmark for application/json ContentType.
+type AddTwitterBookmarkJSONRequestBody = AddTwitterBookmarkRequest
+
+// CreateTwitterListJSONRequestBody defines body for CreateTwitterList for application/json ContentType.
+type CreateTwitterListJSONRequestBody = CreateTwitterListRequest
+
+// UpdateTwitterListJSONRequestBody defines body for UpdateTwitterList for application/json ContentType.
+type UpdateTwitterListJSONRequestBody = UpdateTwitterListRequest
+
+// AddTwitterListMemberJSONRequestBody defines body for AddTwitterListMember for application/json ContentType.
+type AddTwitterListMemberJSONRequestBody = TwitterUserIDRequest
+
+// MuteTwitterUserJSONRequestBody defines body for MuteTwitterUser for application/json ContentType.
+type MuteTwitterUserJSONRequestBody = TwitterUserIDRequest
+
+// RepostTwitterPostJSONRequestBody defines body for RepostTwitterPost for application/json ContentType.
+type RepostTwitterPostJSONRequestBody = TwitterRepostRequest
 
 // SendWhatsappTemplateJSONRequestBody defines body for SendWhatsappTemplate for application/json ContentType.
 type SendWhatsappTemplateJSONRequestBody = WhatsAppSendTemplateRequest
@@ -9649,8 +10558,11 @@ type ClientInterface interface {
 
 	// UpdateAccountPermissionsWithBody Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled or realtime_events_enabled switch, or several of these at once. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
+	// realtime_events_enabled applies to X accounts only and is off by default. When on, replies to the account reach your webhooks as comment.received, mentions and quotes as mention.received, reposts as repost.received, and direct messages as dm.received and dm.sent. X bills your own X app for them: $0.005 per reply, mention, quote or repost, and $0.010 per direct message received. You get the events the account's permissions cover: comments.read for replies, mentions, quotes and reposts, messages.read for direct messages.
+	// To turn it on, first save the Bearer Token of your X app in your X credentials, otherwise you get byok.bearer_token_missing. X allows 1,500 event subscriptions per X app, and each account uses up to 6. Above that you get platform.twitter.subscription_limit. Setting it true on another platform returns validation.realtime_events_unsupported.
+	// repost.received carries ids only: the repost and the post that was reposted (platform_post_id). To see who reposted a post, call GET /v1/platforms/twitter/accounts/{id}/posts/{post_id}/reposted-by.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -9659,8 +10571,11 @@ type ClientInterface interface {
 
 	// UpdateAccountPermissions Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled or realtime_events_enabled switch, or several of these at once. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
+	// realtime_events_enabled applies to X accounts only and is off by default. When on, replies to the account reach your webhooks as comment.received, mentions and quotes as mention.received, reposts as repost.received, and direct messages as dm.received and dm.sent. X bills your own X app for them: $0.005 per reply, mention, quote or repost, and $0.010 per direct message received. You get the events the account's permissions cover: comments.read for replies, mentions, quotes and reposts, messages.read for direct messages.
+	// To turn it on, first save the Bearer Token of your X app in your X credentials, otherwise you get byok.bearer_token_missing. X allows 1,500 event subscriptions per X app, and each account uses up to 6. Above that you get platform.twitter.subscription_limit. Setting it true on another platform returns validation.realtime_events_unsupported.
+	// repost.received carries ids only: the repost and the post that was reposted (platform_post_id). To see who reposted a post, call GET /v1/platforms/twitter/accounts/{id}/posts/{post_id}/reposted-by.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10254,6 +11169,8 @@ type ClientInterface interface {
 	//
 	// Other keys are platform-specific: `replies_remaining` and `replies_total` on Threads, the quota costs and `daily_replies_remaining` on YouTube, `write_points_per_hour` and `write_points_per_day` on Bluesky, `quality_rating` and `messaging_tier_cap` on WhatsApp, `remain` and `total` on Zalo. An account with no limits returns an empty object.
 	//
+	// X returns the credits and post reads of your own X developer app: `credit_balance_usd_cents`, `credit_prepaid_usd_cents` (can be negative) and `credit_free_usd_cents` in US dollar cents, and `post_reads_remaining`, `post_reads_total` and `post_reads_reset_day` (day of the month) for the monthly post reads. The post reads need a saved Bearer Token. A key X does not return is absent.
+	//
 	// Corresponds with GET /accounts/{account_id}/limits (the `GetAccountLimits` operationId).
 	GetAccountLimits(ctx context.Context, accountId string, params *GetAccountLimitsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -10266,7 +11183,7 @@ type ClientInterface interface {
 
 	// ReplyToMentionWithBody Reply to a mention
 	//
-	// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads and Bluesky. Consumes 1 interaction credit.
+	// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads, Bluesky and X. Consumes 1 interaction credit.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10275,7 +11192,7 @@ type ClientInterface interface {
 
 	// ReplyToMention Reply to a mention
 	//
-	// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads and Bluesky. Consumes 1 interaction credit.
+	// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads, Bluesky and X. Consumes 1 interaction credit.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10498,6 +11415,8 @@ type ClientInterface interface {
 	//
 	// Returns comments for a specific inbox post, including per-platform capability flags (can_reply, can_delete, can_hide, can_like, can_private_reply). Uses cursor-based pagination.
 	//
+	// On X, can_reply is false on a comment that neither mentions nor quotes the account. X lets your app reply only to a post that does, or that the account wrote. Comments on an X post older than 7 days come from X's full archive, which your X developer app needs access to. Without that access you get only the comments of the last 7 days.
+	//
 	// Corresponds with GET /inbox/comments/{post_id} (the `ListComments` operationId).
 	ListComments(ctx context.Context, postId string, params *ListCommentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -10505,7 +11424,7 @@ type ClientInterface interface {
 	//
 	// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 	//
-	// On Facebook a reply can carry one image in attachment, with or without text.
+	// On Facebook and X a reply can carry one image in attachment, with or without text. X takes a JPEG, PNG, GIF or WebP image of at most 5 MB.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10516,7 +11435,7 @@ type ClientInterface interface {
 	//
 	// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 	//
-	// On Facebook a reply can carry one image in attachment, with or without text.
+	// On Facebook and X a reply can carry one image in attachment, with or without text. X takes a JPEG, PNG, GIF or WebP image of at most 5 MB.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10582,7 +11501,9 @@ type ClientInterface interface {
 
 	// SendPrivateReplyWithBody Send a private reply to a commenter
 	//
-	// Sends a direct message to the author of a comment. Only supported on Instagram and Facebook. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+	// Sends a direct message to the author of a comment. Supported on Instagram, Facebook and X. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+	//
+	// On X the message is text only, with no buttons or attachment. X bills your developer app $0.005 for reading the comment, on top of the direct message. If the person does not accept messages from the account, the call returns HTTP 403 and the error code says why, for example platform.twitter.dm_recipient_not_accepting.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -10591,7 +11512,9 @@ type ClientInterface interface {
 
 	// SendPrivateReply Send a private reply to a commenter
 	//
-	// Sends a direct message to the author of a comment. Only supported on Instagram and Facebook. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+	// Sends a direct message to the author of a comment. Supported on Instagram, Facebook and X. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+	//
+	// On X the message is text only, with no buttons or attachment. X bills your developer app $0.005 for reading the comment, on top of the direct message. If the person does not accept messages from the account, the call returns HTTP 403 and the error code says why, for example platform.twitter.dm_recipient_not_accepting.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -10648,6 +11571,10 @@ type ClientInterface interface {
 	//
 	// Sends an outgoing DM via the connected platform account and records it in the conversation.
 	//
+	// On X, a message carries text, or one image, GIF or video with an optional caption. To write in a group chat, use its conversation ID.
+	//
+	// X encrypts one-to-one chats between accounts that have both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI.ai, and sending to one fails with platform.twitter.chat_encrypted. Other X DMs keep working.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /inbox/conversations/{conversation_id}/messages (the `SendMessage` operationId).
@@ -10656,6 +11583,10 @@ type ClientInterface interface {
 	// SendMessage Send a message in a conversation
 	//
 	// Sends an outgoing DM via the connected platform account and records it in the conversation.
+	//
+	// On X, a message carries text, or one image, GIF or video with an optional caption. To write in a group chat, use its conversation ID.
+	//
+	// X encrypts one-to-one chats between accounts that have both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI.ai, and sending to one fails with platform.twitter.chat_encrypted. Other X DMs keep working.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -11449,6 +12380,356 @@ type ClientInterface interface {
 	// Corresponds with GET /platforms/tiktok/sound-genres (the `ListTiktokSoundGenres` operationId).
 	ListTiktokSoundGenres(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CreateTwitterArticleWithBody Create an X Article draft
+	//
+	// Creates a draft of an X Article, a long post with a title, headings, lists and quotes. Publish it with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish. For plain text, send one block of type unstyled per paragraph. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles (the `CreateTwitterArticle` operationId).
+	CreateTwitterArticleWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateTwitterArticle Create an X Article draft
+	//
+	// Creates a draft of an X Article, a long post with a title, headings, lists and quotes. Publish it with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish. For plain text, send one block of type unstyled per paragraph. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles (the `CreateTwitterArticle` operationId).
+	CreateTwitterArticle(ctx context.Context, accountId string, body CreateTwitterArticleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublishTwitterArticle Publish an X Article
+	//
+	// Publishes an Article draft and returns the post X created for it. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish (the `PublishTwitterArticle` operationId).
+	PublishTwitterArticle(ctx context.Context, accountId string, articleId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterBookmarkFolders List X bookmark folders
+	//
+	// Lists the bookmark folders of the X account. Each page holds at most 20 folders, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmark-folders (the `ListTwitterBookmarkFolders` operationId).
+	ListTwitterBookmarkFolders(ctx context.Context, accountId string, params *ListTwitterBookmarkFoldersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterBookmarkFolderPosts List posts in an X bookmark folder
+	//
+	// Lists the ids of the posts in a bookmark folder. X returns only the ids, so look a post up by its id to read its text. Each page holds at most 20 posts, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmark-folders/{folder_id}/posts (the `ListTwitterBookmarkFolderPosts` operationId).
+	ListTwitterBookmarkFolderPosts(ctx context.Context, accountId string, folderId string, params *ListTwitterBookmarkFolderPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterBookmarks List X bookmarks
+	//
+	// Lists the posts the X account bookmarked, each with its author. X returns at most about the 800 most recent. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmarks (the `ListTwitterBookmarks` operationId).
+	ListTwitterBookmarks(ctx context.Context, accountId string, params *ListTwitterBookmarksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddTwitterBookmarkWithBody Bookmark an X post
+	//
+	// Bookmarks a post for the X account, in a bookmark folder when you send folder_id. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/bookmarks (the `AddTwitterBookmark` operationId).
+	AddTwitterBookmarkWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddTwitterBookmark Bookmark an X post
+	//
+	// Bookmarks a post for the X account, in a bookmark folder when you send folder_id. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/bookmarks (the `AddTwitterBookmark` operationId).
+	AddTwitterBookmark(ctx context.Context, accountId string, body AddTwitterBookmarkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveTwitterBookmark Remove an X bookmark
+	//
+	// Removes a post from the bookmarks of the X account. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/bookmarks/{post_id} (the `RemoveTwitterBookmark` operationId).
+	RemoveTwitterBookmark(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTwitterCommunity Get an X Community
+	//
+	// Returns one X Community. X asks for the lists extra permission here: connect the account with extra_permissions: ["lists"]. Search Communities works without it. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/communities/{community_id} (the `GetTwitterCommunity` operationId).
+	GetTwitterCommunity(ctx context.Context, accountId string, communityId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterFollowers List X followers
+	//
+	// Lists the followers of the X account. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/followers (the `ListTwitterFollowers` operationId).
+	ListTwitterFollowers(ctx context.Context, accountId string, params *ListTwitterFollowersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterFollowing List followed X users
+	//
+	// Lists the users the X account follows. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/following (the `ListTwitterFollowing` operationId).
+	ListTwitterFollowing(ctx context.Context, accountId string, params *ListTwitterFollowingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterLikedPosts List liked X posts
+	//
+	// Lists the posts the X account liked, each with its author. X returns at least 5 posts per page, so limit must be 5 or more. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/liked-posts (the `ListTwitterLikedPosts` operationId).
+	ListTwitterLikedPosts(ctx context.Context, accountId string, params *ListTwitterLikedPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterLists List X Lists
+	//
+	// Lists the X Lists the account owns, private ones included. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists (the `ListTwitterLists` operationId).
+	ListTwitterLists(ctx context.Context, accountId string, params *ListTwitterListsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateTwitterListWithBody Create an X List
+	//
+	// Creates an X List owned by the account. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists (the `CreateTwitterList` operationId).
+	CreateTwitterListWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateTwitterList Create an X List
+	//
+	// Creates an X List owned by the account. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists (the `CreateTwitterList` operationId).
+	CreateTwitterList(ctx context.Context, accountId string, body CreateTwitterListJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteTwitterList Delete an X List
+	//
+	// Deletes an X List the account owns. This cannot be undone. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `DeleteTwitterList` operationId).
+	DeleteTwitterList(ctx context.Context, accountId string, listId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTwitterList Get an X List
+	//
+	// Returns an X List with its owner: any public List, or a private List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, and can also bill $0.010 for the user returned as its owner (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `GetTwitterList` operationId).
+	GetTwitterList(ctx context.Context, accountId string, listId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateTwitterListWithBody Update an X List
+	//
+	// Changes the name, description or visibility of an X List the account owns. Send at least one field. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `UpdateTwitterList` operationId).
+	UpdateTwitterListWithBody(ctx context.Context, accountId string, listId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateTwitterList Update an X List
+	//
+	// Changes the name, description or visibility of an X List the account owns. Send at least one field. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `UpdateTwitterList` operationId).
+	UpdateTwitterList(ctx context.Context, accountId string, listId string, body UpdateTwitterListJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterListMembers List members of an X List
+	//
+	// Lists the members of an X List. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `ListTwitterListMembers` operationId).
+	ListTwitterListMembers(ctx context.Context, accountId string, listId string, params *ListTwitterListMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddTwitterListMemberWithBody Add a member to an X List
+	//
+	// Adds an X user to a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `AddTwitterListMember` operationId).
+	AddTwitterListMemberWithBody(ctx context.Context, accountId string, listId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddTwitterListMember Add a member to an X List
+	//
+	// Adds an X user to a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `AddTwitterListMember` operationId).
+	AddTwitterListMember(ctx context.Context, accountId string, listId string, body AddTwitterListMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveTwitterListMember Remove a member from an X List
+	//
+	// Removes an X user from a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id}/members/{user_id} (the `RemoveTwitterListMember` operationId).
+	RemoveTwitterListMember(ctx context.Context, accountId string, listId string, userId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterListPosts List posts of an X List
+	//
+	// Lists the latest posts of the members of an X List, each with its author. X returns at most the 800 most recent. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/posts (the `ListTwitterListPosts` operationId).
+	ListTwitterListPosts(ctx context.Context, accountId string, listId string, params *ListTwitterListPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterMutes List muted X users
+	//
+	// Lists the users the X account muted. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/mutes (the `ListTwitterMutes` operationId).
+	ListTwitterMutes(ctx context.Context, accountId string, params *ListTwitterMutesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MuteTwitterUserWithBody Mute an X user
+	//
+	// Mutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app per request, and its pricing page does not name the price of a mute (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/mutes (the `MuteTwitterUser` operationId).
+	MuteTwitterUserWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// MuteTwitterUser Mute an X user
+	//
+	// Mutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app per request, and its pricing page does not name the price of a mute (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/mutes (the `MuteTwitterUser` operationId).
+	MuteTwitterUser(ctx context.Context, accountId string, body MuteTwitterUserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UnmuteTwitterUser Unmute an X user
+	//
+	// Unmutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/mutes/{user_id} (the `UnmuteTwitterUser` operationId).
+	UnmuteTwitterUser(ctx context.Context, accountId string, userId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTwitterPost Get an X post
+	//
+	// Returns one public post on X with its author and its public counts. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id} (the `GetTwitterPost` operationId).
+	GetTwitterPost(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterLikingUsers List users who liked an X post
+	//
+	// Lists the users who liked a post. X returns at most 100 users for a post in total. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/liking-users (the `ListTwitterLikingUsers` operationId).
+	ListTwitterLikingUsers(ctx context.Context, accountId string, postId string, params *ListTwitterLikingUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterPostQuotes List the quotes of an X post
+	//
+	// Returns the public posts that quote a post, each with its author. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/quotes (the `ListTwitterPostQuotes` operationId).
+	ListTwitterPostQuotes(ctx context.Context, accountId string, postId string, params *ListTwitterPostQuotesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterPostRepostedBy List who reposted an X post
+	//
+	// Returns the users who reposted a post. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by (the `ListTwitterPostRepostedBy` operationId).
+	ListTwitterPostRepostedBy(ctx context.Context, accountId string, postId string, params *ListTwitterPostRepostedByParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterPostReposts List the reposts of an X post
+	//
+	// Returns the reposts of a post, as posts with their author. To get only the users, call GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposts (the `ListTwitterPostReposts` operationId).
+	ListTwitterPostReposts(ctx context.Context, accountId string, postId string, params *ListTwitterPostRepostsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RepostTwitterPostWithBody Repost an X post
+	//
+	// Reposts a public post from the connected X account. X allows an account 50 reposts per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/reposts (the `RepostTwitterPost` operationId).
+	RepostTwitterPostWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RepostTwitterPost Repost an X post
+	//
+	// Reposts a public post from the connected X account. X allows an account 50 reposts per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/reposts (the `RepostTwitterPost` operationId).
+	RepostTwitterPost(ctx context.Context, accountId string, body RepostTwitterPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UndoTwitterRepost Undo an X repost
+	//
+	// Removes the connected X account's repost of a post. X allows an account 50 of these per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of undoing a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/reposts/{post_id} (the `UndoTwitterRepost` operationId).
+	UndoTwitterRepost(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchTwitterCommunities Search X Communities
+	//
+	// Returns the X Communities that match a query. To post into one, send its id as community_id. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/communities (the `SearchTwitterCommunities` operationId).
+	SearchTwitterCommunities(ctx context.Context, accountId string, params *SearchTwitterCommunitiesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchTwitterNews Search X news
+	//
+	// Returns the news stories that match a query. X writes each story from posts, listed in post_ids. X returns one page only. X bills your X developer app, and its pricing page does not name the price of a news search (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/news (the `SearchTwitterNews` operationId).
+	SearchTwitterNews(ctx context.Context, accountId string, params *SearchTwitterNewsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchTwitterPosts Search X posts
+	//
+	// Returns the public posts that match a query, each with its author. A search covers the last 7 days. With archive=true it covers every public post since March 2006, and X allows one such search per second. A faster call gets a 429 with a Retry-After header. Set start_time to reach older posts in the archive. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/posts (the `SearchTwitterPosts` operationId).
+	SearchTwitterPosts(ctx context.Context, accountId string, params *SearchTwitterPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CountTwitterPosts Count X posts
+	//
+	// Returns how many public posts match a query, per minute, hour or day, without the posts. A count covers the last 7 days. With archive=true it covers every public post since March 2006, 31 days per page, and needs the Bearer Token of your X developer app saved with your X credentials. X bills your X developer app $0.005 per request, $0.010 with archive=true (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/posts/counts (the `CountTwitterPosts` operationId).
+	CountTwitterPosts(ctx context.Context, accountId string, params *CountTwitterPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchTwitterUsers Search X users
+	//
+	// Returns the X users whose name or username matches a query. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/users (the `SearchTwitterUsers` operationId).
+	SearchTwitterUsers(ctx context.Context, accountId string, params *SearchTwitterUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterSpaces Find X Spaces
+	//
+	// Finds live and scheduled X Spaces. Send exactly one of ids, creator_ids or query. X does not return Spaces that have ended. Results come in one page, so has_more is always false. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for each user returned as a creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/spaces (the `ListTwitterSpaces` operationId).
+	ListTwitterSpaces(ctx context.Context, accountId string, params *ListTwitterSpacesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTwitterSpace Get an X Space
+	//
+	// Returns a live or scheduled X Space with its creator. X does not return a Space that has ended. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for the user returned as its creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/spaces/{space_id} (the `GetTwitterSpace` operationId).
+	GetTwitterSpace(ctx context.Context, accountId string, spaceId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTwitterTrends List X trends
+	//
+	// Returns what trends on X in one place, named by its WOEID (Where On Earth ID): 1 is the whole world, 23424977 the United States. X returns at most 50 trends and one page only, so a higher limit returns 50. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/trends (the `ListTwitterTrends` operationId).
+	ListTwitterTrends(ctx context.Context, accountId string, params *ListTwitterTrendsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LookupTwitterUsers Look up X users
+	//
+	// Returns the public profiles of up to 100 X users, named by ids or by usernames. Send one of the two. A user X does not return is listed in not_found. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/users (the `LookupTwitterUsers` operationId).
+	LookupTwitterUsers(ctx context.Context, accountId string, params *LookupTwitterUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SendWhatsappTemplateWithBody Send a template message
 	//
 	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
@@ -11719,6 +13000,21 @@ type ClientInterface interface {
 	// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
 	// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 	//
+	// X posts take these keys in `platform_data` (under `twitter` in the post's own `platform_data`). A post takes up to 20 photos, or one GIF, or one video, and so does each entry of `segments`.
+	// - `poll`: `{"options": ["Yes", "No"], "duration_minutes": 1440}`. 2 to 4 options of at most 25 characters, open for 5 to 10080 minutes. Not together with media.
+	// - `quote_tweet_id`: ID of the post to quote, as a string. X accepts it only from apps on its Enterprise plan.
+	// - `clip`: `{"post_id": "1234567890", "start_seconds": 0, "end_seconds": 30}`, 5 to 60 seconds of the video of another post.
+	// - `reply_settings`: who can reply, one of `following`, `mentionedUsers`, `subscribers` or `verified`. `community_id`: Community to post in. `made_with_ai` and `paid_partnership`: `true` to label the post.
+	// - `tagged_user_ids`: at most 10 X user IDs, on photo posts.
+	// - `alt_texts`: list of texts in the order of the media, at most 1000 characters each, on images. Send an empty string to skip one.
+	// - `media_countries`: list of two-letter country codes. The media is shown only there.
+	// - `sensitive_media`: list out of `adult_content`, `graphic_violence` and `other`, for all media of the post.
+	// - `subtitles`: `[{"url": "https://example.com/en.srt", "language": "en", "name": "English"}]`, https URLs of SRT files, one per language, on a post with one video.
+	// - `media_title`, `media_description` and `media_call_to_action`, on a post with one video. The last one takes one or more of `{"visit_site": {"url": "https://..."}, "watch_now": {"url": "https://..."}, "app_install": {"app_store_id": "...", "ipad_app_store_id": "...", "play_store_id": "..."}}`.
+	// - `card_uri` and `direct_message_deep_link`: strings.
+	//
+	// `first_comment` works on Instagram, Facebook, YouTube and X. On X it is a reply of at most 280 characters, and X bills it to your X developer app as a second post.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /posts (the `CreatePost` operationId).
@@ -11739,6 +13035,21 @@ type ClientInterface interface {
 	// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
 	// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 	//
+	// X posts take these keys in `platform_data` (under `twitter` in the post's own `platform_data`). A post takes up to 20 photos, or one GIF, or one video, and so does each entry of `segments`.
+	// - `poll`: `{"options": ["Yes", "No"], "duration_minutes": 1440}`. 2 to 4 options of at most 25 characters, open for 5 to 10080 minutes. Not together with media.
+	// - `quote_tweet_id`: ID of the post to quote, as a string. X accepts it only from apps on its Enterprise plan.
+	// - `clip`: `{"post_id": "1234567890", "start_seconds": 0, "end_seconds": 30}`, 5 to 60 seconds of the video of another post.
+	// - `reply_settings`: who can reply, one of `following`, `mentionedUsers`, `subscribers` or `verified`. `community_id`: Community to post in. `made_with_ai` and `paid_partnership`: `true` to label the post.
+	// - `tagged_user_ids`: at most 10 X user IDs, on photo posts.
+	// - `alt_texts`: list of texts in the order of the media, at most 1000 characters each, on images. Send an empty string to skip one.
+	// - `media_countries`: list of two-letter country codes. The media is shown only there.
+	// - `sensitive_media`: list out of `adult_content`, `graphic_violence` and `other`, for all media of the post.
+	// - `subtitles`: `[{"url": "https://example.com/en.srt", "language": "en", "name": "English"}]`, https URLs of SRT files, one per language, on a post with one video.
+	// - `media_title`, `media_description` and `media_call_to_action`, on a post with one video. The last one takes one or more of `{"visit_site": {"url": "https://..."}, "watch_now": {"url": "https://..."}, "app_install": {"app_store_id": "...", "ipad_app_store_id": "...", "play_store_id": "..."}}`.
+	// - `card_uri` and `direct_message_deep_link`: strings.
+	//
+	// `first_comment` works on Instagram, Facebook, YouTube and X. On X it is a reply of at most 280 characters, and X bills it to your X developer app as a second post.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /posts (the `CreatePost` operationId).
@@ -11757,6 +13068,7 @@ type ClientInterface interface {
 	//
 	// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
 	// Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
+	// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
 	//
 	// Corresponds with GET /posts/metrics (the `GetBatchPostMetrics` operationId).
 	GetBatchPostMetrics(ctx context.Context, params *GetBatchPostMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -11809,6 +13121,9 @@ type ClientInterface interface {
 	// Posts in `draft`, `scheduled`, or `failed` status accept every field. Updating a failed post does not republish it: call `POST /posts/{post_id}/retry` afterwards.
 	// A `published` or `partial` post accepts `text`, plus `platform_data.google.callToAction` when it is live on Google Business Profile. Any other field returns `400 validation.field_not_editable`.
 	// The new text is applied in place on Google Business Profile and on Facebook Page text, photo and album posts, keeping their likes and comments. Instagram does not allow editing a caption after publishing, and Facebook videos, Reels and stories cannot be edited either: those targets keep their published text, and their accounts are listed in `not_updated_account_ids`. A post live only on such targets returns `409 post.state_invalid`.
+	// On X, an edit creates a new version of the post with its own ID. `platform_post_id` and `permalink` change, the SocialAPI.ai post ID stays the same, and the earlier X IDs still find the post. X allows 5 edits in the 30 minutes after publishing, and only on accounts with a paid X subscription. A post with a poll, a post in a Community and a reply to someone else's post cannot be edited. X bills each edit to your X app as a new post.
+	// X also bills one profile read ($0.010) when the account is not yet known to have a paid X subscription. A post live only on X, on an account without one, returns `403 platform.twitter.subscription_required`.
+	// The media of an X post is attached again to the new version, so the files must still be available. `platform.twitter.edit_not_sent` means this took too long and the post is unchanged: send the edit again. After `platform.twitter.edit_unconfirmed`, check the post on X first, because the edit may be live.
 	// When only some live targets accept the edit, the response is the error from the first one that refused, and `error.meta` lists `updated_account_ids` and `not_updated_account_ids`. Send the same request again to finish the edit.
 	// `queue_id` moves the post to another Queue, and `queue_id: null` takes it out of its Queue and keeps its time.
 	// Omit `targets` to keep the current ones. Sending `targets` replaces them all.
@@ -11825,6 +13140,9 @@ type ClientInterface interface {
 	// Posts in `draft`, `scheduled`, or `failed` status accept every field. Updating a failed post does not republish it: call `POST /posts/{post_id}/retry` afterwards.
 	// A `published` or `partial` post accepts `text`, plus `platform_data.google.callToAction` when it is live on Google Business Profile. Any other field returns `400 validation.field_not_editable`.
 	// The new text is applied in place on Google Business Profile and on Facebook Page text, photo and album posts, keeping their likes and comments. Instagram does not allow editing a caption after publishing, and Facebook videos, Reels and stories cannot be edited either: those targets keep their published text, and their accounts are listed in `not_updated_account_ids`. A post live only on such targets returns `409 post.state_invalid`.
+	// On X, an edit creates a new version of the post with its own ID. `platform_post_id` and `permalink` change, the SocialAPI.ai post ID stays the same, and the earlier X IDs still find the post. X allows 5 edits in the 30 minutes after publishing, and only on accounts with a paid X subscription. A post with a poll, a post in a Community and a reply to someone else's post cannot be edited. X bills each edit to your X app as a new post.
+	// X also bills one profile read ($0.010) when the account is not yet known to have a paid X subscription. A post live only on X, on an account without one, returns `403 platform.twitter.subscription_required`.
+	// The media of an X post is attached again to the new version, so the files must still be available. `platform.twitter.edit_not_sent` means this took too long and the post is unchanged: send the edit again. After `platform.twitter.edit_unconfirmed`, check the post on X first, because the edit may be live.
 	// When only some live targets accept the edit, the response is the error from the first one that refused, and `error.meta` lists `updated_account_ids` and `not_updated_account_ids`. Send the same request again to finish the edit.
 	// `queue_id` moves the post to another Queue, and `queue_id: null` takes it out of its Queue and keeps its time.
 	// Omit `targets` to keep the current ones. Sending `targets` replaces them all.
@@ -11849,9 +13167,11 @@ type ClientInterface interface {
 	//
 	// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
 	// Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
+	// X targets add views and reposts, and video_views for a video. With private_metrics=true they also add profile_visits, interactions and link_clicks, plus total_watch_time_ms for a video. X gives these only for the connected account's own posts of the last 29 days and bills one more post read ($0.005) to your X app. If X refuses the read, the target has an error next to its other metrics.
+	// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
 	//
 	// Corresponds with GET /posts/{post_id}/metrics (the `GetPostMetrics` operationId).
-	GetPostMetrics(ctx context.Context, postId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetPostMetrics(ctx context.Context, postId string, params *GetPostMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublishPost Publish a draft post now
 	//
@@ -12228,8 +13548,11 @@ func (c *Client) DisconnectAccount(ctx context.Context, accountId string, reqEdi
 
 // UpdateAccountPermissionsWithBody Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled or realtime_events_enabled switch, or several of these at once. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 // post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
+// realtime_events_enabled applies to X accounts only and is off by default. When on, replies to the account reach your webhooks as comment.received, mentions and quotes as mention.received, reposts as repost.received, and direct messages as dm.received and dm.sent. X bills your own X app for them: $0.005 per reply, mention, quote or repost, and $0.010 per direct message received. You get the events the account's permissions cover: comments.read for replies, mentions, quotes and reposts, messages.read for direct messages.
+// To turn it on, first save the Bearer Token of your X app in your X credentials, otherwise you get byok.bearer_token_missing. X allows 1,500 event subscriptions per X app, and each account uses up to 6. Above that you get platform.twitter.subscription_limit. Setting it true on another platform returns validation.realtime_events_unsupported.
+// repost.received carries ids only: the repost and the post that was reposted (platform_post_id). To see who reposted a post, call GET /v1/platforms/twitter/accounts/{id}/posts/{post_id}/reposted-by.
 //
 // Takes any type of body and a specified content type.
 //
@@ -12248,8 +13571,11 @@ func (c *Client) UpdateAccountPermissionsWithBody(ctx context.Context, accountId
 
 // UpdateAccountPermissions Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled or realtime_events_enabled switch, or several of these at once. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 // post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
+// realtime_events_enabled applies to X accounts only and is off by default. When on, replies to the account reach your webhooks as comment.received, mentions and quotes as mention.received, reposts as repost.received, and direct messages as dm.received and dm.sent. X bills your own X app for them: $0.005 per reply, mention, quote or repost, and $0.010 per direct message received. You get the events the account's permissions cover: comments.read for replies, mentions, quotes and reposts, messages.read for direct messages.
+// To turn it on, first save the Bearer Token of your X app in your X credentials, otherwise you get byok.bearer_token_missing. X allows 1,500 event subscriptions per X app, and each account uses up to 6. Above that you get platform.twitter.subscription_limit. Setting it true on another platform returns validation.realtime_events_unsupported.
+// repost.received carries ids only: the repost and the post that was reposted (platform_post_id). To see who reposted a post, call GET /v1/platforms/twitter/accounts/{id}/posts/{post_id}/reposted-by.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -13553,6 +14879,8 @@ func (c *Client) CreateExport(ctx context.Context, accountId string, body Create
 //
 // Other keys are platform-specific: `replies_remaining` and `replies_total` on Threads, the quota costs and `daily_replies_remaining` on YouTube, `write_points_per_hour` and `write_points_per_day` on Bluesky, `quality_rating` and `messaging_tier_cap` on WhatsApp, `remain` and `total` on Zalo. An account with no limits returns an empty object.
 //
+// X returns the credits and post reads of your own X developer app: `credit_balance_usd_cents`, `credit_prepaid_usd_cents` (can be negative) and `credit_free_usd_cents` in US dollar cents, and `post_reads_remaining`, `post_reads_total` and `post_reads_reset_day` (day of the month) for the monthly post reads. The post reads need a saved Bearer Token. A key X does not return is absent.
+//
 // Corresponds with GET /accounts/{account_id}/limits (the `GetAccountLimits` operationId).
 func (c *Client) GetAccountLimits(ctx context.Context, accountId string, params *GetAccountLimitsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAccountLimitsRequest(c.Server, accountId, params)
@@ -13585,7 +14913,7 @@ func (c *Client) ListMentions(ctx context.Context, accountId string, params *Lis
 
 // ReplyToMentionWithBody Reply to a mention
 //
-// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads and Bluesky. Consumes 1 interaction credit.
+// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads, Bluesky and X. Consumes 1 interaction credit.
 //
 // Takes any type of body and a specified content type.
 //
@@ -13604,7 +14932,7 @@ func (c *Client) ReplyToMentionWithBody(ctx context.Context, accountId string, c
 
 // ReplyToMention Reply to a mention
 //
-// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads and Bluesky. Consumes 1 interaction credit.
+// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads, Bluesky and X. Consumes 1 interaction credit.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -14107,6 +15435,8 @@ func (c *Client) ListCommentedPosts(ctx context.Context, params *ListCommentedPo
 //
 // Returns comments for a specific inbox post, including per-platform capability flags (can_reply, can_delete, can_hide, can_like, can_private_reply). Uses cursor-based pagination.
 //
+// On X, can_reply is false on a comment that neither mentions nor quotes the account. X lets your app reply only to a post that does, or that the account wrote. Comments on an X post older than 7 days come from X's full archive, which your X developer app needs access to. Without that access you get only the comments of the last 7 days.
+//
 // Corresponds with GET /inbox/comments/{post_id} (the `ListComments` operationId).
 func (c *Client) ListComments(ctx context.Context, postId string, params *ListCommentsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListCommentsRequest(c.Server, postId, params)
@@ -14124,7 +15454,7 @@ func (c *Client) ListComments(ctx context.Context, postId string, params *ListCo
 //
 // Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 //
-// On Facebook a reply can carry one image in attachment, with or without text.
+// On Facebook and X a reply can carry one image in attachment, with or without text. X takes a JPEG, PNG, GIF or WebP image of at most 5 MB.
 //
 // Takes any type of body and a specified content type.
 //
@@ -14145,7 +15475,7 @@ func (c *Client) ReplyToCommentWithBody(ctx context.Context, postId string, cont
 //
 // Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 //
-// On Facebook a reply can carry one image in attachment, with or without text.
+// On Facebook and X a reply can carry one image in attachment, with or without text. X takes a JPEG, PNG, GIF or WebP image of at most 5 MB.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -14291,7 +15621,9 @@ func (c *Client) LikeComment(ctx context.Context, postId string, commentId strin
 
 // SendPrivateReplyWithBody Send a private reply to a commenter
 //
-// Sends a direct message to the author of a comment. Only supported on Instagram and Facebook. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+// Sends a direct message to the author of a comment. Supported on Instagram, Facebook and X. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+//
+// On X the message is text only, with no buttons or attachment. X bills your developer app $0.005 for reading the comment, on top of the direct message. If the person does not accept messages from the account, the call returns HTTP 403 and the error code says why, for example platform.twitter.dm_recipient_not_accepting.
 //
 // Takes any type of body and a specified content type.
 //
@@ -14310,7 +15642,9 @@ func (c *Client) SendPrivateReplyWithBody(ctx context.Context, postId string, co
 
 // SendPrivateReply Send a private reply to a commenter
 //
-// Sends a direct message to the author of a comment. Only supported on Instagram and Facebook. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+// Sends a direct message to the author of a comment. Supported on Instagram, Facebook and X. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+//
+// On X the message is text only, with no buttons or attachment. X bills your developer app $0.005 for reading the comment, on top of the direct message. If the person does not accept messages from the account, the call returns HTTP 403 and the error code says why, for example platform.twitter.dm_recipient_not_accepting.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -14437,6 +15771,10 @@ func (c *Client) ListMessages(ctx context.Context, conversationId string, params
 //
 // Sends an outgoing DM via the connected platform account and records it in the conversation.
 //
+// On X, a message carries text, or one image, GIF or video with an optional caption. To write in a group chat, use its conversation ID.
+//
+// X encrypts one-to-one chats between accounts that have both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI.ai, and sending to one fails with platform.twitter.chat_encrypted. Other X DMs keep working.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /inbox/conversations/{conversation_id}/messages (the `SendMessage` operationId).
@@ -14455,6 +15793,10 @@ func (c *Client) SendMessageWithBody(ctx context.Context, conversationId string,
 // SendMessage Send a message in a conversation
 //
 // Sends an outgoing DM via the connected platform account and records it in the conversation.
+//
+// On X, a message carries text, or one image, GIF or video with an optional caption. To write in a group chat, use its conversation ID.
+//
+// X encrypts one-to-one chats between accounts that have both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI.ai, and sending to one fails with platform.twitter.chat_encrypted. Other X DMs keep working.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -16238,6 +17580,816 @@ func (c *Client) ListTiktokSoundGenres(ctx context.Context, reqEditors ...Reques
 	return c.Client.Do(req)
 }
 
+// CreateTwitterArticleWithBody Create an X Article draft
+//
+// Creates a draft of an X Article, a long post with a title, headings, lists and quotes. Publish it with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish. For plain text, send one block of type unstyled per paragraph. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles (the `CreateTwitterArticle` operationId).
+func (c *Client) CreateTwitterArticleWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateTwitterArticleRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateTwitterArticle Create an X Article draft
+//
+// Creates a draft of an X Article, a long post with a title, headings, lists and quotes. Publish it with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish. For plain text, send one block of type unstyled per paragraph. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles (the `CreateTwitterArticle` operationId).
+func (c *Client) CreateTwitterArticle(ctx context.Context, accountId string, body CreateTwitterArticleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateTwitterArticleRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublishTwitterArticle Publish an X Article
+//
+// Publishes an Article draft and returns the post X created for it. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish (the `PublishTwitterArticle` operationId).
+func (c *Client) PublishTwitterArticle(ctx context.Context, accountId string, articleId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublishTwitterArticleRequest(c.Server, accountId, articleId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterBookmarkFolders List X bookmark folders
+//
+// Lists the bookmark folders of the X account. Each page holds at most 20 folders, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmark-folders (the `ListTwitterBookmarkFolders` operationId).
+func (c *Client) ListTwitterBookmarkFolders(ctx context.Context, accountId string, params *ListTwitterBookmarkFoldersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterBookmarkFoldersRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterBookmarkFolderPosts List posts in an X bookmark folder
+//
+// Lists the ids of the posts in a bookmark folder. X returns only the ids, so look a post up by its id to read its text. Each page holds at most 20 posts, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmark-folders/{folder_id}/posts (the `ListTwitterBookmarkFolderPosts` operationId).
+func (c *Client) ListTwitterBookmarkFolderPosts(ctx context.Context, accountId string, folderId string, params *ListTwitterBookmarkFolderPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterBookmarkFolderPostsRequest(c.Server, accountId, folderId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterBookmarks List X bookmarks
+//
+// Lists the posts the X account bookmarked, each with its author. X returns at most about the 800 most recent. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmarks (the `ListTwitterBookmarks` operationId).
+func (c *Client) ListTwitterBookmarks(ctx context.Context, accountId string, params *ListTwitterBookmarksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterBookmarksRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddTwitterBookmarkWithBody Bookmark an X post
+//
+// Bookmarks a post for the X account, in a bookmark folder when you send folder_id. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/bookmarks (the `AddTwitterBookmark` operationId).
+func (c *Client) AddTwitterBookmarkWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddTwitterBookmarkRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddTwitterBookmark Bookmark an X post
+//
+// Bookmarks a post for the X account, in a bookmark folder when you send folder_id. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/bookmarks (the `AddTwitterBookmark` operationId).
+func (c *Client) AddTwitterBookmark(ctx context.Context, accountId string, body AddTwitterBookmarkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddTwitterBookmarkRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveTwitterBookmark Remove an X bookmark
+//
+// Removes a post from the bookmarks of the X account. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/bookmarks/{post_id} (the `RemoveTwitterBookmark` operationId).
+func (c *Client) RemoveTwitterBookmark(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveTwitterBookmarkRequest(c.Server, accountId, postId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetTwitterCommunity Get an X Community
+//
+// Returns one X Community. X asks for the lists extra permission here: connect the account with extra_permissions: ["lists"]. Search Communities works without it. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/communities/{community_id} (the `GetTwitterCommunity` operationId).
+func (c *Client) GetTwitterCommunity(ctx context.Context, accountId string, communityId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTwitterCommunityRequest(c.Server, accountId, communityId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterFollowers List X followers
+//
+// Lists the followers of the X account. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/followers (the `ListTwitterFollowers` operationId).
+func (c *Client) ListTwitterFollowers(ctx context.Context, accountId string, params *ListTwitterFollowersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterFollowersRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterFollowing List followed X users
+//
+// Lists the users the X account follows. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/following (the `ListTwitterFollowing` operationId).
+func (c *Client) ListTwitterFollowing(ctx context.Context, accountId string, params *ListTwitterFollowingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterFollowingRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterLikedPosts List liked X posts
+//
+// Lists the posts the X account liked, each with its author. X returns at least 5 posts per page, so limit must be 5 or more. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/liked-posts (the `ListTwitterLikedPosts` operationId).
+func (c *Client) ListTwitterLikedPosts(ctx context.Context, accountId string, params *ListTwitterLikedPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterLikedPostsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterLists List X Lists
+//
+// Lists the X Lists the account owns, private ones included. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists (the `ListTwitterLists` operationId).
+func (c *Client) ListTwitterLists(ctx context.Context, accountId string, params *ListTwitterListsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterListsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateTwitterListWithBody Create an X List
+//
+// Creates an X List owned by the account. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists (the `CreateTwitterList` operationId).
+func (c *Client) CreateTwitterListWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateTwitterListRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateTwitterList Create an X List
+//
+// Creates an X List owned by the account. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists (the `CreateTwitterList` operationId).
+func (c *Client) CreateTwitterList(ctx context.Context, accountId string, body CreateTwitterListJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateTwitterListRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteTwitterList Delete an X List
+//
+// Deletes an X List the account owns. This cannot be undone. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `DeleteTwitterList` operationId).
+func (c *Client) DeleteTwitterList(ctx context.Context, accountId string, listId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteTwitterListRequest(c.Server, accountId, listId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetTwitterList Get an X List
+//
+// Returns an X List with its owner: any public List, or a private List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, and can also bill $0.010 for the user returned as its owner (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `GetTwitterList` operationId).
+func (c *Client) GetTwitterList(ctx context.Context, accountId string, listId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTwitterListRequest(c.Server, accountId, listId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateTwitterListWithBody Update an X List
+//
+// Changes the name, description or visibility of an X List the account owns. Send at least one field. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `UpdateTwitterList` operationId).
+func (c *Client) UpdateTwitterListWithBody(ctx context.Context, accountId string, listId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateTwitterListRequestWithBody(c.Server, accountId, listId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateTwitterList Update an X List
+//
+// Changes the name, description or visibility of an X List the account owns. Send at least one field. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `UpdateTwitterList` operationId).
+func (c *Client) UpdateTwitterList(ctx context.Context, accountId string, listId string, body UpdateTwitterListJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateTwitterListRequest(c.Server, accountId, listId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterListMembers List members of an X List
+//
+// Lists the members of an X List. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `ListTwitterListMembers` operationId).
+func (c *Client) ListTwitterListMembers(ctx context.Context, accountId string, listId string, params *ListTwitterListMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterListMembersRequest(c.Server, accountId, listId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddTwitterListMemberWithBody Add a member to an X List
+//
+// Adds an X user to a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `AddTwitterListMember` operationId).
+func (c *Client) AddTwitterListMemberWithBody(ctx context.Context, accountId string, listId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddTwitterListMemberRequestWithBody(c.Server, accountId, listId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddTwitterListMember Add a member to an X List
+//
+// Adds an X user to a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `AddTwitterListMember` operationId).
+func (c *Client) AddTwitterListMember(ctx context.Context, accountId string, listId string, body AddTwitterListMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddTwitterListMemberRequest(c.Server, accountId, listId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveTwitterListMember Remove a member from an X List
+//
+// Removes an X user from a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id}/members/{user_id} (the `RemoveTwitterListMember` operationId).
+func (c *Client) RemoveTwitterListMember(ctx context.Context, accountId string, listId string, userId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveTwitterListMemberRequest(c.Server, accountId, listId, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterListPosts List posts of an X List
+//
+// Lists the latest posts of the members of an X List, each with its author. X returns at most the 800 most recent. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/posts (the `ListTwitterListPosts` operationId).
+func (c *Client) ListTwitterListPosts(ctx context.Context, accountId string, listId string, params *ListTwitterListPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterListPostsRequest(c.Server, accountId, listId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterMutes List muted X users
+//
+// Lists the users the X account muted. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/mutes (the `ListTwitterMutes` operationId).
+func (c *Client) ListTwitterMutes(ctx context.Context, accountId string, params *ListTwitterMutesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterMutesRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MuteTwitterUserWithBody Mute an X user
+//
+// Mutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app per request, and its pricing page does not name the price of a mute (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/mutes (the `MuteTwitterUser` operationId).
+func (c *Client) MuteTwitterUserWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMuteTwitterUserRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// MuteTwitterUser Mute an X user
+//
+// Mutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app per request, and its pricing page does not name the price of a mute (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/mutes (the `MuteTwitterUser` operationId).
+func (c *Client) MuteTwitterUser(ctx context.Context, accountId string, body MuteTwitterUserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMuteTwitterUserRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UnmuteTwitterUser Unmute an X user
+//
+// Unmutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/mutes/{user_id} (the `UnmuteTwitterUser` operationId).
+func (c *Client) UnmuteTwitterUser(ctx context.Context, accountId string, userId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnmuteTwitterUserRequest(c.Server, accountId, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetTwitterPost Get an X post
+//
+// Returns one public post on X with its author and its public counts. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id} (the `GetTwitterPost` operationId).
+func (c *Client) GetTwitterPost(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTwitterPostRequest(c.Server, accountId, postId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterLikingUsers List users who liked an X post
+//
+// Lists the users who liked a post. X returns at most 100 users for a post in total. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/liking-users (the `ListTwitterLikingUsers` operationId).
+func (c *Client) ListTwitterLikingUsers(ctx context.Context, accountId string, postId string, params *ListTwitterLikingUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterLikingUsersRequest(c.Server, accountId, postId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterPostQuotes List the quotes of an X post
+//
+// Returns the public posts that quote a post, each with its author. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/quotes (the `ListTwitterPostQuotes` operationId).
+func (c *Client) ListTwitterPostQuotes(ctx context.Context, accountId string, postId string, params *ListTwitterPostQuotesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterPostQuotesRequest(c.Server, accountId, postId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterPostRepostedBy List who reposted an X post
+//
+// Returns the users who reposted a post. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by (the `ListTwitterPostRepostedBy` operationId).
+func (c *Client) ListTwitterPostRepostedBy(ctx context.Context, accountId string, postId string, params *ListTwitterPostRepostedByParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterPostRepostedByRequest(c.Server, accountId, postId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterPostReposts List the reposts of an X post
+//
+// Returns the reposts of a post, as posts with their author. To get only the users, call GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposts (the `ListTwitterPostReposts` operationId).
+func (c *Client) ListTwitterPostReposts(ctx context.Context, accountId string, postId string, params *ListTwitterPostRepostsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterPostRepostsRequest(c.Server, accountId, postId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RepostTwitterPostWithBody Repost an X post
+//
+// Reposts a public post from the connected X account. X allows an account 50 reposts per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/reposts (the `RepostTwitterPost` operationId).
+func (c *Client) RepostTwitterPostWithBody(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRepostTwitterPostRequestWithBody(c.Server, accountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RepostTwitterPost Repost an X post
+//
+// Reposts a public post from the connected X account. X allows an account 50 reposts per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/reposts (the `RepostTwitterPost` operationId).
+func (c *Client) RepostTwitterPost(ctx context.Context, accountId string, body RepostTwitterPostJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRepostTwitterPostRequest(c.Server, accountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UndoTwitterRepost Undo an X repost
+//
+// Removes the connected X account's repost of a post. X allows an account 50 of these per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of undoing a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/reposts/{post_id} (the `UndoTwitterRepost` operationId).
+func (c *Client) UndoTwitterRepost(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUndoTwitterRepostRequest(c.Server, accountId, postId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SearchTwitterCommunities Search X Communities
+//
+// Returns the X Communities that match a query. To post into one, send its id as community_id. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/communities (the `SearchTwitterCommunities` operationId).
+func (c *Client) SearchTwitterCommunities(ctx context.Context, accountId string, params *SearchTwitterCommunitiesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchTwitterCommunitiesRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SearchTwitterNews Search X news
+//
+// Returns the news stories that match a query. X writes each story from posts, listed in post_ids. X returns one page only. X bills your X developer app, and its pricing page does not name the price of a news search (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/news (the `SearchTwitterNews` operationId).
+func (c *Client) SearchTwitterNews(ctx context.Context, accountId string, params *SearchTwitterNewsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchTwitterNewsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SearchTwitterPosts Search X posts
+//
+// Returns the public posts that match a query, each with its author. A search covers the last 7 days. With archive=true it covers every public post since March 2006, and X allows one such search per second. A faster call gets a 429 with a Retry-After header. Set start_time to reach older posts in the archive. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/posts (the `SearchTwitterPosts` operationId).
+func (c *Client) SearchTwitterPosts(ctx context.Context, accountId string, params *SearchTwitterPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchTwitterPostsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CountTwitterPosts Count X posts
+//
+// Returns how many public posts match a query, per minute, hour or day, without the posts. A count covers the last 7 days. With archive=true it covers every public post since March 2006, 31 days per page, and needs the Bearer Token of your X developer app saved with your X credentials. X bills your X developer app $0.005 per request, $0.010 with archive=true (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/posts/counts (the `CountTwitterPosts` operationId).
+func (c *Client) CountTwitterPosts(ctx context.Context, accountId string, params *CountTwitterPostsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCountTwitterPostsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SearchTwitterUsers Search X users
+//
+// Returns the X users whose name or username matches a query. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/users (the `SearchTwitterUsers` operationId).
+func (c *Client) SearchTwitterUsers(ctx context.Context, accountId string, params *SearchTwitterUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchTwitterUsersRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterSpaces Find X Spaces
+//
+// Finds live and scheduled X Spaces. Send exactly one of ids, creator_ids or query. X does not return Spaces that have ended. Results come in one page, so has_more is always false. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for each user returned as a creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/spaces (the `ListTwitterSpaces` operationId).
+func (c *Client) ListTwitterSpaces(ctx context.Context, accountId string, params *ListTwitterSpacesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterSpacesRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetTwitterSpace Get an X Space
+//
+// Returns a live or scheduled X Space with its creator. X does not return a Space that has ended. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for the user returned as its creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/spaces/{space_id} (the `GetTwitterSpace` operationId).
+func (c *Client) GetTwitterSpace(ctx context.Context, accountId string, spaceId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTwitterSpaceRequest(c.Server, accountId, spaceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTwitterTrends List X trends
+//
+// Returns what trends on X in one place, named by its WOEID (Where On Earth ID): 1 is the whole world, 23424977 the United States. X returns at most 50 trends and one page only, so a higher limit returns 50. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/trends (the `ListTwitterTrends` operationId).
+func (c *Client) ListTwitterTrends(ctx context.Context, accountId string, params *ListTwitterTrendsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTwitterTrendsRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// LookupTwitterUsers Look up X users
+//
+// Returns the public profiles of up to 100 X users, named by ids or by usernames. Send one of the two. A user X does not return is listed in not_found. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/users (the `LookupTwitterUsers` operationId).
+func (c *Client) LookupTwitterUsers(ctx context.Context, accountId string, params *LookupTwitterUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLookupTwitterUsersRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // SendWhatsappTemplateWithBody Send a template message
 //
 // Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
@@ -16818,6 +18970,21 @@ func (c *Client) ListPosts(ctx context.Context, params *ListPostsParams, reqEdit
 // Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
 // To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 //
+// X posts take these keys in `platform_data` (under `twitter` in the post's own `platform_data`). A post takes up to 20 photos, or one GIF, or one video, and so does each entry of `segments`.
+// - `poll`: `{"options": ["Yes", "No"], "duration_minutes": 1440}`. 2 to 4 options of at most 25 characters, open for 5 to 10080 minutes. Not together with media.
+// - `quote_tweet_id`: ID of the post to quote, as a string. X accepts it only from apps on its Enterprise plan.
+// - `clip`: `{"post_id": "1234567890", "start_seconds": 0, "end_seconds": 30}`, 5 to 60 seconds of the video of another post.
+// - `reply_settings`: who can reply, one of `following`, `mentionedUsers`, `subscribers` or `verified`. `community_id`: Community to post in. `made_with_ai` and `paid_partnership`: `true` to label the post.
+// - `tagged_user_ids`: at most 10 X user IDs, on photo posts.
+// - `alt_texts`: list of texts in the order of the media, at most 1000 characters each, on images. Send an empty string to skip one.
+// - `media_countries`: list of two-letter country codes. The media is shown only there.
+// - `sensitive_media`: list out of `adult_content`, `graphic_violence` and `other`, for all media of the post.
+// - `subtitles`: `[{"url": "https://example.com/en.srt", "language": "en", "name": "English"}]`, https URLs of SRT files, one per language, on a post with one video.
+// - `media_title`, `media_description` and `media_call_to_action`, on a post with one video. The last one takes one or more of `{"visit_site": {"url": "https://..."}, "watch_now": {"url": "https://..."}, "app_install": {"app_store_id": "...", "ipad_app_store_id": "...", "play_store_id": "..."}}`.
+// - `card_uri` and `direct_message_deep_link`: strings.
+//
+// `first_comment` works on Instagram, Facebook, YouTube and X. On X it is a reply of at most 280 characters, and X bills it to your X developer app as a second post.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /posts (the `CreatePost` operationId).
@@ -16847,6 +19014,21 @@ func (c *Client) CreatePostWithBody(ctx context.Context, contentType string, bod
 // Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 // Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
 // To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
+//
+// X posts take these keys in `platform_data` (under `twitter` in the post's own `platform_data`). A post takes up to 20 photos, or one GIF, or one video, and so does each entry of `segments`.
+// - `poll`: `{"options": ["Yes", "No"], "duration_minutes": 1440}`. 2 to 4 options of at most 25 characters, open for 5 to 10080 minutes. Not together with media.
+// - `quote_tweet_id`: ID of the post to quote, as a string. X accepts it only from apps on its Enterprise plan.
+// - `clip`: `{"post_id": "1234567890", "start_seconds": 0, "end_seconds": 30}`, 5 to 60 seconds of the video of another post.
+// - `reply_settings`: who can reply, one of `following`, `mentionedUsers`, `subscribers` or `verified`. `community_id`: Community to post in. `made_with_ai` and `paid_partnership`: `true` to label the post.
+// - `tagged_user_ids`: at most 10 X user IDs, on photo posts.
+// - `alt_texts`: list of texts in the order of the media, at most 1000 characters each, on images. Send an empty string to skip one.
+// - `media_countries`: list of two-letter country codes. The media is shown only there.
+// - `sensitive_media`: list out of `adult_content`, `graphic_violence` and `other`, for all media of the post.
+// - `subtitles`: `[{"url": "https://example.com/en.srt", "language": "en", "name": "English"}]`, https URLs of SRT files, one per language, on a post with one video.
+// - `media_title`, `media_description` and `media_call_to_action`, on a post with one video. The last one takes one or more of `{"visit_site": {"url": "https://..."}, "watch_now": {"url": "https://..."}, "app_install": {"app_store_id": "...", "ipad_app_store_id": "...", "play_store_id": "..."}}`.
+// - `card_uri` and `direct_message_deep_link`: strings.
+//
+// `first_comment` works on Instagram, Facebook, YouTube and X. On X it is a reply of at most 280 characters, and X bills it to your X developer app as a second post.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -16886,6 +19068,7 @@ func (c *Client) ImportPostsWithBody(ctx context.Context, params *ImportPostsPar
 //
 // Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
 // Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
+// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
 //
 // Corresponds with GET /posts/metrics (the `GetBatchPostMetrics` operationId).
 func (c *Client) GetBatchPostMetrics(ctx context.Context, params *GetBatchPostMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -16998,6 +19181,9 @@ func (c *Client) GetPost(ctx context.Context, postId string, reqEditors ...Reque
 // Posts in `draft`, `scheduled`, or `failed` status accept every field. Updating a failed post does not republish it: call `POST /posts/{post_id}/retry` afterwards.
 // A `published` or `partial` post accepts `text`, plus `platform_data.google.callToAction` when it is live on Google Business Profile. Any other field returns `400 validation.field_not_editable`.
 // The new text is applied in place on Google Business Profile and on Facebook Page text, photo and album posts, keeping their likes and comments. Instagram does not allow editing a caption after publishing, and Facebook videos, Reels and stories cannot be edited either: those targets keep their published text, and their accounts are listed in `not_updated_account_ids`. A post live only on such targets returns `409 post.state_invalid`.
+// On X, an edit creates a new version of the post with its own ID. `platform_post_id` and `permalink` change, the SocialAPI.ai post ID stays the same, and the earlier X IDs still find the post. X allows 5 edits in the 30 minutes after publishing, and only on accounts with a paid X subscription. A post with a poll, a post in a Community and a reply to someone else's post cannot be edited. X bills each edit to your X app as a new post.
+// X also bills one profile read ($0.010) when the account is not yet known to have a paid X subscription. A post live only on X, on an account without one, returns `403 platform.twitter.subscription_required`.
+// The media of an X post is attached again to the new version, so the files must still be available. `platform.twitter.edit_not_sent` means this took too long and the post is unchanged: send the edit again. After `platform.twitter.edit_unconfirmed`, check the post on X first, because the edit may be live.
 // When only some live targets accept the edit, the response is the error from the first one that refused, and `error.meta` lists `updated_account_ids` and `not_updated_account_ids`. Send the same request again to finish the edit.
 // `queue_id` moves the post to another Queue, and `queue_id: null` takes it out of its Queue and keeps its time.
 // Omit `targets` to keep the current ones. Sending `targets` replaces them all.
@@ -17024,6 +19210,9 @@ func (c *Client) UpdatePostWithBody(ctx context.Context, postId string, contentT
 // Posts in `draft`, `scheduled`, or `failed` status accept every field. Updating a failed post does not republish it: call `POST /posts/{post_id}/retry` afterwards.
 // A `published` or `partial` post accepts `text`, plus `platform_data.google.callToAction` when it is live on Google Business Profile. Any other field returns `400 validation.field_not_editable`.
 // The new text is applied in place on Google Business Profile and on Facebook Page text, photo and album posts, keeping their likes and comments. Instagram does not allow editing a caption after publishing, and Facebook videos, Reels and stories cannot be edited either: those targets keep their published text, and their accounts are listed in `not_updated_account_ids`. A post live only on such targets returns `409 post.state_invalid`.
+// On X, an edit creates a new version of the post with its own ID. `platform_post_id` and `permalink` change, the SocialAPI.ai post ID stays the same, and the earlier X IDs still find the post. X allows 5 edits in the 30 minutes after publishing, and only on accounts with a paid X subscription. A post with a poll, a post in a Community and a reply to someone else's post cannot be edited. X bills each edit to your X app as a new post.
+// X also bills one profile read ($0.010) when the account is not yet known to have a paid X subscription. A post live only on X, on an account without one, returns `403 platform.twitter.subscription_required`.
+// The media of an X post is attached again to the new version, so the files must still be available. `platform.twitter.edit_not_sent` means this took too long and the post is unchanged: send the edit again. After `platform.twitter.edit_unconfirmed`, check the post on X first, because the edit may be live.
 // When only some live targets accept the edit, the response is the error from the first one that refused, and `error.meta` lists `updated_account_ids` and `not_updated_account_ids`. Send the same request again to finish the edit.
 // `queue_id` moves the post to another Queue, and `queue_id: null` takes it out of its Queue and keeps its time.
 // Omit `targets` to keep the current ones. Sending `targets` replaces them all.
@@ -17068,10 +19257,12 @@ func (c *Client) GetPostAnalytics(ctx context.Context, postId string, params *Ge
 //
 // Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
 // Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
+// X targets add views and reposts, and video_views for a video. With private_metrics=true they also add profile_visits, interactions and link_clicks, plus total_watch_time_ms for a video. X gives these only for the connected account's own posts of the last 29 days and bills one more post read ($0.005) to your X app. If X refuses the read, the target has an error next to its other metrics.
+// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
 //
 // Corresponds with GET /posts/{post_id}/metrics (the `GetPostMetrics` operationId).
-func (c *Client) GetPostMetrics(ctx context.Context, postId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetPostMetricsRequest(c.Server, postId)
+func (c *Client) GetPostMetrics(ctx context.Context, postId string, params *GetPostMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPostMetricsRequest(c.Server, postId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -20773,6 +22964,18 @@ func NewListMentionsRequest(server string, accountId string, params *ListMention
 		if params.Since != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SinceId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since_id", *params.SinceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -26766,6 +28969,2553 @@ func NewListTiktokSoundGenresRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewCreateTwitterArticleRequest calls the generic CreateTwitterArticle builder with application/json body
+func NewCreateTwitterArticleRequest(server string, accountId string, body CreateTwitterArticleJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateTwitterArticleRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewCreateTwitterArticleRequestWithBody constructs an http.Request for the CreateTwitterArticle method, with any body, and a specified content type
+func NewCreateTwitterArticleRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/articles", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPublishTwitterArticleRequest constructs an http.Request for the PublishTwitterArticle method
+func NewPublishTwitterArticleRequest(server string, accountId string, articleId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "article_id", articleId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/articles/%s/publish", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterBookmarkFoldersRequest constructs an http.Request for the ListTwitterBookmarkFolders method
+func NewListTwitterBookmarkFoldersRequest(server string, accountId string, params *ListTwitterBookmarkFoldersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/bookmark-folders", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterBookmarkFolderPostsRequest constructs an http.Request for the ListTwitterBookmarkFolderPosts method
+func NewListTwitterBookmarkFolderPostsRequest(server string, accountId string, folderId string, params *ListTwitterBookmarkFolderPostsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "folder_id", folderId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/bookmark-folders/%s/posts", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterBookmarksRequest constructs an http.Request for the ListTwitterBookmarks method
+func NewListTwitterBookmarksRequest(server string, accountId string, params *ListTwitterBookmarksParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/bookmarks", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAddTwitterBookmarkRequest calls the generic AddTwitterBookmark builder with application/json body
+func NewAddTwitterBookmarkRequest(server string, accountId string, body AddTwitterBookmarkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddTwitterBookmarkRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewAddTwitterBookmarkRequestWithBody constructs an http.Request for the AddTwitterBookmark method, with any body, and a specified content type
+func NewAddTwitterBookmarkRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/bookmarks", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRemoveTwitterBookmarkRequest constructs an http.Request for the RemoveTwitterBookmark method
+func NewRemoveTwitterBookmarkRequest(server string, accountId string, postId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "post_id", postId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/bookmarks/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetTwitterCommunityRequest constructs an http.Request for the GetTwitterCommunity method
+func NewGetTwitterCommunityRequest(server string, accountId string, communityId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "community_id", communityId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/communities/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterFollowersRequest constructs an http.Request for the ListTwitterFollowers method
+func NewListTwitterFollowersRequest(server string, accountId string, params *ListTwitterFollowersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/followers", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterFollowingRequest constructs an http.Request for the ListTwitterFollowing method
+func NewListTwitterFollowingRequest(server string, accountId string, params *ListTwitterFollowingParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/following", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterLikedPostsRequest constructs an http.Request for the ListTwitterLikedPosts method
+func NewListTwitterLikedPostsRequest(server string, accountId string, params *ListTwitterLikedPostsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/liked-posts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterListsRequest constructs an http.Request for the ListTwitterLists method
+func NewListTwitterListsRequest(server string, accountId string, params *ListTwitterListsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/lists", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateTwitterListRequest calls the generic CreateTwitterList builder with application/json body
+func NewCreateTwitterListRequest(server string, accountId string, body CreateTwitterListJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateTwitterListRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewCreateTwitterListRequestWithBody constructs an http.Request for the CreateTwitterList method, with any body, and a specified content type
+func NewCreateTwitterListRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/lists", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteTwitterListRequest constructs an http.Request for the DeleteTwitterList method
+func NewDeleteTwitterListRequest(server string, accountId string, listId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "list_id", listId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/lists/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetTwitterListRequest constructs an http.Request for the GetTwitterList method
+func NewGetTwitterListRequest(server string, accountId string, listId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "list_id", listId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/lists/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateTwitterListRequest calls the generic UpdateTwitterList builder with application/json body
+func NewUpdateTwitterListRequest(server string, accountId string, listId string, body UpdateTwitterListJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateTwitterListRequestWithBody(server, accountId, listId, "application/json", bodyReader)
+}
+
+// NewUpdateTwitterListRequestWithBody constructs an http.Request for the UpdateTwitterList method, with any body, and a specified content type
+func NewUpdateTwitterListRequestWithBody(server string, accountId string, listId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "list_id", listId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/lists/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListTwitterListMembersRequest constructs an http.Request for the ListTwitterListMembers method
+func NewListTwitterListMembersRequest(server string, accountId string, listId string, params *ListTwitterListMembersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "list_id", listId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/lists/%s/members", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAddTwitterListMemberRequest calls the generic AddTwitterListMember builder with application/json body
+func NewAddTwitterListMemberRequest(server string, accountId string, listId string, body AddTwitterListMemberJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddTwitterListMemberRequestWithBody(server, accountId, listId, "application/json", bodyReader)
+}
+
+// NewAddTwitterListMemberRequestWithBody constructs an http.Request for the AddTwitterListMember method, with any body, and a specified content type
+func NewAddTwitterListMemberRequestWithBody(server string, accountId string, listId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "list_id", listId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/lists/%s/members", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRemoveTwitterListMemberRequest constructs an http.Request for the RemoveTwitterListMember method
+func NewRemoveTwitterListMemberRequest(server string, accountId string, listId string, userId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "list_id", listId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "user_id", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/lists/%s/members/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterListPostsRequest constructs an http.Request for the ListTwitterListPosts method
+func NewListTwitterListPostsRequest(server string, accountId string, listId string, params *ListTwitterListPostsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "list_id", listId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/lists/%s/posts", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterMutesRequest constructs an http.Request for the ListTwitterMutes method
+func NewListTwitterMutesRequest(server string, accountId string, params *ListTwitterMutesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/mutes", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewMuteTwitterUserRequest calls the generic MuteTwitterUser builder with application/json body
+func NewMuteTwitterUserRequest(server string, accountId string, body MuteTwitterUserJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewMuteTwitterUserRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewMuteTwitterUserRequestWithBody constructs an http.Request for the MuteTwitterUser method, with any body, and a specified content type
+func NewMuteTwitterUserRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/mutes", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUnmuteTwitterUserRequest constructs an http.Request for the UnmuteTwitterUser method
+func NewUnmuteTwitterUserRequest(server string, accountId string, userId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "user_id", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/mutes/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetTwitterPostRequest constructs an http.Request for the GetTwitterPost method
+func NewGetTwitterPostRequest(server string, accountId string, postId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "post_id", postId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/posts/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterLikingUsersRequest constructs an http.Request for the ListTwitterLikingUsers method
+func NewListTwitterLikingUsersRequest(server string, accountId string, postId string, params *ListTwitterLikingUsersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "post_id", postId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/posts/%s/liking-users", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterPostQuotesRequest constructs an http.Request for the ListTwitterPostQuotes method
+func NewListTwitterPostQuotesRequest(server string, accountId string, postId string, params *ListTwitterPostQuotesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "post_id", postId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/posts/%s/quotes", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterPostRepostedByRequest constructs an http.Request for the ListTwitterPostRepostedBy method
+func NewListTwitterPostRepostedByRequest(server string, accountId string, postId string, params *ListTwitterPostRepostedByParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "post_id", postId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/posts/%s/reposted-by", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterPostRepostsRequest constructs an http.Request for the ListTwitterPostReposts method
+func NewListTwitterPostRepostsRequest(server string, accountId string, postId string, params *ListTwitterPostRepostsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "post_id", postId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/posts/%s/reposts", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRepostTwitterPostRequest calls the generic RepostTwitterPost builder with application/json body
+func NewRepostTwitterPostRequest(server string, accountId string, body RepostTwitterPostJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRepostTwitterPostRequestWithBody(server, accountId, "application/json", bodyReader)
+}
+
+// NewRepostTwitterPostRequestWithBody constructs an http.Request for the RepostTwitterPost method, with any body, and a specified content type
+func NewRepostTwitterPostRequestWithBody(server string, accountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/reposts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUndoTwitterRepostRequest constructs an http.Request for the UndoTwitterRepost method
+func NewUndoTwitterRepostRequest(server string, accountId string, postId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "post_id", postId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/reposts/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSearchTwitterCommunitiesRequest constructs an http.Request for the SearchTwitterCommunities method
+func NewSearchTwitterCommunitiesRequest(server string, accountId string, params *SearchTwitterCommunitiesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/search/communities", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSearchTwitterNewsRequest constructs an http.Request for the SearchTwitterNews method
+func NewSearchTwitterNewsRequest(server string, accountId string, params *SearchTwitterNewsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/search/news", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.MaxAgeHours != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "max_age_hours", *params.MaxAgeHours, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSearchTwitterPostsRequest constructs an http.Request for the SearchTwitterPosts method
+func NewSearchTwitterPostsRequest(server string, accountId string, params *SearchTwitterPostsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/search/posts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Archive != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "archive", *params.Archive, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.StartTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start_time", *params.StartTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EndTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end_time", *params.EndTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCountTwitterPostsRequest constructs an http.Request for the CountTwitterPosts method
+func NewCountTwitterPostsRequest(server string, accountId string, params *CountTwitterPostsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/search/posts/counts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Archive != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "archive", *params.Archive, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.StartTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start_time", *params.StartTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EndTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end_time", *params.EndTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Granularity != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "granularity", *params.Granularity, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSearchTwitterUsersRequest constructs an http.Request for the SearchTwitterUsers method
+func NewSearchTwitterUsersRequest(server string, accountId string, params *SearchTwitterUsersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/search/users", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterSpacesRequest constructs an http.Request for the ListTwitterSpaces method
+func NewListTwitterSpacesRequest(server string, accountId string, params *ListTwitterSpacesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/spaces", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Ids != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "ids", *params.Ids, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CreatorIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "creator_ids", *params.CreatorIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Query != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", *params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetTwitterSpaceRequest constructs an http.Request for the GetTwitterSpace method
+func NewGetTwitterSpaceRequest(server string, accountId string, spaceId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "space_id", spaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/spaces/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListTwitterTrendsRequest constructs an http.Request for the ListTwitterTrends method
+func NewListTwitterTrendsRequest(server string, accountId string, params *ListTwitterTrendsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/trends", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "woeid", params.Woeid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLookupTwitterUsersRequest constructs an http.Request for the LookupTwitterUsers method
+func NewLookupTwitterUsersRequest(server string, accountId string, params *LookupTwitterUsersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "account_id", accountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/platforms/twitter/accounts/%s/users", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Ids != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "ids", *params.Ids, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Usernames != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "usernames", *params.Usernames, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSendWhatsappTemplateRequest calls the generic SendWhatsappTemplate builder with application/json body
 func NewSendWhatsappTemplateRequest(server string, accountId string, body SendWhatsappTemplateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -28268,7 +33018,7 @@ func NewGetPostAnalyticsRequest(server string, postId string, params *GetPostAna
 }
 
 // NewGetPostMetricsRequest constructs an http.Request for the GetPostMetrics method
-func NewGetPostMetricsRequest(server string, postId string) (*http.Request, error) {
+func NewGetPostMetricsRequest(server string, postId string, params *GetPostMetricsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -28291,6 +33041,33 @@ func NewGetPostMetricsRequest(server string, postId string) (*http.Request, erro
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PrivateMetrics != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "private_metrics", *params.PrivateMetrics, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -29331,8 +34108,11 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAccountPermissionsWithBodyWithResponse Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled or realtime_events_enabled switch, or several of these at once. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
+	// realtime_events_enabled applies to X accounts only and is off by default. When on, replies to the account reach your webhooks as comment.received, mentions and quotes as mention.received, reposts as repost.received, and direct messages as dm.received and dm.sent. X bills your own X app for them: $0.005 per reply, mention, quote or repost, and $0.010 per direct message received. You get the events the account's permissions cover: comments.read for replies, mentions, quotes and reposts, messages.read for direct messages.
+	// To turn it on, first save the Bearer Token of your X app in your X credentials, otherwise you get byok.bearer_token_missing. X allows 1,500 event subscriptions per X app, and each account uses up to 6. Above that you get platform.twitter.subscription_limit. Setting it true on another platform returns validation.realtime_events_unsupported.
+	// repost.received carries ids only: the repost and the post that was reposted (platform_post_id). To see who reposted a post, call GET /v1/platforms/twitter/accounts/{id}/posts/{post_id}/reposted-by.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29341,8 +34121,11 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAccountPermissionsWithResponse Update an account's permissions or settings
 	//
-	// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+	// Replaces the permissions of a connected account, sets its post_series_enabled or realtime_events_enabled switch, or several of these at once. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 	// post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
+	// realtime_events_enabled applies to X accounts only and is off by default. When on, replies to the account reach your webhooks as comment.received, mentions and quotes as mention.received, reposts as repost.received, and direct messages as dm.received and dm.sent. X bills your own X app for them: $0.005 per reply, mention, quote or repost, and $0.010 per direct message received. You get the events the account's permissions cover: comments.read for replies, mentions, quotes and reposts, messages.read for direct messages.
+	// To turn it on, first save the Bearer Token of your X app in your X credentials, otherwise you get byok.bearer_token_missing. X allows 1,500 event subscriptions per X app, and each account uses up to 6. Above that you get platform.twitter.subscription_limit. Setting it true on another platform returns validation.realtime_events_unsupported.
+	// repost.received carries ids only: the repost and the post that was reposted (platform_post_id). To see who reposted a post, call GET /v1/platforms/twitter/accounts/{id}/posts/{post_id}/reposted-by.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -29998,6 +34781,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Other keys are platform-specific: `replies_remaining` and `replies_total` on Threads, the quota costs and `daily_replies_remaining` on YouTube, `write_points_per_hour` and `write_points_per_day` on Bluesky, `quality_rating` and `messaging_tier_cap` on WhatsApp, `remain` and `total` on Zalo. An account with no limits returns an empty object.
 	//
+	// X returns the credits and post reads of your own X developer app: `credit_balance_usd_cents`, `credit_prepaid_usd_cents` (can be negative) and `credit_free_usd_cents` in US dollar cents, and `post_reads_remaining`, `post_reads_total` and `post_reads_reset_day` (day of the month) for the monthly post reads. The post reads need a saved Bearer Token. A key X does not return is absent.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /accounts/{account_id}/limits (the `GetAccountLimits` operationId).
@@ -30014,7 +34799,7 @@ type ClientWithResponsesInterface interface {
 
 	// ReplyToMentionWithBodyWithResponse Reply to a mention
 	//
-	// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads and Bluesky. Consumes 1 interaction credit.
+	// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads, Bluesky and X. Consumes 1 interaction credit.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30023,7 +34808,7 @@ type ClientWithResponsesInterface interface {
 
 	// ReplyToMentionWithResponse Reply to a mention
 	//
-	// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads and Bluesky. Consumes 1 interaction credit.
+	// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads, Bluesky and X. Consumes 1 interaction credit.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30280,6 +35065,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns comments for a specific inbox post, including per-platform capability flags (can_reply, can_delete, can_hide, can_like, can_private_reply). Uses cursor-based pagination.
 	//
+	// On X, can_reply is false on a comment that neither mentions nor quotes the account. X lets your app reply only to a post that does, or that the account wrote. Comments on an X post older than 7 days come from X's full archive, which your X developer app needs access to. Without that access you get only the comments of the last 7 days.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /inbox/comments/{post_id} (the `ListComments` operationId).
@@ -30289,7 +35076,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 	//
-	// On Facebook a reply can carry one image in attachment, with or without text.
+	// On Facebook and X a reply can carry one image in attachment, with or without text. X takes a JPEG, PNG, GIF or WebP image of at most 5 MB.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30300,7 +35087,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 	//
-	// On Facebook a reply can carry one image in attachment, with or without text.
+	// On Facebook and X a reply can carry one image in attachment, with or without text. X takes a JPEG, PNG, GIF or WebP image of at most 5 MB.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30372,7 +35159,9 @@ type ClientWithResponsesInterface interface {
 
 	// SendPrivateReplyWithBodyWithResponse Send a private reply to a commenter
 	//
-	// Sends a direct message to the author of a comment. Only supported on Instagram and Facebook. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+	// Sends a direct message to the author of a comment. Supported on Instagram, Facebook and X. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+	//
+	// On X the message is text only, with no buttons or attachment. X bills your developer app $0.005 for reading the comment, on top of the direct message. If the person does not accept messages from the account, the call returns HTTP 403 and the error code says why, for example platform.twitter.dm_recipient_not_accepting.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30381,7 +35170,9 @@ type ClientWithResponsesInterface interface {
 
 	// SendPrivateReplyWithResponse Send a private reply to a commenter
 	//
-	// Sends a direct message to the author of a comment. Only supported on Instagram and Facebook. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+	// Sends a direct message to the author of a comment. Supported on Instagram, Facebook and X. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+	//
+	// On X the message is text only, with no buttons or attachment. X bills your developer app $0.005 for reading the comment, on top of the direct message. If the person does not accept messages from the account, the call returns HTTP 403 and the error code says why, for example platform.twitter.dm_recipient_not_accepting.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -30446,6 +35237,10 @@ type ClientWithResponsesInterface interface {
 	//
 	// Sends an outgoing DM via the connected platform account and records it in the conversation.
 	//
+	// On X, a message carries text, or one image, GIF or video with an optional caption. To write in a group chat, use its conversation ID.
+	//
+	// X encrypts one-to-one chats between accounts that have both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI.ai, and sending to one fails with platform.twitter.chat_encrypted. Other X DMs keep working.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /inbox/conversations/{conversation_id}/messages (the `SendMessage` operationId).
@@ -30454,6 +35249,10 @@ type ClientWithResponsesInterface interface {
 	// SendMessageWithResponse Send a message in a conversation
 	//
 	// Sends an outgoing DM via the connected platform account and records it in the conversation.
+	//
+	// On X, a message carries text, or one image, GIF or video with an optional caption. To write in a group chat, use its conversation ID.
+	//
+	// X encrypts one-to-one chats between accounts that have both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI.ai, and sending to one fails with platform.twitter.chat_encrypted. Other X DMs keep working.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -31357,6 +36156,420 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /platforms/tiktok/sound-genres (the `ListTiktokSoundGenres` operationId).
 	ListTiktokSoundGenresWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListTiktokSoundGenresResult, error)
 
+	// CreateTwitterArticleWithBodyWithResponse Create an X Article draft
+	//
+	// Creates a draft of an X Article, a long post with a title, headings, lists and quotes. Publish it with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish. For plain text, send one block of type unstyled per paragraph. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles (the `CreateTwitterArticle` operationId).
+	CreateTwitterArticleWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTwitterArticleResult, error)
+
+	// CreateTwitterArticleWithResponse Create an X Article draft
+	//
+	// Creates a draft of an X Article, a long post with a title, headings, lists and quotes. Publish it with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish. For plain text, send one block of type unstyled per paragraph. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles (the `CreateTwitterArticle` operationId).
+	CreateTwitterArticleWithResponse(ctx context.Context, accountId string, body CreateTwitterArticleJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTwitterArticleResult, error)
+
+	// PublishTwitterArticleWithResponse Publish an X Article
+	//
+	// Publishes an Article draft and returns the post X created for it. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish (the `PublishTwitterArticle` operationId).
+	PublishTwitterArticleWithResponse(ctx context.Context, accountId string, articleId string, reqEditors ...RequestEditorFn) (*PublishTwitterArticleResult, error)
+
+	// ListTwitterBookmarkFoldersWithResponse List X bookmark folders
+	//
+	// Lists the bookmark folders of the X account. Each page holds at most 20 folders, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmark-folders (the `ListTwitterBookmarkFolders` operationId).
+	ListTwitterBookmarkFoldersWithResponse(ctx context.Context, accountId string, params *ListTwitterBookmarkFoldersParams, reqEditors ...RequestEditorFn) (*ListTwitterBookmarkFoldersResult, error)
+
+	// ListTwitterBookmarkFolderPostsWithResponse List posts in an X bookmark folder
+	//
+	// Lists the ids of the posts in a bookmark folder. X returns only the ids, so look a post up by its id to read its text. Each page holds at most 20 posts, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmark-folders/{folder_id}/posts (the `ListTwitterBookmarkFolderPosts` operationId).
+	ListTwitterBookmarkFolderPostsWithResponse(ctx context.Context, accountId string, folderId string, params *ListTwitterBookmarkFolderPostsParams, reqEditors ...RequestEditorFn) (*ListTwitterBookmarkFolderPostsResult, error)
+
+	// ListTwitterBookmarksWithResponse List X bookmarks
+	//
+	// Lists the posts the X account bookmarked, each with its author. X returns at most about the 800 most recent. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmarks (the `ListTwitterBookmarks` operationId).
+	ListTwitterBookmarksWithResponse(ctx context.Context, accountId string, params *ListTwitterBookmarksParams, reqEditors ...RequestEditorFn) (*ListTwitterBookmarksResult, error)
+
+	// AddTwitterBookmarkWithBodyWithResponse Bookmark an X post
+	//
+	// Bookmarks a post for the X account, in a bookmark folder when you send folder_id. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/bookmarks (the `AddTwitterBookmark` operationId).
+	AddTwitterBookmarkWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddTwitterBookmarkResult, error)
+
+	// AddTwitterBookmarkWithResponse Bookmark an X post
+	//
+	// Bookmarks a post for the X account, in a bookmark folder when you send folder_id. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/bookmarks (the `AddTwitterBookmark` operationId).
+	AddTwitterBookmarkWithResponse(ctx context.Context, accountId string, body AddTwitterBookmarkJSONRequestBody, reqEditors ...RequestEditorFn) (*AddTwitterBookmarkResult, error)
+
+	// RemoveTwitterBookmarkWithResponse Remove an X bookmark
+	//
+	// Removes a post from the bookmarks of the X account. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/bookmarks/{post_id} (the `RemoveTwitterBookmark` operationId).
+	RemoveTwitterBookmarkWithResponse(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*RemoveTwitterBookmarkResult, error)
+
+	// GetTwitterCommunityWithResponse Get an X Community
+	//
+	// Returns one X Community. X asks for the lists extra permission here: connect the account with extra_permissions: ["lists"]. Search Communities works without it. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/communities/{community_id} (the `GetTwitterCommunity` operationId).
+	GetTwitterCommunityWithResponse(ctx context.Context, accountId string, communityId string, reqEditors ...RequestEditorFn) (*GetTwitterCommunityResult, error)
+
+	// ListTwitterFollowersWithResponse List X followers
+	//
+	// Lists the followers of the X account. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/followers (the `ListTwitterFollowers` operationId).
+	ListTwitterFollowersWithResponse(ctx context.Context, accountId string, params *ListTwitterFollowersParams, reqEditors ...RequestEditorFn) (*ListTwitterFollowersResult, error)
+
+	// ListTwitterFollowingWithResponse List followed X users
+	//
+	// Lists the users the X account follows. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/following (the `ListTwitterFollowing` operationId).
+	ListTwitterFollowingWithResponse(ctx context.Context, accountId string, params *ListTwitterFollowingParams, reqEditors ...RequestEditorFn) (*ListTwitterFollowingResult, error)
+
+	// ListTwitterLikedPostsWithResponse List liked X posts
+	//
+	// Lists the posts the X account liked, each with its author. X returns at least 5 posts per page, so limit must be 5 or more. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/liked-posts (the `ListTwitterLikedPosts` operationId).
+	ListTwitterLikedPostsWithResponse(ctx context.Context, accountId string, params *ListTwitterLikedPostsParams, reqEditors ...RequestEditorFn) (*ListTwitterLikedPostsResult, error)
+
+	// ListTwitterListsWithResponse List X Lists
+	//
+	// Lists the X Lists the account owns, private ones included. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists (the `ListTwitterLists` operationId).
+	ListTwitterListsWithResponse(ctx context.Context, accountId string, params *ListTwitterListsParams, reqEditors ...RequestEditorFn) (*ListTwitterListsResult, error)
+
+	// CreateTwitterListWithBodyWithResponse Create an X List
+	//
+	// Creates an X List owned by the account. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists (the `CreateTwitterList` operationId).
+	CreateTwitterListWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTwitterListResult, error)
+
+	// CreateTwitterListWithResponse Create an X List
+	//
+	// Creates an X List owned by the account. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists (the `CreateTwitterList` operationId).
+	CreateTwitterListWithResponse(ctx context.Context, accountId string, body CreateTwitterListJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTwitterListResult, error)
+
+	// DeleteTwitterListWithResponse Delete an X List
+	//
+	// Deletes an X List the account owns. This cannot be undone. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `DeleteTwitterList` operationId).
+	DeleteTwitterListWithResponse(ctx context.Context, accountId string, listId string, reqEditors ...RequestEditorFn) (*DeleteTwitterListResult, error)
+
+	// GetTwitterListWithResponse Get an X List
+	//
+	// Returns an X List with its owner: any public List, or a private List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, and can also bill $0.010 for the user returned as its owner (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `GetTwitterList` operationId).
+	GetTwitterListWithResponse(ctx context.Context, accountId string, listId string, reqEditors ...RequestEditorFn) (*GetTwitterListResult, error)
+
+	// UpdateTwitterListWithBodyWithResponse Update an X List
+	//
+	// Changes the name, description or visibility of an X List the account owns. Send at least one field. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `UpdateTwitterList` operationId).
+	UpdateTwitterListWithBodyWithResponse(ctx context.Context, accountId string, listId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateTwitterListResult, error)
+
+	// UpdateTwitterListWithResponse Update an X List
+	//
+	// Changes the name, description or visibility of an X List the account owns. Send at least one field. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `UpdateTwitterList` operationId).
+	UpdateTwitterListWithResponse(ctx context.Context, accountId string, listId string, body UpdateTwitterListJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateTwitterListResult, error)
+
+	// ListTwitterListMembersWithResponse List members of an X List
+	//
+	// Lists the members of an X List. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `ListTwitterListMembers` operationId).
+	ListTwitterListMembersWithResponse(ctx context.Context, accountId string, listId string, params *ListTwitterListMembersParams, reqEditors ...RequestEditorFn) (*ListTwitterListMembersResult, error)
+
+	// AddTwitterListMemberWithBodyWithResponse Add a member to an X List
+	//
+	// Adds an X user to a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `AddTwitterListMember` operationId).
+	AddTwitterListMemberWithBodyWithResponse(ctx context.Context, accountId string, listId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddTwitterListMemberResult, error)
+
+	// AddTwitterListMemberWithResponse Add a member to an X List
+	//
+	// Adds an X user to a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `AddTwitterListMember` operationId).
+	AddTwitterListMemberWithResponse(ctx context.Context, accountId string, listId string, body AddTwitterListMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*AddTwitterListMemberResult, error)
+
+	// RemoveTwitterListMemberWithResponse Remove a member from an X List
+	//
+	// Removes an X user from a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id}/members/{user_id} (the `RemoveTwitterListMember` operationId).
+	RemoveTwitterListMemberWithResponse(ctx context.Context, accountId string, listId string, userId string, reqEditors ...RequestEditorFn) (*RemoveTwitterListMemberResult, error)
+
+	// ListTwitterListPostsWithResponse List posts of an X List
+	//
+	// Lists the latest posts of the members of an X List, each with its author. X returns at most the 800 most recent. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/posts (the `ListTwitterListPosts` operationId).
+	ListTwitterListPostsWithResponse(ctx context.Context, accountId string, listId string, params *ListTwitterListPostsParams, reqEditors ...RequestEditorFn) (*ListTwitterListPostsResult, error)
+
+	// ListTwitterMutesWithResponse List muted X users
+	//
+	// Lists the users the X account muted. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/mutes (the `ListTwitterMutes` operationId).
+	ListTwitterMutesWithResponse(ctx context.Context, accountId string, params *ListTwitterMutesParams, reqEditors ...RequestEditorFn) (*ListTwitterMutesResult, error)
+
+	// MuteTwitterUserWithBodyWithResponse Mute an X user
+	//
+	// Mutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app per request, and its pricing page does not name the price of a mute (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/mutes (the `MuteTwitterUser` operationId).
+	MuteTwitterUserWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MuteTwitterUserResult, error)
+
+	// MuteTwitterUserWithResponse Mute an X user
+	//
+	// Mutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app per request, and its pricing page does not name the price of a mute (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/mutes (the `MuteTwitterUser` operationId).
+	MuteTwitterUserWithResponse(ctx context.Context, accountId string, body MuteTwitterUserJSONRequestBody, reqEditors ...RequestEditorFn) (*MuteTwitterUserResult, error)
+
+	// UnmuteTwitterUserWithResponse Unmute an X user
+	//
+	// Unmutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/mutes/{user_id} (the `UnmuteTwitterUser` operationId).
+	UnmuteTwitterUserWithResponse(ctx context.Context, accountId string, userId string, reqEditors ...RequestEditorFn) (*UnmuteTwitterUserResult, error)
+
+	// GetTwitterPostWithResponse Get an X post
+	//
+	// Returns one public post on X with its author and its public counts. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id} (the `GetTwitterPost` operationId).
+	GetTwitterPostWithResponse(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*GetTwitterPostResult, error)
+
+	// ListTwitterLikingUsersWithResponse List users who liked an X post
+	//
+	// Lists the users who liked a post. X returns at most 100 users for a post in total. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/liking-users (the `ListTwitterLikingUsers` operationId).
+	ListTwitterLikingUsersWithResponse(ctx context.Context, accountId string, postId string, params *ListTwitterLikingUsersParams, reqEditors ...RequestEditorFn) (*ListTwitterLikingUsersResult, error)
+
+	// ListTwitterPostQuotesWithResponse List the quotes of an X post
+	//
+	// Returns the public posts that quote a post, each with its author. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/quotes (the `ListTwitterPostQuotes` operationId).
+	ListTwitterPostQuotesWithResponse(ctx context.Context, accountId string, postId string, params *ListTwitterPostQuotesParams, reqEditors ...RequestEditorFn) (*ListTwitterPostQuotesResult, error)
+
+	// ListTwitterPostRepostedByWithResponse List who reposted an X post
+	//
+	// Returns the users who reposted a post. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by (the `ListTwitterPostRepostedBy` operationId).
+	ListTwitterPostRepostedByWithResponse(ctx context.Context, accountId string, postId string, params *ListTwitterPostRepostedByParams, reqEditors ...RequestEditorFn) (*ListTwitterPostRepostedByResult, error)
+
+	// ListTwitterPostRepostsWithResponse List the reposts of an X post
+	//
+	// Returns the reposts of a post, as posts with their author. To get only the users, call GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposts (the `ListTwitterPostReposts` operationId).
+	ListTwitterPostRepostsWithResponse(ctx context.Context, accountId string, postId string, params *ListTwitterPostRepostsParams, reqEditors ...RequestEditorFn) (*ListTwitterPostRepostsResult, error)
+
+	// RepostTwitterPostWithBodyWithResponse Repost an X post
+	//
+	// Reposts a public post from the connected X account. X allows an account 50 reposts per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/reposts (the `RepostTwitterPost` operationId).
+	RepostTwitterPostWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RepostTwitterPostResult, error)
+
+	// RepostTwitterPostWithResponse Repost an X post
+	//
+	// Reposts a public post from the connected X account. X allows an account 50 reposts per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /platforms/twitter/accounts/{account_id}/reposts (the `RepostTwitterPost` operationId).
+	RepostTwitterPostWithResponse(ctx context.Context, accountId string, body RepostTwitterPostJSONRequestBody, reqEditors ...RequestEditorFn) (*RepostTwitterPostResult, error)
+
+	// UndoTwitterRepostWithResponse Undo an X repost
+	//
+	// Removes the connected X account's repost of a post. X allows an account 50 of these per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of undoing a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/reposts/{post_id} (the `UndoTwitterRepost` operationId).
+	UndoTwitterRepostWithResponse(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*UndoTwitterRepostResult, error)
+
+	// SearchTwitterCommunitiesWithResponse Search X Communities
+	//
+	// Returns the X Communities that match a query. To post into one, send its id as community_id. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/communities (the `SearchTwitterCommunities` operationId).
+	SearchTwitterCommunitiesWithResponse(ctx context.Context, accountId string, params *SearchTwitterCommunitiesParams, reqEditors ...RequestEditorFn) (*SearchTwitterCommunitiesResult, error)
+
+	// SearchTwitterNewsWithResponse Search X news
+	//
+	// Returns the news stories that match a query. X writes each story from posts, listed in post_ids. X returns one page only. X bills your X developer app, and its pricing page does not name the price of a news search (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/news (the `SearchTwitterNews` operationId).
+	SearchTwitterNewsWithResponse(ctx context.Context, accountId string, params *SearchTwitterNewsParams, reqEditors ...RequestEditorFn) (*SearchTwitterNewsResult, error)
+
+	// SearchTwitterPostsWithResponse Search X posts
+	//
+	// Returns the public posts that match a query, each with its author. A search covers the last 7 days. With archive=true it covers every public post since March 2006, and X allows one such search per second. A faster call gets a 429 with a Retry-After header. Set start_time to reach older posts in the archive. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/posts (the `SearchTwitterPosts` operationId).
+	SearchTwitterPostsWithResponse(ctx context.Context, accountId string, params *SearchTwitterPostsParams, reqEditors ...RequestEditorFn) (*SearchTwitterPostsResult, error)
+
+	// CountTwitterPostsWithResponse Count X posts
+	//
+	// Returns how many public posts match a query, per minute, hour or day, without the posts. A count covers the last 7 days. With archive=true it covers every public post since March 2006, 31 days per page, and needs the Bearer Token of your X developer app saved with your X credentials. X bills your X developer app $0.005 per request, $0.010 with archive=true (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/posts/counts (the `CountTwitterPosts` operationId).
+	CountTwitterPostsWithResponse(ctx context.Context, accountId string, params *CountTwitterPostsParams, reqEditors ...RequestEditorFn) (*CountTwitterPostsResult, error)
+
+	// SearchTwitterUsersWithResponse Search X users
+	//
+	// Returns the X users whose name or username matches a query. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/users (the `SearchTwitterUsers` operationId).
+	SearchTwitterUsersWithResponse(ctx context.Context, accountId string, params *SearchTwitterUsersParams, reqEditors ...RequestEditorFn) (*SearchTwitterUsersResult, error)
+
+	// ListTwitterSpacesWithResponse Find X Spaces
+	//
+	// Finds live and scheduled X Spaces. Send exactly one of ids, creator_ids or query. X does not return Spaces that have ended. Results come in one page, so has_more is always false. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for each user returned as a creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/spaces (the `ListTwitterSpaces` operationId).
+	ListTwitterSpacesWithResponse(ctx context.Context, accountId string, params *ListTwitterSpacesParams, reqEditors ...RequestEditorFn) (*ListTwitterSpacesResult, error)
+
+	// GetTwitterSpaceWithResponse Get an X Space
+	//
+	// Returns a live or scheduled X Space with its creator. X does not return a Space that has ended. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for the user returned as its creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/spaces/{space_id} (the `GetTwitterSpace` operationId).
+	GetTwitterSpaceWithResponse(ctx context.Context, accountId string, spaceId string, reqEditors ...RequestEditorFn) (*GetTwitterSpaceResult, error)
+
+	// ListTwitterTrendsWithResponse List X trends
+	//
+	// Returns what trends on X in one place, named by its WOEID (Where On Earth ID): 1 is the whole world, 23424977 the United States. X returns at most 50 trends and one page only, so a higher limit returns 50. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/trends (the `ListTwitterTrends` operationId).
+	ListTwitterTrendsWithResponse(ctx context.Context, accountId string, params *ListTwitterTrendsParams, reqEditors ...RequestEditorFn) (*ListTwitterTrendsResult, error)
+
+	// LookupTwitterUsersWithResponse Look up X users
+	//
+	// Returns the public profiles of up to 100 X users, named by ids or by usernames. Send one of the two. A user X does not return is listed in not_found. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /platforms/twitter/accounts/{account_id}/users (the `LookupTwitterUsers` operationId).
+	LookupTwitterUsersWithResponse(ctx context.Context, accountId string, params *LookupTwitterUsersParams, reqEditors ...RequestEditorFn) (*LookupTwitterUsersResult, error)
+
 	// SendWhatsappTemplateWithBodyWithResponse Send a template message
 	//
 	// Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
@@ -31645,6 +36858,21 @@ type ClientWithResponsesInterface interface {
 	// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
 	// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 	//
+	// X posts take these keys in `platform_data` (under `twitter` in the post's own `platform_data`). A post takes up to 20 photos, or one GIF, or one video, and so does each entry of `segments`.
+	// - `poll`: `{"options": ["Yes", "No"], "duration_minutes": 1440}`. 2 to 4 options of at most 25 characters, open for 5 to 10080 minutes. Not together with media.
+	// - `quote_tweet_id`: ID of the post to quote, as a string. X accepts it only from apps on its Enterprise plan.
+	// - `clip`: `{"post_id": "1234567890", "start_seconds": 0, "end_seconds": 30}`, 5 to 60 seconds of the video of another post.
+	// - `reply_settings`: who can reply, one of `following`, `mentionedUsers`, `subscribers` or `verified`. `community_id`: Community to post in. `made_with_ai` and `paid_partnership`: `true` to label the post.
+	// - `tagged_user_ids`: at most 10 X user IDs, on photo posts.
+	// - `alt_texts`: list of texts in the order of the media, at most 1000 characters each, on images. Send an empty string to skip one.
+	// - `media_countries`: list of two-letter country codes. The media is shown only there.
+	// - `sensitive_media`: list out of `adult_content`, `graphic_violence` and `other`, for all media of the post.
+	// - `subtitles`: `[{"url": "https://example.com/en.srt", "language": "en", "name": "English"}]`, https URLs of SRT files, one per language, on a post with one video.
+	// - `media_title`, `media_description` and `media_call_to_action`, on a post with one video. The last one takes one or more of `{"visit_site": {"url": "https://..."}, "watch_now": {"url": "https://..."}, "app_install": {"app_store_id": "...", "ipad_app_store_id": "...", "play_store_id": "..."}}`.
+	// - `card_uri` and `direct_message_deep_link`: strings.
+	//
+	// `first_comment` works on Instagram, Facebook, YouTube and X. On X it is a reply of at most 280 characters, and X bills it to your X developer app as a second post.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /posts (the `CreatePost` operationId).
@@ -31665,6 +36893,21 @@ type ClientWithResponsesInterface interface {
 	// Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
 	// To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 	//
+	// X posts take these keys in `platform_data` (under `twitter` in the post's own `platform_data`). A post takes up to 20 photos, or one GIF, or one video, and so does each entry of `segments`.
+	// - `poll`: `{"options": ["Yes", "No"], "duration_minutes": 1440}`. 2 to 4 options of at most 25 characters, open for 5 to 10080 minutes. Not together with media.
+	// - `quote_tweet_id`: ID of the post to quote, as a string. X accepts it only from apps on its Enterprise plan.
+	// - `clip`: `{"post_id": "1234567890", "start_seconds": 0, "end_seconds": 30}`, 5 to 60 seconds of the video of another post.
+	// - `reply_settings`: who can reply, one of `following`, `mentionedUsers`, `subscribers` or `verified`. `community_id`: Community to post in. `made_with_ai` and `paid_partnership`: `true` to label the post.
+	// - `tagged_user_ids`: at most 10 X user IDs, on photo posts.
+	// - `alt_texts`: list of texts in the order of the media, at most 1000 characters each, on images. Send an empty string to skip one.
+	// - `media_countries`: list of two-letter country codes. The media is shown only there.
+	// - `sensitive_media`: list out of `adult_content`, `graphic_violence` and `other`, for all media of the post.
+	// - `subtitles`: `[{"url": "https://example.com/en.srt", "language": "en", "name": "English"}]`, https URLs of SRT files, one per language, on a post with one video.
+	// - `media_title`, `media_description` and `media_call_to_action`, on a post with one video. The last one takes one or more of `{"visit_site": {"url": "https://..."}, "watch_now": {"url": "https://..."}, "app_install": {"app_store_id": "...", "ipad_app_store_id": "...", "play_store_id": "..."}}`.
+	// - `card_uri` and `direct_message_deep_link`: strings.
+	//
+	// `first_comment` works on Instagram, Facebook, YouTube and X. On X it is a reply of at most 280 characters, and X bills it to your X developer app as a second post.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /posts (the `CreatePost` operationId).
@@ -31683,6 +36926,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
 	// Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
+	// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -31743,6 +36987,9 @@ type ClientWithResponsesInterface interface {
 	// Posts in `draft`, `scheduled`, or `failed` status accept every field. Updating a failed post does not republish it: call `POST /posts/{post_id}/retry` afterwards.
 	// A `published` or `partial` post accepts `text`, plus `platform_data.google.callToAction` when it is live on Google Business Profile. Any other field returns `400 validation.field_not_editable`.
 	// The new text is applied in place on Google Business Profile and on Facebook Page text, photo and album posts, keeping their likes and comments. Instagram does not allow editing a caption after publishing, and Facebook videos, Reels and stories cannot be edited either: those targets keep their published text, and their accounts are listed in `not_updated_account_ids`. A post live only on such targets returns `409 post.state_invalid`.
+	// On X, an edit creates a new version of the post with its own ID. `platform_post_id` and `permalink` change, the SocialAPI.ai post ID stays the same, and the earlier X IDs still find the post. X allows 5 edits in the 30 minutes after publishing, and only on accounts with a paid X subscription. A post with a poll, a post in a Community and a reply to someone else's post cannot be edited. X bills each edit to your X app as a new post.
+	// X also bills one profile read ($0.010) when the account is not yet known to have a paid X subscription. A post live only on X, on an account without one, returns `403 platform.twitter.subscription_required`.
+	// The media of an X post is attached again to the new version, so the files must still be available. `platform.twitter.edit_not_sent` means this took too long and the post is unchanged: send the edit again. After `platform.twitter.edit_unconfirmed`, check the post on X first, because the edit may be live.
 	// When only some live targets accept the edit, the response is the error from the first one that refused, and `error.meta` lists `updated_account_ids` and `not_updated_account_ids`. Send the same request again to finish the edit.
 	// `queue_id` moves the post to another Queue, and `queue_id: null` takes it out of its Queue and keeps its time.
 	// Omit `targets` to keep the current ones. Sending `targets` replaces them all.
@@ -31759,6 +37006,9 @@ type ClientWithResponsesInterface interface {
 	// Posts in `draft`, `scheduled`, or `failed` status accept every field. Updating a failed post does not republish it: call `POST /posts/{post_id}/retry` afterwards.
 	// A `published` or `partial` post accepts `text`, plus `platform_data.google.callToAction` when it is live on Google Business Profile. Any other field returns `400 validation.field_not_editable`.
 	// The new text is applied in place on Google Business Profile and on Facebook Page text, photo and album posts, keeping their likes and comments. Instagram does not allow editing a caption after publishing, and Facebook videos, Reels and stories cannot be edited either: those targets keep their published text, and their accounts are listed in `not_updated_account_ids`. A post live only on such targets returns `409 post.state_invalid`.
+	// On X, an edit creates a new version of the post with its own ID. `platform_post_id` and `permalink` change, the SocialAPI.ai post ID stays the same, and the earlier X IDs still find the post. X allows 5 edits in the 30 minutes after publishing, and only on accounts with a paid X subscription. A post with a poll, a post in a Community and a reply to someone else's post cannot be edited. X bills each edit to your X app as a new post.
+	// X also bills one profile read ($0.010) when the account is not yet known to have a paid X subscription. A post live only on X, on an account without one, returns `403 platform.twitter.subscription_required`.
+	// The media of an X post is attached again to the new version, so the files must still be available. `platform.twitter.edit_not_sent` means this took too long and the post is unchanged: send the edit again. After `platform.twitter.edit_unconfirmed`, check the post on X first, because the edit may be live.
 	// When only some live targets accept the edit, the response is the error from the first one that refused, and `error.meta` lists `updated_account_ids` and `not_updated_account_ids`. Send the same request again to finish the edit.
 	// `queue_id` moves the post to another Queue, and `queue_id: null` takes it out of its Queue and keeps its time.
 	// Omit `targets` to keep the current ones. Sending `targets` replaces them all.
@@ -31785,11 +37035,13 @@ type ClientWithResponsesInterface interface {
 	//
 	// Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
 	// Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
+	// X targets add views and reposts, and video_views for a video. With private_metrics=true they also add profile_visits, interactions and link_clicks, plus total_watch_time_ms for a video. X gives these only for the connected account's own posts of the last 29 days and bills one more post read ($0.005) to your X app. If X refuses the read, the target has an error next to its other metrics.
+	// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /posts/{post_id}/metrics (the `GetPostMetrics` operationId).
-	GetPostMetricsWithResponse(ctx context.Context, postId string, reqEditors ...RequestEditorFn) (*GetPostMetricsResult, error)
+	GetPostMetricsWithResponse(ctx context.Context, postId string, params *GetPostMetricsParams, reqEditors ...RequestEditorFn) (*GetPostMetricsResult, error)
 
 	// PublishPostWithResponse Publish a draft post now
 	//
@@ -32344,10 +37596,16 @@ type UpdateAccountPermissionsResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -32365,6 +37623,11 @@ func (r UpdateAccountPermissionsResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
 }
 
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r UpdateAccountPermissionsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
 func (r UpdateAccountPermissionsResult) GetJSON403() *ErrorResponse {
 	return r.JSON403
@@ -32373,6 +37636,16 @@ func (r UpdateAccountPermissionsResult) GetJSON403() *ErrorResponse {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r UpdateAccountPermissionsResult) GetJSON404() *ErrorResponse {
 	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateAccountPermissionsResult) GetJSON409() *ErrorResponse {
+	return r.JSON409
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UpdateAccountPermissionsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -38062,6 +43335,8 @@ type ReplyToCommentResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON429 the response for an HTTP 429 `application/json` response
@@ -38083,6 +43358,11 @@ func (r ReplyToCommentResult) GetJSON400() *ErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ReplyToCommentResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ReplyToCommentResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -38956,6 +44236,8 @@ type SendMessageResult struct {
 	JSON429 *ErrorResponse
 	// JSON501 the response for an HTTP 501 `application/json` response
 	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -38996,6 +44278,11 @@ func (r SendMessageResult) GetJSON429() *ErrorResponse {
 // GetJSON501 returns the response for an HTTP 501 `application/json` response
 func (r SendMessageResult) GetJSON501() *ErrorResponse {
 	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SendMessageResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -44047,6 +49334,3859 @@ func (r ListTiktokSoundGenresResult) ContentType() string {
 	return ""
 }
 
+type CreateTwitterArticleResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *TwitterArticleResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateTwitterArticleResult) GetJSON201() *TwitterArticleResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateTwitterArticleResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateTwitterArticleResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r CreateTwitterArticleResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateTwitterArticleResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateTwitterArticleResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateTwitterArticleResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r CreateTwitterArticleResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateTwitterArticleResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateTwitterArticleResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateTwitterArticleResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateTwitterArticleResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateTwitterArticleResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublishTwitterArticleResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPublishedArticleResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublishTwitterArticleResult) GetJSON200() *TwitterPublishedArticleResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PublishTwitterArticleResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PublishTwitterArticleResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r PublishTwitterArticleResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PublishTwitterArticleResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PublishTwitterArticleResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PublishTwitterArticleResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r PublishTwitterArticleResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PublishTwitterArticleResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PublishTwitterArticleResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublishTwitterArticleResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublishTwitterArticleResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublishTwitterArticleResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterBookmarkFoldersResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterBookmarkFolderListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterBookmarkFoldersResult) GetJSON200() *TwitterBookmarkFolderListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterBookmarkFoldersResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterBookmarkFoldersResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterBookmarkFoldersResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterBookmarkFoldersResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterBookmarkFoldersResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterBookmarkFoldersResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterBookmarkFoldersResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterBookmarkFoldersResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterBookmarkFoldersResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterBookmarkFoldersResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterBookmarkFoldersResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterBookmarkFoldersResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterBookmarkFolderPostsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPostIDListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterBookmarkFolderPostsResult) GetJSON200() *TwitterPostIDListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterBookmarkFolderPostsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterBookmarkFolderPostsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterBookmarkFolderPostsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterBookmarkFolderPostsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterBookmarkFolderPostsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterBookmarkFolderPostsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterBookmarkFolderPostsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterBookmarkFolderPostsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterBookmarkFolderPostsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterBookmarkFolderPostsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterBookmarkFolderPostsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterBookmarkFolderPostsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterBookmarksResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPostListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterBookmarksResult) GetJSON200() *TwitterPostListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterBookmarksResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterBookmarksResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterBookmarksResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterBookmarksResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterBookmarksResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterBookmarksResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterBookmarksResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterBookmarksResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterBookmarksResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterBookmarksResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterBookmarksResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterBookmarksResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddTwitterBookmarkResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r AddTwitterBookmarkResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r AddTwitterBookmarkResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddTwitterBookmarkResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddTwitterBookmarkResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddTwitterBookmarkResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveTwitterBookmarkResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r RemoveTwitterBookmarkResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveTwitterBookmarkResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveTwitterBookmarkResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveTwitterBookmarkResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveTwitterBookmarkResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetTwitterCommunityResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterCommunityResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTwitterCommunityResult) GetJSON200() *TwitterCommunityResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetTwitterCommunityResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetTwitterCommunityResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r GetTwitterCommunityResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetTwitterCommunityResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetTwitterCommunityResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetTwitterCommunityResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetTwitterCommunityResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetTwitterCommunityResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTwitterCommunityResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTwitterCommunityResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTwitterCommunityResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTwitterCommunityResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterFollowersResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterUserListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterFollowersResult) GetJSON200() *TwitterUserListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterFollowersResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterFollowersResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterFollowersResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterFollowersResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterFollowersResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterFollowersResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterFollowersResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterFollowersResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterFollowersResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterFollowersResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterFollowersResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterFollowersResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterFollowingResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterUserListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterFollowingResult) GetJSON200() *TwitterUserListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterFollowingResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterFollowingResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterFollowingResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterFollowingResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterFollowingResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterFollowingResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterFollowingResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterFollowingResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterFollowingResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterFollowingResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterFollowingResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterFollowingResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterLikedPostsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPostListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterLikedPostsResult) GetJSON200() *TwitterPostListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterLikedPostsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterLikedPostsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterLikedPostsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterLikedPostsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterLikedPostsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterLikedPostsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterLikedPostsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterLikedPostsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterLikedPostsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterLikedPostsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterLikedPostsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterLikedPostsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterListsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterListsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterListsResult) GetJSON200() *TwitterListsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterListsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterListsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterListsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterListsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterListsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterListsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterListsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterListsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterListsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterListsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterListsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterListsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateTwitterListResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *TwitterList
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateTwitterListResult) GetJSON201() *TwitterList {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateTwitterListResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateTwitterListResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r CreateTwitterListResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateTwitterListResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateTwitterListResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateTwitterListResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r CreateTwitterListResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CreateTwitterListResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateTwitterListResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateTwitterListResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateTwitterListResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateTwitterListResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteTwitterListResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteTwitterListResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteTwitterListResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteTwitterListResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r DeleteTwitterListResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteTwitterListResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteTwitterListResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteTwitterListResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r DeleteTwitterListResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r DeleteTwitterListResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DeleteTwitterListResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteTwitterListResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteTwitterListResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteTwitterListResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteTwitterListResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetTwitterListResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterList
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTwitterListResult) GetJSON200() *TwitterList {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetTwitterListResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetTwitterListResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r GetTwitterListResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetTwitterListResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetTwitterListResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetTwitterListResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetTwitterListResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetTwitterListResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTwitterListResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTwitterListResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTwitterListResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTwitterListResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateTwitterListResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateTwitterListResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateTwitterListResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateTwitterListResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r UpdateTwitterListResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateTwitterListResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateTwitterListResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateTwitterListResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UpdateTwitterListResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r UpdateTwitterListResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UpdateTwitterListResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateTwitterListResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateTwitterListResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateTwitterListResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateTwitterListResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterListMembersResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterUserListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterListMembersResult) GetJSON200() *TwitterUserListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterListMembersResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterListMembersResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterListMembersResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterListMembersResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterListMembersResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterListMembersResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterListMembersResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterListMembersResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterListMembersResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterListMembersResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterListMembersResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterListMembersResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddTwitterListMemberResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r AddTwitterListMemberResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r AddTwitterListMemberResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddTwitterListMemberResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddTwitterListMemberResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddTwitterListMemberResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveTwitterListMemberResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r RemoveTwitterListMemberResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveTwitterListMemberResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveTwitterListMemberResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveTwitterListMemberResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveTwitterListMemberResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterListPostsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPostListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterListPostsResult) GetJSON200() *TwitterPostListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterListPostsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterListPostsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterListPostsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterListPostsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterListPostsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterListPostsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterListPostsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterListPostsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterListPostsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterListPostsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterListPostsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterListPostsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterMutesResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterUserListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterMutesResult) GetJSON200() *TwitterUserListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterMutesResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterMutesResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterMutesResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterMutesResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterMutesResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterMutesResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterMutesResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterMutesResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterMutesResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterMutesResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterMutesResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterMutesResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type MuteTwitterUserResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r MuteTwitterUserResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r MuteTwitterUserResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r MuteTwitterUserResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r MuteTwitterUserResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r MuteTwitterUserResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r MuteTwitterUserResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r MuteTwitterUserResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r MuteTwitterUserResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r MuteTwitterUserResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r MuteTwitterUserResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r MuteTwitterUserResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r MuteTwitterUserResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r MuteTwitterUserResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r MuteTwitterUserResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UnmuteTwitterUserResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UnmuteTwitterUserResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UnmuteTwitterUserResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UnmuteTwitterUserResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UnmuteTwitterUserResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UnmuteTwitterUserResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetTwitterPostResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPostResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTwitterPostResult) GetJSON200() *TwitterPostResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetTwitterPostResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetTwitterPostResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r GetTwitterPostResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetTwitterPostResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetTwitterPostResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetTwitterPostResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetTwitterPostResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetTwitterPostResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTwitterPostResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTwitterPostResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTwitterPostResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTwitterPostResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterLikingUsersResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterUserListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterLikingUsersResult) GetJSON200() *TwitterUserListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterLikingUsersResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterLikingUsersResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterLikingUsersResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterLikingUsersResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterLikingUsersResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterLikingUsersResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterLikingUsersResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterLikingUsersResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterLikingUsersResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterLikingUsersResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterLikingUsersResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterLikingUsersResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterPostQuotesResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPostListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterPostQuotesResult) GetJSON200() *TwitterPostListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterPostQuotesResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterPostQuotesResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterPostQuotesResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterPostQuotesResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterPostQuotesResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterPostQuotesResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterPostQuotesResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterPostQuotesResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterPostQuotesResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterPostQuotesResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterPostQuotesResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterPostQuotesResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterPostRepostedByResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterUserListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterPostRepostedByResult) GetJSON200() *TwitterUserListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterPostRepostedByResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterPostRepostedByResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterPostRepostedByResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterPostRepostedByResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterPostRepostedByResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterPostRepostedByResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterPostRepostedByResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterPostRepostedByResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterPostRepostedByResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterPostRepostedByResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterPostRepostedByResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterPostRepostedByResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterPostRepostsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPostListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterPostRepostsResult) GetJSON200() *TwitterPostListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterPostRepostsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterPostRepostsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterPostRepostsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterPostRepostsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterPostRepostsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterPostRepostsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterPostRepostsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterPostRepostsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterPostRepostsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterPostRepostsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterPostRepostsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterPostRepostsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RepostTwitterPostResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RepostTwitterPostResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RepostTwitterPostResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RepostTwitterPostResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r RepostTwitterPostResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RepostTwitterPostResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RepostTwitterPostResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RepostTwitterPostResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RepostTwitterPostResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r RepostTwitterPostResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r RepostTwitterPostResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r RepostTwitterPostResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RepostTwitterPostResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RepostTwitterPostResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RepostTwitterPostResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UndoTwitterRepostResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SuccessResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON200() *SuccessResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON422() *ErrorResponse {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UndoTwitterRepostResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r UndoTwitterRepostResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UndoTwitterRepostResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UndoTwitterRepostResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UndoTwitterRepostResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SearchTwitterCommunitiesResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterCommunityListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SearchTwitterCommunitiesResult) GetJSON200() *TwitterCommunityListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SearchTwitterCommunitiesResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SearchTwitterCommunitiesResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r SearchTwitterCommunitiesResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SearchTwitterCommunitiesResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SearchTwitterCommunitiesResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SearchTwitterCommunitiesResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r SearchTwitterCommunitiesResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SearchTwitterCommunitiesResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SearchTwitterCommunitiesResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchTwitterCommunitiesResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchTwitterCommunitiesResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchTwitterCommunitiesResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SearchTwitterNewsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterNewsListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SearchTwitterNewsResult) GetJSON200() *TwitterNewsListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SearchTwitterNewsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SearchTwitterNewsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r SearchTwitterNewsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SearchTwitterNewsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SearchTwitterNewsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SearchTwitterNewsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r SearchTwitterNewsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SearchTwitterNewsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SearchTwitterNewsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchTwitterNewsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchTwitterNewsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchTwitterNewsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SearchTwitterPostsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPostListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SearchTwitterPostsResult) GetJSON200() *TwitterPostListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SearchTwitterPostsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SearchTwitterPostsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r SearchTwitterPostsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SearchTwitterPostsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SearchTwitterPostsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SearchTwitterPostsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r SearchTwitterPostsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SearchTwitterPostsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SearchTwitterPostsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchTwitterPostsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchTwitterPostsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchTwitterPostsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CountTwitterPostsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterPostCountsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CountTwitterPostsResult) GetJSON200() *TwitterPostCountsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CountTwitterPostsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CountTwitterPostsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r CountTwitterPostsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CountTwitterPostsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CountTwitterPostsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CountTwitterPostsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r CountTwitterPostsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r CountTwitterPostsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r CountTwitterPostsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CountTwitterPostsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CountTwitterPostsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CountTwitterPostsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SearchTwitterUsersResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterUserListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SearchTwitterUsersResult) GetJSON200() *TwitterUserListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SearchTwitterUsersResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SearchTwitterUsersResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r SearchTwitterUsersResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SearchTwitterUsersResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SearchTwitterUsersResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SearchTwitterUsersResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r SearchTwitterUsersResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SearchTwitterUsersResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SearchTwitterUsersResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchTwitterUsersResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchTwitterUsersResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchTwitterUsersResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterSpacesResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterSpaceListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterSpacesResult) GetJSON200() *TwitterSpaceListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterSpacesResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterSpacesResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterSpacesResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterSpacesResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterSpacesResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterSpacesResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterSpacesResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterSpacesResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterSpacesResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterSpacesResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterSpacesResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterSpacesResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetTwitterSpaceResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterSpace
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTwitterSpaceResult) GetJSON200() *TwitterSpace {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetTwitterSpaceResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetTwitterSpaceResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r GetTwitterSpaceResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetTwitterSpaceResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetTwitterSpaceResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetTwitterSpaceResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r GetTwitterSpaceResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetTwitterSpaceResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTwitterSpaceResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTwitterSpaceResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTwitterSpaceResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTwitterSpaceResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListTwitterTrendsResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterTrendListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTwitterTrendsResult) GetJSON200() *TwitterTrendListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListTwitterTrendsResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListTwitterTrendsResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r ListTwitterTrendsResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListTwitterTrendsResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListTwitterTrendsResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListTwitterTrendsResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r ListTwitterTrendsResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListTwitterTrendsResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTwitterTrendsResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTwitterTrendsResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTwitterTrendsResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTwitterTrendsResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type LookupTwitterUsersResult struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TwitterUserLookupResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorResponse
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *ErrorResponse
+	// JSON501 the response for an HTTP 501 `application/json` response
+	JSON501 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r LookupTwitterUsersResult) GetJSON200() *TwitterUserLookupResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r LookupTwitterUsersResult) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r LookupTwitterUsersResult) GetJSON401() *ErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r LookupTwitterUsersResult) GetJSON402() *ErrorResponse {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r LookupTwitterUsersResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r LookupTwitterUsersResult) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r LookupTwitterUsersResult) GetJSON429() *ErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON501 returns the response for an HTTP 501 `application/json` response
+func (r LookupTwitterUsersResult) GetJSON501() *ErrorResponse {
+	return r.JSON501
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r LookupTwitterUsersResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r LookupTwitterUsersResult) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r LookupTwitterUsersResult) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LookupTwitterUsersResult) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r LookupTwitterUsersResult) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SendWhatsappTemplateResult struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -45884,12 +55024,16 @@ type UpdatePostResult struct {
 	JSON400 *ErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *ErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *ErrorResponse
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *ErrorResponse
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *ErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *ErrorResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -45907,6 +55051,11 @@ func (r UpdatePostResult) GetJSON401() *ErrorResponse {
 	return r.JSON401
 }
 
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdatePostResult) GetJSON403() *ErrorResponse {
+	return r.JSON403
+}
+
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r UpdatePostResult) GetJSON404() *ErrorResponse {
 	return r.JSON404
@@ -45920,6 +55069,11 @@ func (r UpdatePostResult) GetJSON409() *ErrorResponse {
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
 func (r UpdatePostResult) GetJSON422() *ErrorResponse {
 	return r.JSON422
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UpdatePostResult) GetJSON503() *ErrorResponse {
+	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -47546,8 +56700,11 @@ func (c *ClientWithResponses) DisconnectAccountWithResponse(ctx context.Context,
 
 // UpdateAccountPermissionsWithBodyWithResponse Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled or realtime_events_enabled switch, or several of these at once. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 // post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
+// realtime_events_enabled applies to X accounts only and is off by default. When on, replies to the account reach your webhooks as comment.received, mentions and quotes as mention.received, reposts as repost.received, and direct messages as dm.received and dm.sent. X bills your own X app for them: $0.005 per reply, mention, quote or repost, and $0.010 per direct message received. You get the events the account's permissions cover: comments.read for replies, mentions, quotes and reposts, messages.read for direct messages.
+// To turn it on, first save the Bearer Token of your X app in your X credentials, otherwise you get byok.bearer_token_missing. X allows 1,500 event subscriptions per X app, and each account uses up to 6. Above that you get platform.twitter.subscription_limit. Setting it true on another platform returns validation.realtime_events_unsupported.
+// repost.received carries ids only: the repost and the post that was reposted (platform_post_id). To see who reposted a post, call GET /v1/platforms/twitter/accounts/{id}/posts/{post_id}/reposted-by.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -47562,8 +56719,11 @@ func (c *ClientWithResponses) UpdateAccountPermissionsWithBodyWithResponse(ctx c
 
 // UpdateAccountPermissionsWithResponse Update an account's permissions or settings
 //
-// Replaces the permissions of a connected account, sets its post_series_enabled switch, or both. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
+// Replaces the permissions of a connected account, sets its post_series_enabled or realtime_events_enabled switch, or several of these at once. Send null for every permission, including ones added later. Removing a permission takes effect at once and immediately deletes the comments, messages, analytics and posts not published through SocialAPI.ai that it covers, and adding the permission back does not restore them. Posts published through SocialAPI.ai are kept. Adding a permission takes effect at once when the platform already granted it, otherwise reconnect the account to ask for it. Check effective_permissions in the response.
 // post_series_enabled applies to X accounts only and is off by default. When on, GET /v1/posts/{post_id}/analytics returns daily history for the account's X posts. X bills these post reads to your own X app. Setting it true on another platform returns validation.post_series_unsupported.
+// realtime_events_enabled applies to X accounts only and is off by default. When on, replies to the account reach your webhooks as comment.received, mentions and quotes as mention.received, reposts as repost.received, and direct messages as dm.received and dm.sent. X bills your own X app for them: $0.005 per reply, mention, quote or repost, and $0.010 per direct message received. You get the events the account's permissions cover: comments.read for replies, mentions, quotes and reposts, messages.read for direct messages.
+// To turn it on, first save the Bearer Token of your X app in your X credentials, otherwise you get byok.bearer_token_missing. X allows 1,500 event subscriptions per X app, and each account uses up to 6. Above that you get platform.twitter.subscription_limit. Setting it true on another platform returns validation.realtime_events_unsupported.
+// repost.received carries ids only: the repost and the post that was reposted (platform_post_id). To see who reposted a post, call GET /v1/platforms/twitter/accounts/{id}/posts/{post_id}/reposted-by.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48645,6 +57805,8 @@ func (c *ClientWithResponses) CreateExportWithResponse(ctx context.Context, acco
 //
 // Other keys are platform-specific: `replies_remaining` and `replies_total` on Threads, the quota costs and `daily_replies_remaining` on YouTube, `write_points_per_hour` and `write_points_per_day` on Bluesky, `quality_rating` and `messaging_tier_cap` on WhatsApp, `remain` and `total` on Zalo. An account with no limits returns an empty object.
 //
+// X returns the credits and post reads of your own X developer app: `credit_balance_usd_cents`, `credit_prepaid_usd_cents` (can be negative) and `credit_free_usd_cents` in US dollar cents, and `post_reads_remaining`, `post_reads_total` and `post_reads_reset_day` (day of the month) for the monthly post reads. The post reads need a saved Bearer Token. A key X does not return is absent.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /accounts/{account_id}/limits (the `GetAccountLimits` operationId).
@@ -48673,7 +57835,7 @@ func (c *ClientWithResponses) ListMentionsWithResponse(ctx context.Context, acco
 
 // ReplyToMentionWithBodyWithResponse Reply to a mention
 //
-// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads and Bluesky. Consumes 1 interaction credit.
+// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads, Bluesky and X. Consumes 1 interaction credit.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -48688,7 +57850,7 @@ func (c *ClientWithResponses) ReplyToMentionWithBodyWithResponse(ctx context.Con
 
 // ReplyToMentionWithResponse Reply to a mention
 //
-// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads and Bluesky. Consumes 1 interaction credit.
+// Replies, as a public comment, to a mention of the connected account, including on a third-party post where the normal comment-reply endpoint is not permitted. Provide media_id (the media/post the mention is on); set comment_id only when the mention was in a comment (omit it to reply to a mention in the post caption). Supported on Instagram, Facebook, Threads, Bluesky and X. Consumes 1 interaction credit.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -49113,6 +58275,8 @@ func (c *ClientWithResponses) ListCommentedPostsWithResponse(ctx context.Context
 //
 // Returns comments for a specific inbox post, including per-platform capability flags (can_reply, can_delete, can_hide, can_like, can_private_reply). Uses cursor-based pagination.
 //
+// On X, can_reply is false on a comment that neither mentions nor quotes the account. X lets your app reply only to a post that does, or that the account wrote. Comments on an X post older than 7 days come from X's full archive, which your X developer app needs access to. Without that access you get only the comments of the last 7 days.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /inbox/comments/{post_id} (the `ListComments` operationId).
@@ -49128,7 +58292,7 @@ func (c *ClientWithResponses) ListCommentsWithResponse(ctx context.Context, post
 //
 // Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 //
-// On Facebook a reply can carry one image in attachment, with or without text.
+// On Facebook and X a reply can carry one image in attachment, with or without text. X takes a JPEG, PNG, GIF or WebP image of at most 5 MB.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -49145,7 +58309,7 @@ func (c *ClientWithResponses) ReplyToCommentWithBodyWithResponse(ctx context.Con
 //
 // Posts a reply on the platform. If comment_id is provided, replies to that specific comment (threaded reply); otherwise replies to the post itself (top-level comment). Consumes 1 interaction credit.
 //
-// On Facebook a reply can carry one image in attachment, with or without text.
+// On Facebook and X a reply can carry one image in attachment, with or without text. X takes a JPEG, PNG, GIF or WebP image of at most 5 MB.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -49265,7 +58429,9 @@ func (c *ClientWithResponses) LikeCommentWithResponse(ctx context.Context, postI
 
 // SendPrivateReplyWithBodyWithResponse Send a private reply to a commenter
 //
-// Sends a direct message to the author of a comment. Only supported on Instagram and Facebook. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+// Sends a direct message to the author of a comment. Supported on Instagram, Facebook and X. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+//
+// On X the message is text only, with no buttons or attachment. X bills your developer app $0.005 for reading the comment, on top of the direct message. If the person does not accept messages from the account, the call returns HTTP 403 and the error code says why, for example platform.twitter.dm_recipient_not_accepting.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -49280,7 +58446,9 @@ func (c *ClientWithResponses) SendPrivateReplyWithBodyWithResponse(ctx context.C
 
 // SendPrivateReplyWithResponse Send a private reply to a commenter
 //
-// Sends a direct message to the author of a comment. Only supported on Instagram and Facebook. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+// Sends a direct message to the author of a comment. Supported on Instagram, Facebook and X. Meta allows one private reply per comment, within 7 days of the comment; a second attempt or an expired window returns HTTP 400 with error code platform.instagram.private_reply_ineligible or platform.facebook.private_reply_ineligible. When the comment is already known to be ineligible, the error carries blocked_locally true and a reason of already_replied, platform_refused or window_expired. When blocked_locally is true, or the reply was text only, the 400 is final. When the platform refuses a reply that carried buttons or an attachment, the refusal can come from that content: send it once more as text only. Set buttons (1 to 3) to send the reply as a button template with text as its body; a tap on a postback button arrives as a dm.postback event. Set attachment instead of text to send one image, video, audio or file: a private reply is a single message, so it carries either text (with optional buttons) or one attachment, never both. You cannot message the commenter again until they respond; once they do, the conversation continues within the standard 24-hour messaging window. Check the can_private_reply capability flag.
+//
+// On X the message is text only, with no buttons or attachment. X bills your developer app $0.005 for reading the comment, on top of the direct message. If the person does not accept messages from the account, the call returns HTTP 403 and the error code says why, for example platform.twitter.dm_recipient_not_accepting.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -49387,6 +58555,10 @@ func (c *ClientWithResponses) ListMessagesWithResponse(ctx context.Context, conv
 //
 // Sends an outgoing DM via the connected platform account and records it in the conversation.
 //
+// On X, a message carries text, or one image, GIF or video with an optional caption. To write in a group chat, use its conversation ID.
+//
+// X encrypts one-to-one chats between accounts that have both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI.ai, and sending to one fails with platform.twitter.chat_encrypted. Other X DMs keep working.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /inbox/conversations/{conversation_id}/messages (the `SendMessage` operationId).
@@ -49401,6 +58573,10 @@ func (c *ClientWithResponses) SendMessageWithBodyWithResponse(ctx context.Contex
 // SendMessageWithResponse Send a message in a conversation
 //
 // Sends an outgoing DM via the connected platform account and records it in the conversation.
+//
+// On X, a message carries text, or one image, GIF or video with an optional caption. To write in a group chat, use its conversation ID.
+//
+// X encrypts one-to-one chats between accounts that have both set up X Chat, and more chats change over from 1 January 2027. New messages in them are not available through SocialAPI.ai, and sending to one fails with platform.twitter.chat_encrypted. Other X DMs keep working.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -50898,6 +60074,696 @@ func (c *ClientWithResponses) ListTiktokSoundGenresWithResponse(ctx context.Cont
 	return ParseListTiktokSoundGenresResult(rsp)
 }
 
+// CreateTwitterArticleWithBodyWithResponse Create an X Article draft
+//
+// Creates a draft of an X Article, a long post with a title, headings, lists and quotes. Publish it with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish. For plain text, send one block of type unstyled per paragraph. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles (the `CreateTwitterArticle` operationId).
+func (c *ClientWithResponses) CreateTwitterArticleWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTwitterArticleResult, error) {
+	rsp, err := c.CreateTwitterArticleWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateTwitterArticleResult(rsp)
+}
+
+// CreateTwitterArticleWithResponse Create an X Article draft
+//
+// Creates a draft of an X Article, a long post with a title, headings, lists and quotes. Publish it with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish. For plain text, send one block of type unstyled per paragraph. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles (the `CreateTwitterArticle` operationId).
+func (c *ClientWithResponses) CreateTwitterArticleWithResponse(ctx context.Context, accountId string, body CreateTwitterArticleJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTwitterArticleResult, error) {
+	rsp, err := c.CreateTwitterArticle(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateTwitterArticleResult(rsp)
+}
+
+// PublishTwitterArticleWithResponse Publish an X Article
+//
+// Publishes an Article draft and returns the post X created for it. Articles need a paid X subscription on the account, and X allows 10 Article requests per account per 24 hours. X bills your X developer app, and its pricing page does not name the price of an Article (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/articles/{article_id}/publish (the `PublishTwitterArticle` operationId).
+func (c *ClientWithResponses) PublishTwitterArticleWithResponse(ctx context.Context, accountId string, articleId string, reqEditors ...RequestEditorFn) (*PublishTwitterArticleResult, error) {
+	rsp, err := c.PublishTwitterArticle(ctx, accountId, articleId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublishTwitterArticleResult(rsp)
+}
+
+// ListTwitterBookmarkFoldersWithResponse List X bookmark folders
+//
+// Lists the bookmark folders of the X account. Each page holds at most 20 folders, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmark-folders (the `ListTwitterBookmarkFolders` operationId).
+func (c *ClientWithResponses) ListTwitterBookmarkFoldersWithResponse(ctx context.Context, accountId string, params *ListTwitterBookmarkFoldersParams, reqEditors ...RequestEditorFn) (*ListTwitterBookmarkFoldersResult, error) {
+	rsp, err := c.ListTwitterBookmarkFolders(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterBookmarkFoldersResult(rsp)
+}
+
+// ListTwitterBookmarkFolderPostsWithResponse List posts in an X bookmark folder
+//
+// Lists the ids of the posts in a bookmark folder. X returns only the ids, so look a post up by its id to read its text. Each page holds at most 20 posts, whatever the limit, and the last page can be empty. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmark-folders/{folder_id}/posts (the `ListTwitterBookmarkFolderPosts` operationId).
+func (c *ClientWithResponses) ListTwitterBookmarkFolderPostsWithResponse(ctx context.Context, accountId string, folderId string, params *ListTwitterBookmarkFolderPostsParams, reqEditors ...RequestEditorFn) (*ListTwitterBookmarkFolderPostsResult, error) {
+	rsp, err := c.ListTwitterBookmarkFolderPosts(ctx, accountId, folderId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterBookmarkFolderPostsResult(rsp)
+}
+
+// ListTwitterBookmarksWithResponse List X bookmarks
+//
+// Lists the posts the X account bookmarked, each with its author. X returns at most about the 800 most recent. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/bookmarks (the `ListTwitterBookmarks` operationId).
+func (c *ClientWithResponses) ListTwitterBookmarksWithResponse(ctx context.Context, accountId string, params *ListTwitterBookmarksParams, reqEditors ...RequestEditorFn) (*ListTwitterBookmarksResult, error) {
+	rsp, err := c.ListTwitterBookmarks(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterBookmarksResult(rsp)
+}
+
+// AddTwitterBookmarkWithBodyWithResponse Bookmark an X post
+//
+// Bookmarks a post for the X account, in a bookmark folder when you send folder_id. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/bookmarks (the `AddTwitterBookmark` operationId).
+func (c *ClientWithResponses) AddTwitterBookmarkWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddTwitterBookmarkResult, error) {
+	rsp, err := c.AddTwitterBookmarkWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddTwitterBookmarkResult(rsp)
+}
+
+// AddTwitterBookmarkWithResponse Bookmark an X post
+//
+// Bookmarks a post for the X account, in a bookmark folder when you send folder_id. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/bookmarks (the `AddTwitterBookmark` operationId).
+func (c *ClientWithResponses) AddTwitterBookmarkWithResponse(ctx context.Context, accountId string, body AddTwitterBookmarkJSONRequestBody, reqEditors ...RequestEditorFn) (*AddTwitterBookmarkResult, error) {
+	rsp, err := c.AddTwitterBookmark(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddTwitterBookmarkResult(rsp)
+}
+
+// RemoveTwitterBookmarkWithResponse Remove an X bookmark
+//
+// Removes a post from the bookmarks of the X account. Needs the bookmarks extra permission: connect the account with extra_permissions: ["bookmarks"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/bookmarks/{post_id} (the `RemoveTwitterBookmark` operationId).
+func (c *ClientWithResponses) RemoveTwitterBookmarkWithResponse(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*RemoveTwitterBookmarkResult, error) {
+	rsp, err := c.RemoveTwitterBookmark(ctx, accountId, postId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveTwitterBookmarkResult(rsp)
+}
+
+// GetTwitterCommunityWithResponse Get an X Community
+//
+// Returns one X Community. X asks for the lists extra permission here: connect the account with extra_permissions: ["lists"]. Search Communities works without it. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/communities/{community_id} (the `GetTwitterCommunity` operationId).
+func (c *ClientWithResponses) GetTwitterCommunityWithResponse(ctx context.Context, accountId string, communityId string, reqEditors ...RequestEditorFn) (*GetTwitterCommunityResult, error) {
+	rsp, err := c.GetTwitterCommunity(ctx, accountId, communityId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTwitterCommunityResult(rsp)
+}
+
+// ListTwitterFollowersWithResponse List X followers
+//
+// Lists the followers of the X account. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/followers (the `ListTwitterFollowers` operationId).
+func (c *ClientWithResponses) ListTwitterFollowersWithResponse(ctx context.Context, accountId string, params *ListTwitterFollowersParams, reqEditors ...RequestEditorFn) (*ListTwitterFollowersResult, error) {
+	rsp, err := c.ListTwitterFollowers(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterFollowersResult(rsp)
+}
+
+// ListTwitterFollowingWithResponse List followed X users
+//
+// Lists the users the X account follows. Needs the followers extra permission: connect the account with extra_permissions: ["followers"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/following (the `ListTwitterFollowing` operationId).
+func (c *ClientWithResponses) ListTwitterFollowingWithResponse(ctx context.Context, accountId string, params *ListTwitterFollowingParams, reqEditors ...RequestEditorFn) (*ListTwitterFollowingResult, error) {
+	rsp, err := c.ListTwitterFollowing(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterFollowingResult(rsp)
+}
+
+// ListTwitterLikedPostsWithResponse List liked X posts
+//
+// Lists the posts the X account liked, each with its author. X returns at least 5 posts per page, so limit must be 5 or more. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.005 per post returned, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/liked-posts (the `ListTwitterLikedPosts` operationId).
+func (c *ClientWithResponses) ListTwitterLikedPostsWithResponse(ctx context.Context, accountId string, params *ListTwitterLikedPostsParams, reqEditors ...RequestEditorFn) (*ListTwitterLikedPostsResult, error) {
+	rsp, err := c.ListTwitterLikedPosts(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterLikedPostsResult(rsp)
+}
+
+// ListTwitterListsWithResponse List X Lists
+//
+// Lists the X Lists the account owns, private ones included. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists (the `ListTwitterLists` operationId).
+func (c *ClientWithResponses) ListTwitterListsWithResponse(ctx context.Context, accountId string, params *ListTwitterListsParams, reqEditors ...RequestEditorFn) (*ListTwitterListsResult, error) {
+	rsp, err := c.ListTwitterLists(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterListsResult(rsp)
+}
+
+// CreateTwitterListWithBodyWithResponse Create an X List
+//
+// Creates an X List owned by the account. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists (the `CreateTwitterList` operationId).
+func (c *ClientWithResponses) CreateTwitterListWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTwitterListResult, error) {
+	rsp, err := c.CreateTwitterListWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateTwitterListResult(rsp)
+}
+
+// CreateTwitterListWithResponse Create an X List
+//
+// Creates an X List owned by the account. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists (the `CreateTwitterList` operationId).
+func (c *ClientWithResponses) CreateTwitterListWithResponse(ctx context.Context, accountId string, body CreateTwitterListJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTwitterListResult, error) {
+	rsp, err := c.CreateTwitterList(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateTwitterListResult(rsp)
+}
+
+// DeleteTwitterListWithResponse Delete an X List
+//
+// Deletes an X List the account owns. This cannot be undone. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `DeleteTwitterList` operationId).
+func (c *ClientWithResponses) DeleteTwitterListWithResponse(ctx context.Context, accountId string, listId string, reqEditors ...RequestEditorFn) (*DeleteTwitterListResult, error) {
+	rsp, err := c.DeleteTwitterList(ctx, accountId, listId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteTwitterListResult(rsp)
+}
+
+// GetTwitterListWithResponse Get an X List
+//
+// Returns an X List with its owner: any public List, or a private List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per List returned, and can also bill $0.010 for the user returned as its owner (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `GetTwitterList` operationId).
+func (c *ClientWithResponses) GetTwitterListWithResponse(ctx context.Context, accountId string, listId string, reqEditors ...RequestEditorFn) (*GetTwitterListResult, error) {
+	rsp, err := c.GetTwitterList(ctx, accountId, listId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTwitterListResult(rsp)
+}
+
+// UpdateTwitterListWithBodyWithResponse Update an X List
+//
+// Changes the name, description or visibility of an X List the account owns. Send at least one field. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `UpdateTwitterList` operationId).
+func (c *ClientWithResponses) UpdateTwitterListWithBodyWithResponse(ctx context.Context, accountId string, listId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateTwitterListResult, error) {
+	rsp, err := c.UpdateTwitterListWithBody(ctx, accountId, listId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateTwitterListResult(rsp)
+}
+
+// UpdateTwitterListWithResponse Update an X List
+//
+// Changes the name, description or visibility of an X List the account owns. Send at least one field. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /platforms/twitter/accounts/{account_id}/lists/{list_id} (the `UpdateTwitterList` operationId).
+func (c *ClientWithResponses) UpdateTwitterListWithResponse(ctx context.Context, accountId string, listId string, body UpdateTwitterListJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateTwitterListResult, error) {
+	rsp, err := c.UpdateTwitterList(ctx, accountId, listId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateTwitterListResult(rsp)
+}
+
+// ListTwitterListMembersWithResponse List members of an X List
+//
+// Lists the members of an X List. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `ListTwitterListMembers` operationId).
+func (c *ClientWithResponses) ListTwitterListMembersWithResponse(ctx context.Context, accountId string, listId string, params *ListTwitterListMembersParams, reqEditors ...RequestEditorFn) (*ListTwitterListMembersResult, error) {
+	rsp, err := c.ListTwitterListMembers(ctx, accountId, listId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterListMembersResult(rsp)
+}
+
+// AddTwitterListMemberWithBodyWithResponse Add a member to an X List
+//
+// Adds an X user to a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `AddTwitterListMember` operationId).
+func (c *ClientWithResponses) AddTwitterListMemberWithBodyWithResponse(ctx context.Context, accountId string, listId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddTwitterListMemberResult, error) {
+	rsp, err := c.AddTwitterListMemberWithBody(ctx, accountId, listId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddTwitterListMemberResult(rsp)
+}
+
+// AddTwitterListMemberWithResponse Add a member to an X List
+//
+// Adds an X user to a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/lists/{list_id}/members (the `AddTwitterListMember` operationId).
+func (c *ClientWithResponses) AddTwitterListMemberWithResponse(ctx context.Context, accountId string, listId string, body AddTwitterListMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*AddTwitterListMemberResult, error) {
+	rsp, err := c.AddTwitterListMember(ctx, accountId, listId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddTwitterListMemberResult(rsp)
+}
+
+// RemoveTwitterListMemberWithResponse Remove a member from an X List
+//
+// Removes an X user from a List the account owns. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/lists/{list_id}/members/{user_id} (the `RemoveTwitterListMember` operationId).
+func (c *ClientWithResponses) RemoveTwitterListMemberWithResponse(ctx context.Context, accountId string, listId string, userId string, reqEditors ...RequestEditorFn) (*RemoveTwitterListMemberResult, error) {
+	rsp, err := c.RemoveTwitterListMember(ctx, accountId, listId, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveTwitterListMemberResult(rsp)
+}
+
+// ListTwitterListPostsWithResponse List posts of an X List
+//
+// Lists the latest posts of the members of an X List, each with its author. X returns at most the 800 most recent. Needs the lists extra permission: connect the account with extra_permissions: ["lists"]. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/lists/{list_id}/posts (the `ListTwitterListPosts` operationId).
+func (c *ClientWithResponses) ListTwitterListPostsWithResponse(ctx context.Context, accountId string, listId string, params *ListTwitterListPostsParams, reqEditors ...RequestEditorFn) (*ListTwitterListPostsResult, error) {
+	rsp, err := c.ListTwitterListPosts(ctx, accountId, listId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterListPostsResult(rsp)
+}
+
+// ListTwitterMutesWithResponse List muted X users
+//
+// Lists the users the X account muted. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.010 per user returned, or $0.001 when the connected X account also owns that app (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/mutes (the `ListTwitterMutes` operationId).
+func (c *ClientWithResponses) ListTwitterMutesWithResponse(ctx context.Context, accountId string, params *ListTwitterMutesParams, reqEditors ...RequestEditorFn) (*ListTwitterMutesResult, error) {
+	rsp, err := c.ListTwitterMutes(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterMutesResult(rsp)
+}
+
+// MuteTwitterUserWithBodyWithResponse Mute an X user
+//
+// Mutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app per request, and its pricing page does not name the price of a mute (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/mutes (the `MuteTwitterUser` operationId).
+func (c *ClientWithResponses) MuteTwitterUserWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*MuteTwitterUserResult, error) {
+	rsp, err := c.MuteTwitterUserWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMuteTwitterUserResult(rsp)
+}
+
+// MuteTwitterUserWithResponse Mute an X user
+//
+// Mutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app per request, and its pricing page does not name the price of a mute (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/mutes (the `MuteTwitterUser` operationId).
+func (c *ClientWithResponses) MuteTwitterUserWithResponse(ctx context.Context, accountId string, body MuteTwitterUserJSONRequestBody, reqEditors ...RequestEditorFn) (*MuteTwitterUserResult, error) {
+	rsp, err := c.MuteTwitterUser(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseMuteTwitterUserResult(rsp)
+}
+
+// UnmuteTwitterUserWithResponse Unmute an X user
+//
+// Unmutes an X user for the account. Needs the mutes extra permission: connect the account with extra_permissions: ["mutes"]. X bills your X developer app $0.005 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/mutes/{user_id} (the `UnmuteTwitterUser` operationId).
+func (c *ClientWithResponses) UnmuteTwitterUserWithResponse(ctx context.Context, accountId string, userId string, reqEditors ...RequestEditorFn) (*UnmuteTwitterUserResult, error) {
+	rsp, err := c.UnmuteTwitterUser(ctx, accountId, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnmuteTwitterUserResult(rsp)
+}
+
+// GetTwitterPostWithResponse Get an X post
+//
+// Returns one public post on X with its author and its public counts. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id} (the `GetTwitterPost` operationId).
+func (c *ClientWithResponses) GetTwitterPostWithResponse(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*GetTwitterPostResult, error) {
+	rsp, err := c.GetTwitterPost(ctx, accountId, postId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTwitterPostResult(rsp)
+}
+
+// ListTwitterLikingUsersWithResponse List users who liked an X post
+//
+// Lists the users who liked a post. X returns at most 100 users for a post in total. Needs the likes extra permission: connect the account with extra_permissions: ["likes"]. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/liking-users (the `ListTwitterLikingUsers` operationId).
+func (c *ClientWithResponses) ListTwitterLikingUsersWithResponse(ctx context.Context, accountId string, postId string, params *ListTwitterLikingUsersParams, reqEditors ...RequestEditorFn) (*ListTwitterLikingUsersResult, error) {
+	rsp, err := c.ListTwitterLikingUsers(ctx, accountId, postId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterLikingUsersResult(rsp)
+}
+
+// ListTwitterPostQuotesWithResponse List the quotes of an X post
+//
+// Returns the public posts that quote a post, each with its author. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/quotes (the `ListTwitterPostQuotes` operationId).
+func (c *ClientWithResponses) ListTwitterPostQuotesWithResponse(ctx context.Context, accountId string, postId string, params *ListTwitterPostQuotesParams, reqEditors ...RequestEditorFn) (*ListTwitterPostQuotesResult, error) {
+	rsp, err := c.ListTwitterPostQuotes(ctx, accountId, postId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterPostQuotesResult(rsp)
+}
+
+// ListTwitterPostRepostedByWithResponse List who reposted an X post
+//
+// Returns the users who reposted a post. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by (the `ListTwitterPostRepostedBy` operationId).
+func (c *ClientWithResponses) ListTwitterPostRepostedByWithResponse(ctx context.Context, accountId string, postId string, params *ListTwitterPostRepostedByParams, reqEditors ...RequestEditorFn) (*ListTwitterPostRepostedByResult, error) {
+	rsp, err := c.ListTwitterPostRepostedBy(ctx, accountId, postId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterPostRepostedByResult(rsp)
+}
+
+// ListTwitterPostRepostsWithResponse List the reposts of an X post
+//
+// Returns the reposts of a post, as posts with their author. To get only the users, call GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposted-by. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/posts/{post_id}/reposts (the `ListTwitterPostReposts` operationId).
+func (c *ClientWithResponses) ListTwitterPostRepostsWithResponse(ctx context.Context, accountId string, postId string, params *ListTwitterPostRepostsParams, reqEditors ...RequestEditorFn) (*ListTwitterPostRepostsResult, error) {
+	rsp, err := c.ListTwitterPostReposts(ctx, accountId, postId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterPostRepostsResult(rsp)
+}
+
+// RepostTwitterPostWithBodyWithResponse Repost an X post
+//
+// Reposts a public post from the connected X account. X allows an account 50 reposts per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/reposts (the `RepostTwitterPost` operationId).
+func (c *ClientWithResponses) RepostTwitterPostWithBodyWithResponse(ctx context.Context, accountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RepostTwitterPostResult, error) {
+	rsp, err := c.RepostTwitterPostWithBody(ctx, accountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRepostTwitterPostResult(rsp)
+}
+
+// RepostTwitterPostWithResponse Repost an X post
+//
+// Reposts a public post from the connected X account. X allows an account 50 reposts per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /platforms/twitter/accounts/{account_id}/reposts (the `RepostTwitterPost` operationId).
+func (c *ClientWithResponses) RepostTwitterPostWithResponse(ctx context.Context, accountId string, body RepostTwitterPostJSONRequestBody, reqEditors ...RequestEditorFn) (*RepostTwitterPostResult, error) {
+	rsp, err := c.RepostTwitterPost(ctx, accountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRepostTwitterPostResult(rsp)
+}
+
+// UndoTwitterRepostWithResponse Undo an X repost
+//
+// Removes the connected X account's repost of a post. X allows an account 50 of these per 15 minutes. X bills your X developer app per request, and its pricing page does not name the price of undoing a repost (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /platforms/twitter/accounts/{account_id}/reposts/{post_id} (the `UndoTwitterRepost` operationId).
+func (c *ClientWithResponses) UndoTwitterRepostWithResponse(ctx context.Context, accountId string, postId string, reqEditors ...RequestEditorFn) (*UndoTwitterRepostResult, error) {
+	rsp, err := c.UndoTwitterRepost(ctx, accountId, postId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUndoTwitterRepostResult(rsp)
+}
+
+// SearchTwitterCommunitiesWithResponse Search X Communities
+//
+// Returns the X Communities that match a query. To post into one, send its id as community_id. X bills your X developer app $0.005 per Community returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/communities (the `SearchTwitterCommunities` operationId).
+func (c *ClientWithResponses) SearchTwitterCommunitiesWithResponse(ctx context.Context, accountId string, params *SearchTwitterCommunitiesParams, reqEditors ...RequestEditorFn) (*SearchTwitterCommunitiesResult, error) {
+	rsp, err := c.SearchTwitterCommunities(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchTwitterCommunitiesResult(rsp)
+}
+
+// SearchTwitterNewsWithResponse Search X news
+//
+// Returns the news stories that match a query. X writes each story from posts, listed in post_ids. X returns one page only. X bills your X developer app, and its pricing page does not name the price of a news search (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/news (the `SearchTwitterNews` operationId).
+func (c *ClientWithResponses) SearchTwitterNewsWithResponse(ctx context.Context, accountId string, params *SearchTwitterNewsParams, reqEditors ...RequestEditorFn) (*SearchTwitterNewsResult, error) {
+	rsp, err := c.SearchTwitterNews(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchTwitterNewsResult(rsp)
+}
+
+// SearchTwitterPostsWithResponse Search X posts
+//
+// Returns the public posts that match a query, each with its author. A search covers the last 7 days. With archive=true it covers every public post since March 2006, and X allows one such search per second. A faster call gets a 429 with a Retry-After header. Set start_time to reach older posts in the archive. X bills your X developer app $0.005 per post returned, and can also bill $0.010 for each author returned with the posts (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/posts (the `SearchTwitterPosts` operationId).
+func (c *ClientWithResponses) SearchTwitterPostsWithResponse(ctx context.Context, accountId string, params *SearchTwitterPostsParams, reqEditors ...RequestEditorFn) (*SearchTwitterPostsResult, error) {
+	rsp, err := c.SearchTwitterPosts(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchTwitterPostsResult(rsp)
+}
+
+// CountTwitterPostsWithResponse Count X posts
+//
+// Returns how many public posts match a query, per minute, hour or day, without the posts. A count covers the last 7 days. With archive=true it covers every public post since March 2006, 31 days per page, and needs the Bearer Token of your X developer app saved with your X credentials. X bills your X developer app $0.005 per request, $0.010 with archive=true (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/posts/counts (the `CountTwitterPosts` operationId).
+func (c *ClientWithResponses) CountTwitterPostsWithResponse(ctx context.Context, accountId string, params *CountTwitterPostsParams, reqEditors ...RequestEditorFn) (*CountTwitterPostsResult, error) {
+	rsp, err := c.CountTwitterPosts(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCountTwitterPostsResult(rsp)
+}
+
+// SearchTwitterUsersWithResponse Search X users
+//
+// Returns the X users whose name or username matches a query. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/search/users (the `SearchTwitterUsers` operationId).
+func (c *ClientWithResponses) SearchTwitterUsersWithResponse(ctx context.Context, accountId string, params *SearchTwitterUsersParams, reqEditors ...RequestEditorFn) (*SearchTwitterUsersResult, error) {
+	rsp, err := c.SearchTwitterUsers(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchTwitterUsersResult(rsp)
+}
+
+// ListTwitterSpacesWithResponse Find X Spaces
+//
+// Finds live and scheduled X Spaces. Send exactly one of ids, creator_ids or query. X does not return Spaces that have ended. Results come in one page, so has_more is always false. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for each user returned as a creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/spaces (the `ListTwitterSpaces` operationId).
+func (c *ClientWithResponses) ListTwitterSpacesWithResponse(ctx context.Context, accountId string, params *ListTwitterSpacesParams, reqEditors ...RequestEditorFn) (*ListTwitterSpacesResult, error) {
+	rsp, err := c.ListTwitterSpaces(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterSpacesResult(rsp)
+}
+
+// GetTwitterSpaceWithResponse Get an X Space
+//
+// Returns a live or scheduled X Space with its creator. X does not return a Space that has ended. Needs the spaces extra permission: connect the account with extra_permissions: ["spaces"]. X bills your X developer app $0.005 per Space returned, and can also bill $0.010 for the user returned as its creator (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/spaces/{space_id} (the `GetTwitterSpace` operationId).
+func (c *ClientWithResponses) GetTwitterSpaceWithResponse(ctx context.Context, accountId string, spaceId string, reqEditors ...RequestEditorFn) (*GetTwitterSpaceResult, error) {
+	rsp, err := c.GetTwitterSpace(ctx, accountId, spaceId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTwitterSpaceResult(rsp)
+}
+
+// ListTwitterTrendsWithResponse List X trends
+//
+// Returns what trends on X in one place, named by its WOEID (Where On Earth ID): 1 is the whole world, 23424977 the United States. X returns at most 50 trends and one page only, so a higher limit returns 50. X bills your X developer app $0.010 per request (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/trends (the `ListTwitterTrends` operationId).
+func (c *ClientWithResponses) ListTwitterTrendsWithResponse(ctx context.Context, accountId string, params *ListTwitterTrendsParams, reqEditors ...RequestEditorFn) (*ListTwitterTrendsResult, error) {
+	rsp, err := c.ListTwitterTrends(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTwitterTrendsResult(rsp)
+}
+
+// LookupTwitterUsersWithResponse Look up X users
+//
+// Returns the public profiles of up to 100 X users, named by ids or by usernames. Send one of the two. A user X does not return is listed in not_found. X bills your X developer app $0.010 per user returned (https://docs.x.com/x-api/getting-started/pricing). No credit cost.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /platforms/twitter/accounts/{account_id}/users (the `LookupTwitterUsers` operationId).
+func (c *ClientWithResponses) LookupTwitterUsersWithResponse(ctx context.Context, accountId string, params *LookupTwitterUsersParams, reqEditors ...RequestEditorFn) (*LookupTwitterUsersResult, error) {
+	rsp, err := c.LookupTwitterUsers(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLookupTwitterUsersResult(rsp)
+}
+
 // SendWhatsappTemplateWithBodyWithResponse Send a template message
 //
 // Sends an approved WhatsApp template message to a recipient phone number. Template messages can be sent outside the 24-hour customer service window. The template must already be APPROVED on the WABA, and the language code must match an approved variant. Component parameter order must match the template's placeholders. A template with an IMAGE, VIDEO or DOCUMENT header needs a header component with one parameter of that type, carrying a link or a media_id. The response includes message_id, the SocialAPI.ai message ID for the send, which matches the id field on the dm.status.* webhooks for this message.
@@ -51372,6 +61238,21 @@ func (c *ClientWithResponses) ListPostsWithResponse(ctx context.Context, params 
 // Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
 // To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
 //
+// X posts take these keys in `platform_data` (under `twitter` in the post's own `platform_data`). A post takes up to 20 photos, or one GIF, or one video, and so does each entry of `segments`.
+// - `poll`: `{"options": ["Yes", "No"], "duration_minutes": 1440}`. 2 to 4 options of at most 25 characters, open for 5 to 10080 minutes. Not together with media.
+// - `quote_tweet_id`: ID of the post to quote, as a string. X accepts it only from apps on its Enterprise plan.
+// - `clip`: `{"post_id": "1234567890", "start_seconds": 0, "end_seconds": 30}`, 5 to 60 seconds of the video of another post.
+// - `reply_settings`: who can reply, one of `following`, `mentionedUsers`, `subscribers` or `verified`. `community_id`: Community to post in. `made_with_ai` and `paid_partnership`: `true` to label the post.
+// - `tagged_user_ids`: at most 10 X user IDs, on photo posts.
+// - `alt_texts`: list of texts in the order of the media, at most 1000 characters each, on images. Send an empty string to skip one.
+// - `media_countries`: list of two-letter country codes. The media is shown only there.
+// - `sensitive_media`: list out of `adult_content`, `graphic_violence` and `other`, for all media of the post.
+// - `subtitles`: `[{"url": "https://example.com/en.srt", "language": "en", "name": "English"}]`, https URLs of SRT files, one per language, on a post with one video.
+// - `media_title`, `media_description` and `media_call_to_action`, on a post with one video. The last one takes one or more of `{"visit_site": {"url": "https://..."}, "watch_now": {"url": "https://..."}, "app_install": {"app_store_id": "...", "ipad_app_store_id": "...", "play_store_id": "..."}}`.
+// - `card_uri` and `direct_message_deep_link`: strings.
+//
+// `first_comment` works on Instagram, Facebook, YouTube and X. On X it is a reply of at most 280 characters, and X bills it to your X developer app as a second post.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /posts (the `CreatePost` operationId).
@@ -51397,6 +61278,21 @@ func (c *ClientWithResponses) CreatePostWithBodyWithResponse(ctx context.Context
 // Set `queue_id` instead of `scheduled_at` to schedule the post at the earliest free time of a Queue; the time is in `scheduled_at` on the response.
 // Consumes 1 post credit when the post is published or scheduled; saving a draft is free.
 // To set a video cover, send `cover_url` (an absolute http or https URL of the cover image) or `video_cover_timestamp_ms` (a whole number of milliseconds from the start of the video, whose frame becomes the cover). Put the key in a target's own `platform_data`, or under the platform name in the post's `platform_data`: `platform_data.<platform>.cover_url`, for example `{"youtube": {"cover_url": "https://..."}}`. The `video_cover` field of GET /posts/validate lists which platforms take each. When a platform takes both and you send both, it gets the image. A key the target does not take returns a warning and is not sent. A malformed value, or a frame at or past the end of the video, is an error.
+//
+// X posts take these keys in `platform_data` (under `twitter` in the post's own `platform_data`). A post takes up to 20 photos, or one GIF, or one video, and so does each entry of `segments`.
+// - `poll`: `{"options": ["Yes", "No"], "duration_minutes": 1440}`. 2 to 4 options of at most 25 characters, open for 5 to 10080 minutes. Not together with media.
+// - `quote_tweet_id`: ID of the post to quote, as a string. X accepts it only from apps on its Enterprise plan.
+// - `clip`: `{"post_id": "1234567890", "start_seconds": 0, "end_seconds": 30}`, 5 to 60 seconds of the video of another post.
+// - `reply_settings`: who can reply, one of `following`, `mentionedUsers`, `subscribers` or `verified`. `community_id`: Community to post in. `made_with_ai` and `paid_partnership`: `true` to label the post.
+// - `tagged_user_ids`: at most 10 X user IDs, on photo posts.
+// - `alt_texts`: list of texts in the order of the media, at most 1000 characters each, on images. Send an empty string to skip one.
+// - `media_countries`: list of two-letter country codes. The media is shown only there.
+// - `sensitive_media`: list out of `adult_content`, `graphic_violence` and `other`, for all media of the post.
+// - `subtitles`: `[{"url": "https://example.com/en.srt", "language": "en", "name": "English"}]`, https URLs of SRT files, one per language, on a post with one video.
+// - `media_title`, `media_description` and `media_call_to_action`, on a post with one video. The last one takes one or more of `{"visit_site": {"url": "https://..."}, "watch_now": {"url": "https://..."}, "app_install": {"app_store_id": "...", "ipad_app_store_id": "...", "play_store_id": "..."}}`.
+// - `card_uri` and `direct_message_deep_link`: strings.
+//
+// `first_comment` works on Instagram, Facebook, YouTube and X. On X it is a reply of at most 280 characters, and X bills it to your X developer app as a second post.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -51428,6 +61324,7 @@ func (c *ClientWithResponses) ImportPostsWithBodyWithResponse(ctx context.Contex
 //
 // Fetches engagement metrics for up to 20 published posts in one call. Each ID can be a SocialAPI.ai post ID or a platform post ID. Duplicate IDs are returned once.
 // Each item has the same targets as GET /v1/posts/{post_id}/metrics. A post that cannot be read (not found, or a platform post ID that matches several posts) gets an `error` on its item instead of failing the request.
+// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -51524,6 +61421,9 @@ func (c *ClientWithResponses) GetPostWithResponse(ctx context.Context, postId st
 // Posts in `draft`, `scheduled`, or `failed` status accept every field. Updating a failed post does not republish it: call `POST /posts/{post_id}/retry` afterwards.
 // A `published` or `partial` post accepts `text`, plus `platform_data.google.callToAction` when it is live on Google Business Profile. Any other field returns `400 validation.field_not_editable`.
 // The new text is applied in place on Google Business Profile and on Facebook Page text, photo and album posts, keeping their likes and comments. Instagram does not allow editing a caption after publishing, and Facebook videos, Reels and stories cannot be edited either: those targets keep their published text, and their accounts are listed in `not_updated_account_ids`. A post live only on such targets returns `409 post.state_invalid`.
+// On X, an edit creates a new version of the post with its own ID. `platform_post_id` and `permalink` change, the SocialAPI.ai post ID stays the same, and the earlier X IDs still find the post. X allows 5 edits in the 30 minutes after publishing, and only on accounts with a paid X subscription. A post with a poll, a post in a Community and a reply to someone else's post cannot be edited. X bills each edit to your X app as a new post.
+// X also bills one profile read ($0.010) when the account is not yet known to have a paid X subscription. A post live only on X, on an account without one, returns `403 platform.twitter.subscription_required`.
+// The media of an X post is attached again to the new version, so the files must still be available. `platform.twitter.edit_not_sent` means this took too long and the post is unchanged: send the edit again. After `platform.twitter.edit_unconfirmed`, check the post on X first, because the edit may be live.
 // When only some live targets accept the edit, the response is the error from the first one that refused, and `error.meta` lists `updated_account_ids` and `not_updated_account_ids`. Send the same request again to finish the edit.
 // `queue_id` moves the post to another Queue, and `queue_id: null` takes it out of its Queue and keeps its time.
 // Omit `targets` to keep the current ones. Sending `targets` replaces them all.
@@ -51546,6 +61446,9 @@ func (c *ClientWithResponses) UpdatePostWithBodyWithResponse(ctx context.Context
 // Posts in `draft`, `scheduled`, or `failed` status accept every field. Updating a failed post does not republish it: call `POST /posts/{post_id}/retry` afterwards.
 // A `published` or `partial` post accepts `text`, plus `platform_data.google.callToAction` when it is live on Google Business Profile. Any other field returns `400 validation.field_not_editable`.
 // The new text is applied in place on Google Business Profile and on Facebook Page text, photo and album posts, keeping their likes and comments. Instagram does not allow editing a caption after publishing, and Facebook videos, Reels and stories cannot be edited either: those targets keep their published text, and their accounts are listed in `not_updated_account_ids`. A post live only on such targets returns `409 post.state_invalid`.
+// On X, an edit creates a new version of the post with its own ID. `platform_post_id` and `permalink` change, the SocialAPI.ai post ID stays the same, and the earlier X IDs still find the post. X allows 5 edits in the 30 minutes after publishing, and only on accounts with a paid X subscription. A post with a poll, a post in a Community and a reply to someone else's post cannot be edited. X bills each edit to your X app as a new post.
+// X also bills one profile read ($0.010) when the account is not yet known to have a paid X subscription. A post live only on X, on an account without one, returns `403 platform.twitter.subscription_required`.
+// The media of an X post is attached again to the new version, so the files must still be available. `platform.twitter.edit_not_sent` means this took too long and the post is unchanged: send the edit again. After `platform.twitter.edit_unconfirmed`, check the post on X first, because the edit may be live.
 // When only some live targets accept the edit, the response is the error from the first one that refused, and `error.meta` lists `updated_account_ids` and `not_updated_account_ids`. Send the same request again to finish the edit.
 // `queue_id` moves the post to another Queue, and `queue_id: null` takes it out of its Queue and keeps its time.
 // Omit `targets` to keep the current ones. Sending `targets` replaces them all.
@@ -51584,12 +61487,14 @@ func (c *ClientWithResponses) GetPostAnalyticsWithResponse(ctx context.Context, 
 //
 // Fetches engagement metrics from platform APIs for a published post. Accepts the SocialAPI.ai post ID or a platform post ID.
 // Instagram targets add views, reach and interactions, plus follows, profile visits and profile actions on feed posts, and watch time, skip rate and crossposted views on Reels. A metric the platform does not report for a post is omitted. If an Instagram target returns none of them, reconnect the account to grant the insights permission.
+// X targets add views and reposts, and video_views for a video. With private_metrics=true they also add profile_visits, interactions and link_clicks, plus total_watch_time_ms for a video. X gives these only for the connected account's own posts of the last 29 days and bills one more post read ($0.005) to your X app. If X refuses the read, the target has an error next to its other metrics.
+// For X targets, X bills your X developer app $0.005 per post read, or $0.001 when the connected X account also owns that app, and can also bill $0.010 for the author (https://docs.x.com/x-api/getting-started/pricing). One call can read more than one post.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /posts/{post_id}/metrics (the `GetPostMetrics` operationId).
-func (c *ClientWithResponses) GetPostMetricsWithResponse(ctx context.Context, postId string, reqEditors ...RequestEditorFn) (*GetPostMetricsResult, error) {
-	rsp, err := c.GetPostMetrics(ctx, postId, reqEditors...)
+func (c *ClientWithResponses) GetPostMetricsWithResponse(ctx context.Context, postId string, params *GetPostMetricsParams, reqEditors ...RequestEditorFn) (*GetPostMetricsResult, error) {
+	rsp, err := c.GetPostMetrics(ctx, postId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -52276,6 +62181,13 @@ func ParseUpdateAccountPermissionsResult(rsp *http.Response) (*UpdateAccountPerm
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -52289,6 +62201,20 @@ func ParseUpdateAccountPermissionsResult(rsp *http.Response) (*UpdateAccountPerm
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -56848,6 +66774,13 @@ func ParseReplyToCommentResult(rsp *http.Response) (*ReplyToCommentResult, error
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -57586,6 +67519,13 @@ func ParseSendMessageResult(rsp *http.Response) (*SendMessageResult, error) {
 			return nil, err
 		}
 		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -61490,6 +71430,3274 @@ func ParseListTiktokSoundGenresResult(rsp *http.Response) (*ListTiktokSoundGenre
 	return response, nil
 }
 
+// ParseCreateTwitterArticleResult parses an HTTP response from a CreateTwitterArticleWithResponse call
+func ParseCreateTwitterArticleResult(rsp *http.Response) (*CreateTwitterArticleResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateTwitterArticleResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest TwitterArticleResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublishTwitterArticleResult parses an HTTP response from a PublishTwitterArticleWithResponse call
+func ParsePublishTwitterArticleResult(rsp *http.Response) (*PublishTwitterArticleResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublishTwitterArticleResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPublishedArticleResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterBookmarkFoldersResult parses an HTTP response from a ListTwitterBookmarkFoldersWithResponse call
+func ParseListTwitterBookmarkFoldersResult(rsp *http.Response) (*ListTwitterBookmarkFoldersResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterBookmarkFoldersResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterBookmarkFolderListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterBookmarkFolderPostsResult parses an HTTP response from a ListTwitterBookmarkFolderPostsWithResponse call
+func ParseListTwitterBookmarkFolderPostsResult(rsp *http.Response) (*ListTwitterBookmarkFolderPostsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterBookmarkFolderPostsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPostIDListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterBookmarksResult parses an HTTP response from a ListTwitterBookmarksWithResponse call
+func ParseListTwitterBookmarksResult(rsp *http.Response) (*ListTwitterBookmarksResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterBookmarksResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPostListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddTwitterBookmarkResult parses an HTTP response from a AddTwitterBookmarkWithResponse call
+func ParseAddTwitterBookmarkResult(rsp *http.Response) (*AddTwitterBookmarkResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddTwitterBookmarkResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveTwitterBookmarkResult parses an HTTP response from a RemoveTwitterBookmarkWithResponse call
+func ParseRemoveTwitterBookmarkResult(rsp *http.Response) (*RemoveTwitterBookmarkResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveTwitterBookmarkResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetTwitterCommunityResult parses an HTTP response from a GetTwitterCommunityWithResponse call
+func ParseGetTwitterCommunityResult(rsp *http.Response) (*GetTwitterCommunityResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTwitterCommunityResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterCommunityResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterFollowersResult parses an HTTP response from a ListTwitterFollowersWithResponse call
+func ParseListTwitterFollowersResult(rsp *http.Response) (*ListTwitterFollowersResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterFollowersResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterUserListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterFollowingResult parses an HTTP response from a ListTwitterFollowingWithResponse call
+func ParseListTwitterFollowingResult(rsp *http.Response) (*ListTwitterFollowingResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterFollowingResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterUserListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterLikedPostsResult parses an HTTP response from a ListTwitterLikedPostsWithResponse call
+func ParseListTwitterLikedPostsResult(rsp *http.Response) (*ListTwitterLikedPostsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterLikedPostsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPostListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterListsResult parses an HTTP response from a ListTwitterListsWithResponse call
+func ParseListTwitterListsResult(rsp *http.Response) (*ListTwitterListsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterListsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterListsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateTwitterListResult parses an HTTP response from a CreateTwitterListWithResponse call
+func ParseCreateTwitterListResult(rsp *http.Response) (*CreateTwitterListResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateTwitterListResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest TwitterList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteTwitterListResult parses an HTTP response from a DeleteTwitterListWithResponse call
+func ParseDeleteTwitterListResult(rsp *http.Response) (*DeleteTwitterListResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteTwitterListResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetTwitterListResult parses an HTTP response from a GetTwitterListWithResponse call
+func ParseGetTwitterListResult(rsp *http.Response) (*GetTwitterListResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTwitterListResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateTwitterListResult parses an HTTP response from a UpdateTwitterListWithResponse call
+func ParseUpdateTwitterListResult(rsp *http.Response) (*UpdateTwitterListResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateTwitterListResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterListMembersResult parses an HTTP response from a ListTwitterListMembersWithResponse call
+func ParseListTwitterListMembersResult(rsp *http.Response) (*ListTwitterListMembersResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterListMembersResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterUserListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddTwitterListMemberResult parses an HTTP response from a AddTwitterListMemberWithResponse call
+func ParseAddTwitterListMemberResult(rsp *http.Response) (*AddTwitterListMemberResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddTwitterListMemberResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveTwitterListMemberResult parses an HTTP response from a RemoveTwitterListMemberWithResponse call
+func ParseRemoveTwitterListMemberResult(rsp *http.Response) (*RemoveTwitterListMemberResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveTwitterListMemberResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterListPostsResult parses an HTTP response from a ListTwitterListPostsWithResponse call
+func ParseListTwitterListPostsResult(rsp *http.Response) (*ListTwitterListPostsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterListPostsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPostListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterMutesResult parses an HTTP response from a ListTwitterMutesWithResponse call
+func ParseListTwitterMutesResult(rsp *http.Response) (*ListTwitterMutesResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterMutesResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterUserListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseMuteTwitterUserResult parses an HTTP response from a MuteTwitterUserWithResponse call
+func ParseMuteTwitterUserResult(rsp *http.Response) (*MuteTwitterUserResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &MuteTwitterUserResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUnmuteTwitterUserResult parses an HTTP response from a UnmuteTwitterUserWithResponse call
+func ParseUnmuteTwitterUserResult(rsp *http.Response) (*UnmuteTwitterUserResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UnmuteTwitterUserResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetTwitterPostResult parses an HTTP response from a GetTwitterPostWithResponse call
+func ParseGetTwitterPostResult(rsp *http.Response) (*GetTwitterPostResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTwitterPostResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPostResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterLikingUsersResult parses an HTTP response from a ListTwitterLikingUsersWithResponse call
+func ParseListTwitterLikingUsersResult(rsp *http.Response) (*ListTwitterLikingUsersResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterLikingUsersResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterUserListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterPostQuotesResult parses an HTTP response from a ListTwitterPostQuotesWithResponse call
+func ParseListTwitterPostQuotesResult(rsp *http.Response) (*ListTwitterPostQuotesResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterPostQuotesResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPostListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterPostRepostedByResult parses an HTTP response from a ListTwitterPostRepostedByWithResponse call
+func ParseListTwitterPostRepostedByResult(rsp *http.Response) (*ListTwitterPostRepostedByResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterPostRepostedByResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterUserListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterPostRepostsResult parses an HTTP response from a ListTwitterPostRepostsWithResponse call
+func ParseListTwitterPostRepostsResult(rsp *http.Response) (*ListTwitterPostRepostsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterPostRepostsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPostListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRepostTwitterPostResult parses an HTTP response from a RepostTwitterPostWithResponse call
+func ParseRepostTwitterPostResult(rsp *http.Response) (*RepostTwitterPostResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RepostTwitterPostResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUndoTwitterRepostResult parses an HTTP response from a UndoTwitterRepostWithResponse call
+func ParseUndoTwitterRepostResult(rsp *http.Response) (*UndoTwitterRepostResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UndoTwitterRepostResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SuccessResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSearchTwitterCommunitiesResult parses an HTTP response from a SearchTwitterCommunitiesWithResponse call
+func ParseSearchTwitterCommunitiesResult(rsp *http.Response) (*SearchTwitterCommunitiesResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchTwitterCommunitiesResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterCommunityListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSearchTwitterNewsResult parses an HTTP response from a SearchTwitterNewsWithResponse call
+func ParseSearchTwitterNewsResult(rsp *http.Response) (*SearchTwitterNewsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchTwitterNewsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterNewsListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSearchTwitterPostsResult parses an HTTP response from a SearchTwitterPostsWithResponse call
+func ParseSearchTwitterPostsResult(rsp *http.Response) (*SearchTwitterPostsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchTwitterPostsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPostListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCountTwitterPostsResult parses an HTTP response from a CountTwitterPostsWithResponse call
+func ParseCountTwitterPostsResult(rsp *http.Response) (*CountTwitterPostsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CountTwitterPostsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterPostCountsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSearchTwitterUsersResult parses an HTTP response from a SearchTwitterUsersWithResponse call
+func ParseSearchTwitterUsersResult(rsp *http.Response) (*SearchTwitterUsersResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchTwitterUsersResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterUserListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterSpacesResult parses an HTTP response from a ListTwitterSpacesWithResponse call
+func ParseListTwitterSpacesResult(rsp *http.Response) (*ListTwitterSpacesResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterSpacesResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterSpaceListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetTwitterSpaceResult parses an HTTP response from a GetTwitterSpaceWithResponse call
+func ParseGetTwitterSpaceResult(rsp *http.Response) (*GetTwitterSpaceResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTwitterSpaceResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterSpace
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListTwitterTrendsResult parses an HTTP response from a ListTwitterTrendsWithResponse call
+func ParseListTwitterTrendsResult(rsp *http.Response) (*ListTwitterTrendsResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTwitterTrendsResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterTrendListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLookupTwitterUsersResult parses an HTTP response from a LookupTwitterUsersWithResponse call
+func ParseLookupTwitterUsersResult(rsp *http.Response) (*LookupTwitterUsersResult, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LookupTwitterUsersResult{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TwitterUserLookupResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 501:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON501 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSendWhatsappTemplateResult parses an HTTP response from a SendWhatsappTemplateWithResponse call
 func ParseSendWhatsappTemplateResult(rsp *http.Response) (*SendWhatsappTemplateResult, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -62969,6 +76177,13 @@ func ParseUpdatePostResult(rsp *http.Response) (*UpdatePostResult, error) {
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -62989,6 +76204,13 @@ func ParseUpdatePostResult(rsp *http.Response) (*UpdatePostResult, error) {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
